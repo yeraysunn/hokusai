@@ -91,6 +91,41 @@ details.hrs summary{cursor:pointer;font:400 22px Anton,sans-serif;letter-spacing
 details.hrs summary::before{content:"▸ ";color:var(--red)}
 details.hrs[open] summary::before{content:"▾ "}
 
+/* pedidos */
+.alert.ok{background:#bfe8c9}
+.res.ped.pendiente{border-left-color:var(--orange);box-shadow:5px 5px 0 var(--orange)}
+.res.aceptado{border-left-color:var(--green)}.res.listo{border-left-color:var(--navy)}
+.res.entregado,.res.rechazado{opacity:.6;border-left-color:var(--muted)}
+.tag.aceptado{background:#bfe8c9}.tag.listo{background:var(--navy);color:var(--paper)}.tag.entregado,.tag.rechazado{background:#e2ddd2}
+.flag.dom{background:var(--red);color:var(--paper)}.flag.hora{background:var(--ink);color:var(--yellow);font-size:14px}.flag.soft{background:var(--card);font-weight:500}
+.lineas{list-style:none;margin:0;padding:8px 10px;background:#fff;border:2px solid var(--ink);border-radius:6px;font-size:15px}
+.lineas li{display:flex;gap:6px;align-items:baseline;padding:4px 0;border-bottom:1px dashed rgba(20,20,20,.25)}
+.lineas li i{font-style:normal;font-weight:700;color:var(--red)}
+.lineas li span{margin-left:auto;padding-left:10px;white-space:nowrap;font-weight:700}
+.lineas li.sub{color:var(--muted)}
+.lineas li.total{border-bottom:0;font:400 20px Anton,sans-serif;letter-spacing:.04em}
+.lineas li.total span{color:var(--red);font-weight:400}
+.pasos-inst{counter-reset:p;list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.pasos-inst li{counter-increment:p;position:relative;padding:16px 16px 16px 64px;background:var(--card);border:3px solid var(--ink);border-radius:8px;line-height:1.55}
+.pasos-inst li::before{content:counter(p);position:absolute;left:14px;top:10px;font:400 40px/1 Anton,sans-serif;color:var(--red);-webkit-text-stroke:1.5px var(--ink)}
+.pasos-inst h3{margin:0 0 4px;font:400 22px Anton,sans-serif;text-transform:uppercase}
+.pasos-inst code,.cod{padding:2px 6px;background:#fff;border:1.5px solid var(--ink);border-radius:4px;font:700 14px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+#ticket{display:none}
+@media print{
+  @page{margin:0}
+  body{background:#fff!important}
+  body>*:not(#ticket){display:none!important}
+  #ticket{display:block;width:72mm;margin:0 auto;padding:2mm 1mm 8mm;color:#000;font:13px/1.35 Arial,Helvetica,sans-serif}
+  #ticket h1{margin:2px 0;text-align:center;font:700 24px/1.1 Arial,Helvetica,sans-serif}
+  #ticket h2{margin:2px 0;font:700 24px/1.1 Arial,Helvetica,sans-serif}
+  #ticket p{margin:3px 0}#ticket p.c{text-align:center}
+  #ticket hr{border:0;border-top:1px dashed #000;margin:5px 0}
+  #ticket table{width:100%;border-collapse:collapse}
+  #ticket td{padding:2px 0;vertical-align:top}
+  #ticket td:last-child{text-align:right;white-space:nowrap;padding-left:6px}
+  #ticket table.tot td{font:700 22px Arial,Helvetica,sans-serif}
+}
+
 /* fidelidad */
 .search{display:flex;gap:8px;margin-bottom:14px}
 .search input{flex:1}

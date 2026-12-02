@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+JP:wght@700;900&display=swap">
-<link rel="stylesheet" href="/admin/admin.css">
-<script src="/admin/admin.js"></script>
+<link rel="stylesheet" href="/admin/admin.css?v=2">
+<script src="/admin/admin.js?v=2"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -53,12 +53,14 @@
     app.innerHTML = '<main><span class="kana">オカエリ · HOLA</span><h1 class="h">Panel Hokusai</h1>' +
       '<div class="hub">' +
         '<a href="/admin/reservas/"><span class="jp">ヨヤク</span><b>Reservas</b><span>Hoy, mañana y cualquier día. Confirmar, llegadas y horas cerradas.</span><span class="big" id="k1">…</span></a>' +
+        '<a href="/admin/pedidos/"><span class="jp">チュウモン</span><b>Pedidos</b><span>Para llevar y a domicilio: aceptar, listo, entregado, pausar y la impresora de tickets.</span><span class="big" id="k5">…</span></a>' +
         '<a href="/admin/fidelidad/"><span class="jp">ポイント</span><b>Tarjetas</b><span>Socios, puntos, canjes y ajustes.</span><span class="big" id="k2">…</span></a>' +
         '<a href="/admin/estadisticas/"><span class="jp">トウケイ</span><b>Estadísticas</b><span>Visitas, de dónde vienen y cuántos reservan.</span><span class="big" id="k3">…</span></a>' +
         '<a href="/admin/carta/"><span class="jp">メニュー</span><b>Carta</b><span>Agotado hoy, precios, nombres y platos ocultos.</span><span class="big" id="k4">…</span></a>' +
         '<a class="soon" aria-disabled="true"><span class="jp">センデン</span><b>Promociones</b><span>Enviar ofertas a los socios. Próximamente.</span></a>' +
       '</div></main>';
     HK.api('/api/admin/reservas').then(function (j) { if (j.ok) document.getElementById('k1').textContent = j.resumen.personas + ' pax hoy'; });
+    HK.api('/api/admin/pedidos').then(function (j) { if (j.ok) document.getElementById('k5').textContent = j.resumen.pendientes ? j.resumen.pendientes + ' por aceptar' : j.resumen.pedidos + (j.resumen.pedidos === 1 ? ' pedido hoy' : ' pedidos hoy'); });
     HK.api('/api/admin/clientes').then(function (j) { if (j.ok) document.getElementById('k2').textContent = HK.fmt(j.total) + (j.total === 1 ? ' socio' : ' socios'); });
     HK.api('/api/admin/carta').then(function (j) { if (j.ok) { var n = Object.values(j.cambios).filter(function (o) { return o.agotado; }).length; document.getElementById('k4').textContent = n + (n === 1 ? ' agotado' : ' agotados'); } });
     HK.api('/api/admin/estadisticas?dias=7').then(function (j) { if (j.ok) document.getElementById('k3').textContent = HK.fmt(j.kpis.visitantes) + (j.kpis.visitantes === 1 ? ' visita' : ' visitas'); });

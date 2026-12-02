@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mi pedido · HOKUSAI Sushi</title>
+<meta name="theme-color" content="#FAF3E3">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+JP:wght@700;900&display=swap">
+<link rel="stylesheet" href="/pedir/pedir.css?v=1">
+</head>
+<body>
+<header class="top">
+  <span class="hanko">北斎</span>
+  <a class="brand" href="/"><b>HOKUSAI</b><small>テイクアウト · MI PEDIDO</small></a>
+</header>
+<main class="seg-main">
+  <span class="kana">チュウモン · TU PEDIDO</span>
+  <h1 id="tit">Mi pedido</h1>
+  <div class="panel" id="box"><p>Cargando…</p></div>
+</main>
+<script>
+(function () {
+  var t = new URLSearchParams(location.search).get('t');
+  var box = document.getElementById('box'), tel = '622 01 59 96', local = null, estado = null, timer;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function eur(c) { return (c / 100).toFixed(2).replace('.', ',') + ' €'; }
+  function render(p) {
+    var dom = p.tipo === 'domicilio', e = p.estado, cambio = e !== estado; estado = e;
+    var BADGE = { pendiente: 'ENVIADO · 確認中', aceptado: 'EN COCINA · 調理中', listo: dom ? 'EN REPARTO · 出前' : 'LISTO · できた!', entregado: 'ENTREGADO · OK!', rechazado: 'NO SE PUDO', cancelado: 'CANCELADO' };
+    var TXT = {
+      pendiente: 'El restaurante está revisando tu pedido y te dirá la hora en un momento. Esta página se actualiza sola.',
+      aceptado: dom ? 'Lo estamos preparando. Te llega a casa sobre esta hora.' : 'Lo estamos preparando. Pásate a recogerlo a esta hora.',
+      listo: dom ? 'Tu pedido ha salido del restaurante y va de camino. 🛵' : 'Tu pedido te espera en el mostrador. 🥡',
+      entregado: '¡Que aproveche! いただきます · Gracias por pedir en Hokusai.',
+      rechazado: 'Lo sentimos, ahora mismo no podemos preparar este pedido. No se te ha cobrado nada. Prueba más tarde o llámanos al ' + esc(tel) + '.',
+      cancelado: 'Este pedido está cancelado. No se te ha cobrado nada.'
+    };
+    var orden = ['pendiente', 'aceptado', 'listo', 'entregado'], i = orden.indexOf(e);
+    var pasos = i < 0 ? '' : '<ol class="pasos">' + ['Enviado', 'En cocina', dom ? 'En reparto' : 'Listo', 'Entregado'].map(function (n, k) { return '<li class="' + (k < i ? 'hecho' : k === i ? 'ahora' : '') + '">' + n + '</li>'; }).join('') + '</ol>';
+    var hora = p.hora_lista && (e === 'aceptado' || e === 'listo') ? '<div class="kana" style="margin-top:6px">' + (dom ? 'TE LLEGA SOBRE LAS' : 'RECÓGELO A LAS') + '</div><div class="hora-gran">' + esc(p.hora_lista) + '</div>'
+      : e === 'pendiente' ? '<div class="kana" style="margin-top:6px">' + (p.hora ? 'LO PEDISTE PARA LAS ' + esc(p.hora) : 'LO ANTES POSIBLE') + '</div>' : '';
+    document.getElementById('tit').textContent = 'Pedido #' + p.id;
+    box.innerHTML = '<span class="badge ' + e + '">' + BADGE[e] + '</span>' + hora + '<p style="margin:8px 0 0;line-height:1.55">' + TXT[e] + '</p>' + pasos +
+      '<div style="margin-top:16px">' +
+      '<div class="row"><span>' + (dom ? 'Entrega' : 'Recogida') + '</span><b>' + (dom ? esc(p.direccion) + (p.notas_dir ? ', ' + esc(p.notas_dir) : '') : (local ? esc(local.direccion) + ' · ' + esc(local.ciudad) : 'En el local')) + '</b></div>' +
+      p.items.map(function (l) { return '<div class="row"><span>' + l.uds + ' × ' + (l.num ? '<i>' + esc(l.num) + '.</i> ' : '') + esc(l.nombre) + '</span><b class="pr">' + eur(l.precio * l.uds) + '</b></div>'; }).join('') +
+      (dom ? '<div class="row"><span>Envío</span><b class="pr">' + (p.envio ? eur(p.envio) : 'Gratis') + '</b></div>' : '') +
+      '<div class="row"><span><strong>Total</strong> · pagas al ' + (dom ? 'recibir' : 'recoger') + ' (' + (p.pago === 'tarjeta' ? 'tarjeta' : 'efectivo') + ')</span><b class="pr" style="font:400 26px Anton,sans-serif;color:var(--red)">' + eur(p.total) + '</b></div>' +
+      (p.comentarios ? '<div class="row"><span>Notas</span><b>' + esc(p.comentarios) + '</b></div>' : '') +
+      '</div>' +
+      (e === 'pendiente' ? '<button class="btn sec" id="c" type="button" style="margin-top:16px">CANCELAR PEDIDO</button>' : '') +
+      (e === 'rechazado' || e === 'cancelado' || e === 'entregado' ? '<a class="btn" href="/pedir/" style="margin-top:16px">' + (e === 'entregado' ? 'PEDIR OTRA VEZ' : 'VOLVER A LA CARTA') + '</a>' : '') +
+      (!dom && (e === 'aceptado' || e === 'listo') ? '<a class="btn navy" style="margin-top:16px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=HOKUSAI%20Sushi%2C%20Carrer%20del%20Carrilet%209%2C%2043840%20Salou">CÓMO LLEGAR</a>' : '') +
+      '<div class="msg" id="m" role="status"></div>' +
+      '<p class="nota" style="margin-top:14px">¿Algún cambio o duda? Llámanos al <a href="tel:+34' + tel.replace(/\D/g, '') + '">' + esc(tel) + '</a>.</p>';
+    var c = document.getElementById('c');
+    if (c) c.onclick = function () {
+      if (!c.dataset.seguro) { c.dataset.seguro = '1'; c.classList.remove('sec'); c.textContent = 'PULSA OTRA VEZ PARA CANCELAR'; return; }
+      c.disabled = true;
+      fetch('/api/pedidos/estado', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: t, accion: 'cancelar' }) })
+        .then(function (r) { return r.json(); }).then(function (j) { if (j.ok) render(j.pedido); else { document.getElementById('m').textContent = j.error; cargar(); } })
+        .catch(function () { c.disabled = false; document.getElementById('m').textContent = 'No se pudo cancelar. Llámanos al ' + tel + '.'; });
+    };
+    if (cambio && navigator.vibrate && e !== 'pendiente' && navigator.userActivation && navigator.userActivation.hasBeenActive) try { navigator.vibrate(120); } catch (x) {}
+    // Mientras el pedido está vivo, la página se actualiza sola
+    clearTimeout(timer);
+    if (['pendiente', 'aceptado', 'listo'].indexOf(e) >= 0) timer = setTimeout(cargar, e === 'pendiente' ? 8000 : 20000);
+    else try { localStorage.removeItem('hokusai-ultimo-pedido'); } catch (x) {}
+  }
+  function cargar() {
+    // No se repinta mientras el cliente está a medio cancelar
+    var c = document.getElementById('c'); if (c && c.dataset.seguro && !c.disabled) { timer = setTimeout(cargar, 8000); return; }
+    fetch('/api/pedidos/estado?t=' + encodeURIComponent(t), { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (j) { if (j.ok) { tel = j.telefono || tel; local = j.local; render(j.pedido); } else box.innerHTML = '<p>' + esc(j.error) + '</p><a class="btn" href="/pedir/" style="margin-top:16px">IR A LA CARTA</a>'; })
+      .catch(function () { if (!estado) box.innerHTML = '<p>No se pudo cargar. Comprueba tu conexión.</p>'; timer = setTimeout(cargar, 15000); });
+  }
+  if (!t) { box.innerHTML = '<p>Falta el enlace del pedido. Revisa tu email o vuelve a la carta.</p><a class="btn" href="/pedir/" style="margin-top:16px">IR A LA CARTA</a>'; return; }
+  cargar();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && estado && ['pendiente', 'aceptado', 'listo'].indexOf(estado) >= 0) { clearTimeout(timer); cargar(); } });
+})();
+</script>
+</body>
+</html>

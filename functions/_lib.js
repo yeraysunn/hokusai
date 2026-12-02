@@ -98,7 +98,8 @@ export async function tg(env, method, payload) {
   return r.json().catch(() => null);
 }
 export const staffIds = env => String(env.TELEGRAM_STAFF_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
-export const esStaff = (env, userId, chatId) => staffIds(env).includes(String(userId)) || String(chatId) === String(env.TELEGRAM_CHAT_ID || '').trim();
+export const esStaff = (env, userId, chatId) => staffIds(env).includes(String(userId))
+  || [env.TELEGRAM_CHAT_ID, env.TELEGRAM_PEDIDOS_CHAT_ID].some(c => String(c || '').trim() && String(chatId) === String(c).trim());
 
 // ── Email (Resend) ─────────────────────────────────────────
 export async function mail(env, to, subject, html) {

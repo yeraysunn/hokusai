@@ -84,3 +84,41 @@ CREATE TABLE IF NOT EXISTS carta_cambios (
   precio      TEXT,
   actualizado TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- ── Pedidos online: para recoger y a domicilio ─────────────
+CREATE TABLE IF NOT EXISTS pedidos (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,   -- número de pedido (#12)
+  token       TEXT NOT NULL UNIQUE,                -- enlace privado del cliente
+  tipo        TEXT NOT NULL DEFAULT 'recoger',     -- recoger | domicilio
+  fecha       TEXT NOT NULL,                       -- YYYY-MM-DD (hora de Madrid)
+  hora        TEXT,                                -- HH:MM que pidió el cliente · NULL = lo antes posible
+  hora_lista  TEXT,                                -- HH:MM que da el restaurante al aceptar
+  nombre      TEXT NOT NULL,
+  telefono    TEXT NOT NULL,
+  email       TEXT,
+  direccion   TEXT,                                -- solo a domicilio
+  notas_dir   TEXT,                                -- piso, puerta, urbanización…
+  lat         REAL,
+  lng         REAL,
+  comentarios TEXT,
+  pago        TEXT NOT NULL DEFAULT 'efectivo',    -- efectivo | tarjeta (siempre al recibir)
+  cambio      INTEGER,                             -- céntimos con los que paga (para llevar cambio)
+  items       TEXT NOT NULL,                       -- JSON [{id,num,nombre,precio,uds}] · precio en céntimos
+  subtotal    INTEGER NOT NULL,                    -- céntimos
+  envio       INTEGER NOT NULL DEFAULT 0,          -- céntimos
+  total       INTEGER NOT NULL,                    -- céntimos
+  estado      TEXT NOT NULL DEFAULT 'pendiente',   -- pendiente | aceptado | listo | entregado | rechazado | cancelado
+  tg_chat     TEXT,
+  tg_msg      INTEGER,
+  impreso     TEXT,                                -- cuándo salió el ticket · NULL = en la cola de la impresora
+  creado      TEXT NOT NULL DEFAULT (datetime('now')),
+  gestionado_por TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_pedidos_fecha ON pedidos (fecha, id);
+CREATE INDEX IF NOT EXISTS idx_pedidos_cola ON pedidos (impreso, fecha);
+
+-- Interruptores sueltos (pedidos_pausa = día en que se pausaron · impresora_visto = última conexión del TPV)
+CREATE TABLE IF NOT EXISTS ajustes (
+  clave TEXT PRIMARY KEY,
+  valor TEXT
+);

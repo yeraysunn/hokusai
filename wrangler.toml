@@ -16,6 +16,11 @@ MAX_PERSONAS_FRANJA = "40"   # personas máximas por hora reservada
 FIDELIDAD_ACTIVA = "0"
 # Reservas por Telegram: privadas (en /reservar-telegram) hasta dar la señal → "1"
 RESERVAS_ACTIVA = "1"
+# Pedidos online (/pedir: para recoger y a domicilio): privados hasta dar la señal → "1"
+PEDIDOS_ACTIVA = "0"
+PEDIDO_MINIMO = "15"          # € de pedido mínimo a domicilio (para recoger no hay mínimo)
+PEDIDO_ENVIO = "2.50"         # € de gastos de envío
+PEDIDO_ENVIO_GRATIS = "25"    # € a partir de los que el envío es gratis ("0" = nunca gratis)
 
 # Secretos (NO van aquí). Se ponen con:
 #   npx wrangler pages secret put TELEGRAM_BOT_TOKEN
@@ -25,3 +30,5 @@ RESERVAS_ACTIVA = "1"
 #   BOT_USERNAME             usuario del bot sin @
 #   RESEND_API_KEY / MAIL_FROM   para los emails al cliente
 #   FIDELIDAD_PREVIEW_KEY    clave para ver la tarjeta antes de lanzarla
+#   IMPRESORA_KEY            clave del programa de la impresora de tickets del TPV (texto largo aleatorio)
+#   TELEGRAM_PEDIDOS_CHAT_ID (opcional) grupo aparte para los pedidos; si no está, van al grupo de reservas

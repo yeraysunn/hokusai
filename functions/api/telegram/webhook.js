@@ -1,6 +1,7 @@
 // POST /api/telegram/webhook → todo lo que hace el bot de HOKUSAI
 //
 // Reservas:  botones ✅/❌ en cada aviso · /hoy · /manana · /dia 2026-12-24
+// Pedidos:   botones en cada aviso (aceptar en X min · rechazar · listo · entregado · reimprimir) · /pedidos
 // Fidelidad: escanear el QR del cliente (abre el bot con su código) o escribir HK-XXXXXX
 //            → ➕ Sumar compra (escribes el importe) · 🎁 Canjear premio · /deshacer
 // Ayuda:     /id (muestra tu id y el del chat, para configurarlo) · /ayuda
@@ -8,6 +9,7 @@ import {
   json, tg, esStaff, ahoraMadrid, sumarDias, fechaLarga, personasTxt, esc, mail, plantillaMail,
   textoReserva, botonesReserva, refrescar, avisarCliente, PREMIOS, PUNTOS_POR_10, rango, fmtPts
 } from '../../_lib.js';
+import { accionPedido, refrescarPedido, lineas, eur, esDom } from '../../_pedidos.js';
 
 const send = (env, chat_id, text, extra = {}) => tg(env, 'sendMessage', { chat_id, text, parse_mode: 'HTML', disable_web_page_preview: true, ...extra });
 
@@ -41,6 +43,7 @@ async function onMessage(env, m) {
   if (cmd === '/start' && args[0]?.startsWith('c_')) return abrirTarjeta(env, chat, args[0].slice(2));
   if (cmd === '/start' || cmd === '/ayuda' || cmd === '/help') return send(env, chat,
     '<b>🍣 Bot HOKUSAI</b>\n\n<b>Reservas</b>\n/hoy · /manana · /dia AAAA-MM-DD\nLos avisos nuevos llegan con ✅ Confirmar / ❌ Rechazar.\n\n' +
+    '<b>Pedidos para llevar y a domicilio</b>\n/pedidos · los de hoy\nCada pedido llega con botones: acéptalo diciendo en cuántos minutos estará, y márcalo como listo y entregado.\n\n' +
     '<b>Tarjeta de puntos</b>\nEscanea el QR del cliente con la cámara del móvil, o escribe su código (HK-XXXXXX).\n' +
     `Luego ➕ Sumar compra y escribe el importe (${fmtPts(PUNTOS_POR_10)} pts por cada 10 €).\n/puntos HK-XXXXXX 45,90 · atajo\n/deshacer · anula tu último movimiento (10 min)`);
 
@@ -50,6 +53,7 @@ async function onMessage(env, m) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return send(env, chat, 'Usa: /dia 2026-12-24');
     return listado(env, chat, fecha);
   }
+  if (cmd === '/pedidos') return listadoPedidos(env, chat);
 
   // Tarjeta de puntos: solo por chat privado con el bot (en el grupo solo van reservas)
   if (!privado) return;
@@ -79,6 +83,14 @@ async function onCallback(env, q) {
   const answer = text => tg(env, 'answerCallbackQuery', { callback_query_id: q.id, text, show_alert: false });
   if (!esStaff(env, user, chat)) return answer('No autorizado');
   const [acc, a, b] = String(q.data || '').split(':');
+
+  // Pedidos para llevar / a domicilio
+  const PED = { pa: 'aceptar', pn: 'rechazar', pl: 'listo', pe: 'entregado', pu: 'deshacer', pp: 'reimprimir' };
+  if (PED[acc]) {
+    const r = await accionPedido(env, +a, PED[acc], quien, b);
+    if (!r.ok && r.pedido) await refrescarPedido(env, r.pedido); // el mensaje estaba desfasado: se pone al día
+    return answer(r.ok ? r.msg : r.error);
+  }
 
   if (acc === 'ok' || acc === 'no') {
     const r = await env.DB.prepare('SELECT * FROM reservas WHERE id=?').bind(+a).first();
@@ -139,8 +151,22 @@ async function listado(env, chat, fecha) {
   return send(env, chat, out + `\n👥 <b>${total} personas</b> en ${results.length} reservas`);
 }
 
+// ── Pedidos ───────────────────────────────────────────────
+async function listadoPedidos(env, chat) {
+  const hoy = ahoraMadrid().fecha;
+  const { results } = await env.DB.prepare(`SELECT * FROM pedidos WHERE fecha=? AND estado IN ('pendiente','aceptado','listo','entregado') ORDER BY id`).bind(hoy).all();
+  if (!results.length) return send(env, chat, `🥡 <b>Pedidos de hoy</b>\nTodavía no hay ninguno.`);
+  const ico = { pendiente: '⏳', aceptado: '✅', listo: '🥡', entregado: '✔️' };
+  let total = 0, out = `🥡 <b>Pedidos de hoy · ${fechaLarga(hoy)}</b>\n\n`;
+  for (const p of results) {
+    if (p.estado !== 'pendiente') total += p.total;
+    out += `${ico[p.estado]} <b>#${p.id}</b> ${esDom(p) ? '🛵' : '🥡'} ${p.hora_lista || p.hora || 'cuanto antes'} · ${esc(p.nombre)} · ${lineas(p).reduce((s, l) => s + l.uds, 0)} uds · ${eur(p.total)}\n`;
+  }
+  return send(env, chat, out + `\n💶 <b>${eur(total)}</b> aceptados en ${results.filter(p => p.estado !== 'pendiente').length} pedidos`);
+}
+
 // ── Fidelidad ─────────────────────────────────────────────
-const cliente = (env, code) => env.DB.prepare('SELECT * FROM clientes WHERE codigo=?').bind(String(code).toUpperCase().replace(/^HK-?/, 'HK-')).first();
+const cliente =(env, code) => env.DB.prepare('SELECT * FROM clientes WHERE codigo=?').bind(String(code).toUpperCase().replace(/^HK-?/, 'HK-')).first();
 
 async function abrirTarjeta(env, chat, code) {
   const c = await cliente(env, code);

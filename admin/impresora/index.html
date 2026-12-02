@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141414">
+<title>Impresora de tickets · Panel HOKUSAI</title>
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+JP:wght@700;900&display=swap">
+<link rel="stylesheet" href="/admin/admin.css?v=2">
+<script src="/admin/admin.js?v=2"></script>
+</head>
+<body>
+<main style="max-width:760px">
+  <span class="kana">プリンター · IMPRESORA DE TICKETS</span>
+  <h1 class="h">Que el pedido salga solo</h1>
+  <div id="estado"><div class="alert">Comprobando la impresora…</div></div>
+  <p style="line-height:1.6">La Xprinter del local va por USB al ordenador (TPV) y no se conecta sola a internet. Un programita en ese ordenador pregunta a la web cada 5 segundos si ha entrado un pedido y manda el ticket directo a la impresora, sin Chrome ni ventanas de «Imprimir». Se instala una vez, en <b>el ordenador del local que tiene la Xprinter</b>.</p>
+
+  <ol class="pasos-inst">
+    <li><h3>Comprueba la impresora en Windows</h3>En el ordenador del local: <b>Configuración → Bluetooth y dispositivos → Impresoras y escáneres</b>. Tiene que salir la Xprinter (con nombres como <span class="cod">XP-80C</span>, <span class="cod">XP-58</span> o <span class="cod">POS-80</span>). Si el TPV ya saca tickets con ella, ya está. Si no aparece, instala el driver que viene con la impresora.</li>
+    <li><h3>Descarga el programa</h3><a class="btn red" href="/impresora/hokusai-impresora.zip" download>⬇ DESCARGAR HOKUSAI IMPRESORA</a><br><span class="muted">Descomprime el zip en una carpeta que no se vaya a borrar, por ejemplo <span class="cod">C:\Hokusai-impresora</span> (botón derecho → Extraer todo).</span></li>
+    <li><h3>Ábrelo</h3>Doble clic en <span class="cod">Hokusai-impresora.bat</span>. Si Windows dice «Windows protegió su PC», pulsa <b>Más información → Ejecutar de todas formas</b>.</li>
+    <li><h3>Contesta las 3 preguntas</h3><b>Clave</b>: pega la clave de la impresora (la tiene quien lleva la web: es <span class="cod">IMPRESORA_KEY</span>). <b>Impresora</b>: escribe el número de la Xprinter en la lista. <b>Papel</b>: 80 o 58 mm (el ancho del rollo).<br>Saldrá un <b>ticket de prueba</b>: si se lee bien, con la ñ y los acentos, está lista.</li>
+    <li><h3>Di que sí al arranque automático</h3>Así se abre solo cada vez que se encienda el ordenador. Deja la ventana negra abierta (se puede minimizar): mientras esté abierta, cada pedido sale solo.</li>
+  </ol>
+
+  <h2 style="margin:28px 0 8px;font:400 30px Anton,sans-serif;text-transform:uppercase">Si algo no va</h2>
+  <ul style="line-height:1.7;padding-left:20px">
+    <li><b>No sale el ticket de prueba o salen letras raras</b>: con la ventana abierta pulsa <span class="cod">C</span> y elige otra impresora de la lista (o el otro ancho de papel).</li>
+    <li><b>«La clave no es correcta»</b>: pulsa <span class="cod">C</span> y vuelve a pegarla, sin espacios.</li>
+    <li><b>Ticket de prueba cuando quieras</b>: pulsa <span class="cod">P</span> en la ventana.</li>
+    <li><b>Se ha quedado un pedido sin salir</b>: en <a href="/admin/pedidos/">Pedidos</a>, botón <b>🖨 A LA IMPRESORA</b> para mandarlo otra vez, o <b>IMPRIMIR DESDE AQUÍ</b> para sacarlo desde el navegador.</li>
+    <li><b>El ordenador estuvo apagado</b>: al encenderlo salen solos los pedidos de hoy que no se imprimieron.</li>
+    <li>Lo que va pasando se apunta en <span class="cod">impresora.log</span>, en la misma carpeta.</li>
+  </ul>
+</main>
+<script>
+(function () {
+  HK.header('pedidos');
+  function ver() {
+    HK.api('/api/admin/pedidos').then(function (j) {
+      if (!j.ok) return;
+      var i = j.impresora, h;
+      if (!i.configurada) h = '<div class="alert">Falta poner la clave <b>IMPRESORA_KEY</b> en Cloudflare (Pages → hokusai → Settings → Variables and secrets). Hasta entonces el programa no puede conectarse.</div>';
+      else if (i.segundos == null) h = '<div class="alert">La clave está puesta. El programa todavía no se ha conectado nunca: sigue los pasos de abajo en el ordenador del local.</div>';
+      else if (i.segundos > 150) h = '<div class="alert">El programa no responde desde hace ' + (i.segundos > 7200 ? Math.round(i.segundos / 3600) + ' h' : Math.max(3, Math.round(i.segundos / 60)) + ' min') + '. Abre «Hokusai-impresora.bat» en el ordenador del local.</div>';
+      else h = '<div class="alert ok">✅ Impresora conectada: el programa ha preguntado hace ' + i.segundos + ' s' + (i.cola ? ' · ' + i.cola + ' ticket(s) saliendo' : '') + '.</div>';
+      document.getElementById('estado').innerHTML = h;
+    }).catch(function () {});
+  }
+  ver(); setInterval(function () { if (!document.hidden) ver(); }, 10000);
+})();
+</script>
+</body>
+</html>

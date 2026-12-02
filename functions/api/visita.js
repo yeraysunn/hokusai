@@ -6,7 +6,7 @@ const ORIGENES = [
   [/instagram\./i, 'Instagram'], [/facebook\.|fb\./i, 'Facebook'], [/tiktok\./i, 'TikTok'],
   [/google\./i, 'Google'], [/thefork|eltenedor/i, 'TheFork'], [/tripadvisor/i, 'Tripadvisor'], [/bing\.|duckduckgo|yahoo/i, 'Otros buscadores']
 ];
-const EVENTOS = ['llamar', 'whatsapp', 'como_llegar', 'reservar', 'reserva_enviada', 'instagram', 'tiktok', 'carta', 'tarjeta'];
+const EVENTOS = ['llamar', 'whatsapp', 'como_llegar', 'reservar', 'reserva_enviada', 'instagram', 'tiktok', 'carta', 'tarjeta', 'pedir', 'pedido_carrito', 'pedido_enviado'];
 
 export async function onRequestPost({ request, env }) {
   try {

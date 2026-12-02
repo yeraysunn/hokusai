@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141414">
+<title>Pedidos · Panel HOKUSAI</title>
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+JP:wght@700;900&display=swap">
+<link rel="stylesheet" href="/admin/admin.css?v=2">
+<script src="/admin/admin.js?v=2"></script>
+</head>
+<body>
+<main>
+  <span class="kana">チュウモン · PEDIDOS PARA LLEVAR Y A DOMICILIO</span>
+  <div class="daybar">
+    <button class="btn" type="button" id="prev" aria-label="Día anterior">‹</button>
+    <div class="day" id="day">…</div>
+    <button class="btn" type="button" id="next" aria-label="Día siguiente">›</button>
+    <button class="btn ink" type="button" id="hoy">HOY</button>
+    <input type="date" id="pick" aria-label="Elegir día">
+  </div>
+  <div id="alert"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="row" style="margin-bottom:6px">
+    <button class="btn" type="button" id="pausa">…</button>
+    <a class="btn" href="/admin/impresora/">🖨 INSTALAR IMPRESORA</a>
+    <span class="muted" id="estadoWeb" style="font-weight:700"></span>
+  </div>
+  <div id="list"><p class="empty">Cargando…</p></div>
+</main>
+<div id="ticket" aria-hidden="true"></div>
+<script>
+(function () {
+  HK.header('pedidos');
+  var esc = HK.esc, $ = function (id) { return document.getElementById(id); };
+  var state = { fecha: new URLSearchParams(location.search).get('d') || null, data: null, pend: null };
+  var TXT = { pendiente: 'PENDIENTE', aceptado: 'EN COCINA', listo: 'LISTO', entregado: 'ENTREGADO', rechazado: 'RECHAZADO', cancelado: 'CANCELADO POR EL CLIENTE' };
+  var eur = function (c) { return (c / 100).toFixed(2).replace('.', ',') + ' €'; };
+  function addDays(f, n) { var d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function horaDe(creado) { var d = new Date(String(creado).replace(' ', 'T') + 'Z'); return isNaN(d) ? '' : d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }); }
+
+  // Pitido cuando entra un pedido nuevo (el navegador solo lo deja sonar si ya se ha tocado la página)
+  var ctx;
+  function pitido() {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, .22, .44].forEach(function (t) { var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(.25, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + t + .18); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .2); });
+    } catch (e) {}
+  }
+
+  function load(f) {
+    return HK.api('/api/admin/pedidos' + (f ? '?fecha=' + f : '')).then(function (j) {
+      if (!j.ok) { $('list').innerHTML = '<p class="empty">' + esc(j.error) + '</p>'; return; }
+      state.data = j; state.fecha = j.fecha;
+      history.replaceState(null, '', j.fecha === j.hoy ? location.pathname : '?d=' + j.fecha);
+      if (j.fecha === j.hoy) { if (state.pend != null && j.resumen.pendientes > state.pend) pitido(); state.pend = j.resumen.pendientes; }
+      render();
+    }).catch(function () {});
+  }
+
+  function render() {
+    var j = state.data, r = j.resumen, imp = j.impresora;
+    var rel = j.fecha === j.hoy ? 'Hoy · ' : j.fecha === addDays(j.hoy, 1) ? 'Mañana · ' : j.fecha === addDays(j.hoy, -1) ? 'Ayer · ' : '';
+    $('day').textContent = rel + j.fechaTxt; $('pick').value = j.fecha;
+    var a = '';
+    if (!imp.configurada) a = '<div class="alert">🖨 Impresora de tickets sin configurar: falta la clave IMPRESORA_KEY en Cloudflare. <a href="/admin/impresora/">Cómo se instala</a></div>';
+    else if (imp.segundos == null) a = '<div class="alert">🖨 La impresora de tickets todavía no se ha conectado nunca. <a href="/admin/impresora/">Instalar el programa en el TPV</a></div>';
+    else if (imp.segundos > 150) a = '<div class="alert">🖨 La impresora no responde desde hace ' + (imp.segundos > 7200 ? Math.round(imp.segundos / 3600) + ' h' : Math.max(3, Math.round(imp.segundos / 60)) + ' min') + (imp.cola ? ' y hay <b>' + imp.cola + ' ticket' + (imp.cola > 1 ? 's' : '') + ' sin salir</b>' : '') + '. Abre «Hokusai impresora» en el TPV. <a href="/admin/impresora/">Ayuda</a></div>';
+    else a = '<div class="alert ok">🖨 Impresora conectada' + (imp.cola ? ' · saliendo ' + imp.cola + ' ticket' + (imp.cola > 1 ? 's' : '') : '') + '</div>';
+    $('alert').innerHTML = a;
+    $('kpis').innerHTML =
+      '<div class="kpi hl"><b>' + r.pedidos + '</b><span>Pedidos</span></div>' +
+      '<div class="kpi"><b>' + eur(r.importe) + '</b><span>Importe</span></div>' +
+      '<div class="kpi"><b>' + r.domicilio + ' · ' + r.recoger + '</b><span>Domicilio · Recoger</span></div>' +
+      '<div class="kpi"' + (r.pendientes ? ' style="background:var(--orange)"' : '') + '><b>' + r.pendientes + '</b><span>Por aceptar</span></div>';
+    $('pausa').textContent = j.pausa ? '▶ VOLVER A COGER PEDIDOS' : '⏸ PAUSAR PEDIDOS HOY';
+    $('pausa').className = 'btn ' + (j.pausa ? 'red' : '');
+    $('estadoWeb').textContent = j.pausa ? 'La web NO coge pedidos (pausa de hoy)' : j.abierta ? 'La web está cogiendo pedidos' : 'La web no coge pedidos ahora (fuera de horario)';
+
+    if (!j.pedidos.length) { $('list').innerHTML = '<p class="empty">No hay pedidos este día.</p>'; return; }
+    $('list').innerHTML = j.pedidos.map(function (x) {
+      var dom = x.tipo === 'domicilio', acts = '';
+      if (x.estado === 'pendiente') acts = (x.hora ? btn(x.id, 'aceptar', '✅ ACEPTAR PARA LAS ' + x.hora, 'green', 0) : (j.tiempos[x.tipo] || []).map(function (m) { return btn(x.id, 'aceptar', '✅ ' + m + ' MIN', 'green', m); }).join('')) + btn(x.id, 'rechazar', '❌ RECHAZAR', '');
+      else if (x.estado === 'aceptado') acts = btn(x.id, 'listo', dom ? '🛵 SALE A REPARTO' : '🥡 LISTO PARA RECOGER', 'ink') + btn(x.id, 'deshacer', '↩ DESHACER', 'sm');
+      else if (x.estado === 'listo') acts = btn(x.id, 'entregado', '✔ ENTREGADO', 'ink') + btn(x.id, 'deshacer', '↩ DESHACER', 'sm');
+      else if (x.estado === 'entregado' || x.estado === 'rechazado') acts = btn(x.id, 'deshacer', '↩ DESHACER', 'sm');
+      var cuando = x.hora_lista ? (dom ? 'Llega ' : 'Recoge ') + x.hora_lista : x.hora ? 'Para las ' + x.hora : 'Lo antes posible';
+      var pago = x.pago === 'tarjeta' ? '💳 Tarjeta' + (dom ? ' (datáfono)' : '') : '💶 Efectivo' + (x.cambio && x.cambio > x.total ? ' · paga con ' + eur(x.cambio) + ' → cambio ' + eur(x.cambio - x.total) : '');
+      return '<article class="res ped ' + x.estado + '">' +
+        '<div class="who"><b>#' + x.id + ' · ' + esc(x.nombre) + '</b><span class="tag ' + x.estado + '">' + (x.estado === 'listo' && dom ? 'EN REPARTO' : TXT[x.estado]) + '</span></div>' +
+        '<div class="flags"><span class="flag' + (dom ? ' dom' : '') + '">' + (dom ? '🛵 A DOMICILIO' : '🥡 RECOGER') + '</span><span class="flag hora">🕐 ' + esc(cuando) + '</span><span class="flag soft">Entró ' + horaDe(x.creado) + '</span><span class="flag soft">' + (x.impreso ? '🖨 Ticket impreso' : '🖨 Ticket en cola') + '</span></div>' +
+        '<div class="meta"><a href="tel:' + esc(x.tel) + '">📞 ' + esc(x.tel) + '</a>' + (x.email ? '<span>📧 ' + esc(x.email) + '</span>' : '') +
+          (dom ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + (x.lat ? x.lat + ',' + x.lng : encodeURIComponent(x.direccion + ', Salou')) + '">📍 ' + esc(x.direccion) + (x.notas_dir ? ' · ' + esc(x.notas_dir) : '') + '</a>' : '') + '</div>' +
+        '<ul class="lineas">' + x.items.map(function (l) { return '<li><b>' + l.uds + ' ×</b> ' + (l.num ? '<i>' + esc(l.num) + '.</i> ' : '') + esc(l.nombre) + '<span>' + eur(l.precio * l.uds) + '</span></li>'; }).join('') +
+          (dom ? '<li class="sub">Envío<span>' + (x.envio ? eur(x.envio) : 'Gratis') + '</span></li>' : '') + '<li class="total">TOTAL<span>' + eur(x.total) + '</span></li></ul>' +
+        '<div class="meta"><span>' + pago + '</span>' + (x.gestionado_por ? '<span class="muted">Lo llevó: ' + esc(x.gestionado_por) + '</span>' : '') + '</div>' +
+        (x.comentarios ? '<div class="note">📝 ' + esc(x.comentarios) + '</div>' : '') +
+        '<div class="row">' + acts + btn(x.id, 'reimprimir', '🖨 A LA IMPRESORA', 'sm') + '<button class="btn sm" type="button" data-print="' + x.id + '">IMPRIMIR DESDE AQUÍ</button></div>' +
+      '</article>';
+    }).join('');
+  }
+  function btn(id, a, t, c, m) { return '<button class="btn ' + c + '" type="button" data-id="' + id + '" data-a="' + a + '"' + (m != null ? ' data-m="' + m + '"' : '') + '>' + t + '</button>'; }
+
+  // Ticket para imprimir desde este aparato (por si el programa del TPV no está abierto)
+  function ticket(x) {
+    var dom = x.tipo === 'domicilio', anulado = x.estado === 'cancelado' || x.estado === 'rechazado';
+    return (anulado ? '<h1>** ANULADO **</h1>' : '') + '<p class="c"><b>HOKUSAI SUSHI</b></p><h1>' + (dom ? 'A DOMICILIO' : 'PARA RECOGER') + '</h1><h1>PEDIDO #' + x.id + '</h1><hr>' +
+      '<h2>' + (dom ? 'ENTREGA ' : 'RECOGIDA ') + esc(x.hora_lista || x.hora || 'YA') + '</h2>' + (x.hora_lista || x.hora ? '' : '<p><b>Lo antes posible</b></p>') + '<p>Pedido hecho: ' + horaDe(x.creado) + '</p><hr>' +
+      '<p><b>' + esc(x.nombre) + '</b><br>Tel: ' + esc(x.tel) + (dom ? '<br><b>' + esc(x.direccion) + (x.notas_dir ? '<br>' + esc(x.notas_dir) : '') + '</b><br>Salou' : '') + '</p><hr>' +
+      '<table>' + x.items.map(function (l) { return '<tr><td><b>' + l.uds + ' x ' + (l.num ? esc(l.num) + '. ' : '') + esc(l.nombre) + '</b></td><td>' + eur(l.precio * l.uds).replace(' €', '') + '</td></tr>'; }).join('') + '</table><hr>' +
+      (dom ? '<table><tr><td>Subtotal</td><td>' + eur(x.subtotal).replace(' €', '') + '</td></tr><tr><td>Envío</td><td>' + (x.envio ? eur(x.envio).replace(' €', '') : 'GRATIS') + '</td></tr></table>' : '') +
+      '<table class="tot"><tr><td>TOTAL</td><td>' + eur(x.total) + '</td></tr></table>' +
+      '<p><b>PAGO: ' + (x.pago === 'tarjeta' ? 'TARJETA' + (dom ? ' (llevar datáfono)' : '') : 'EFECTIVO') + '</b>' + (x.pago !== 'tarjeta' && x.cambio && x.cambio > x.total ? '<br><b>Paga con ' + eur(x.cambio) + ' · cambio ' + eur(x.cambio - x.total) + '</b>' : '') + '</p>' +
+      (x.comentarios ? '<hr><p><b>NOTA: ' + esc(x.comentarios) + '</b></p>' : '');
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.print) { var x = state.data.pedidos.filter(function (p) { return p.id === +b.dataset.print; })[0]; if (x) { $('ticket').innerHTML = ticket(x); window.print(); } return; }
+    if (b.dataset.a) {
+      b.disabled = true;
+      HK.api('/api/admin/pedidos', { id: +b.dataset.id, accion: b.dataset.a, min: b.dataset.m ? +b.dataset.m : 0 }).then(function (j) {
+        HK.toast(j.ok ? j.msg : j.error); load(state.fecha);
+      }).catch(function () { b.disabled = false; });
+    }
+  });
+  $('pausa').onclick = function () {
+    var p = !state.data.pausa;
+    HK.api('/api/admin/pedidos', { pausa: p }).then(function (j) { if (j.ok) { HK.toast(p ? 'Pedidos pausados por hoy' : 'Volvemos a coger pedidos'); load(state.fecha); } else HK.toast(j.error); }).catch(function () {});
+  };
+  $('prev').onclick = function () { load(addDays(state.fecha, -1)); };
+  $('next').onclick = function () { load(addDays(state.fecha, 1)); };
+  $('hoy').onclick = function () { load(null); };
+  $('pick').onchange = function () { if (this.value) load(this.value); };
+  load(state.fecha);
+  setInterval(function () { if (!document.hidden) load(state.fecha); }, 10000); // se refresca solo cada 10 s
+})();
+</script>
+</body>
+</html>

@@ -37,3 +37,25 @@ https://hokusaisalou.com/fidelidad/?preview=TU_FIDELIDAD_PREVIEW_KEY  (queda gua
 
 ## Lanzar la tarjeta (la señal)
 En wrangler.toml: FIDELIDAD_ACTIVA = "1" → desplegar. Después enlazarla desde la home.
+
+# Pedidos online: para recoger y a domicilio (2-12-2026)
+
+## Estado
+- /pedir está PRIVADO (PEDIDOS_ACTIVA = "0"): al público le da 404 y no está enlazado desde la portada.
+- Para verlo y probarlo: abrir una vez /pedir/?preview=CLAVE (la misma CLAVE de .secretos.local).
+- El panel sí está en marcha: /admin/pedidos/ y /admin/impresora/.
+- Lanzarlo: PEDIDOS_ACTIVA = "1" en wrangler.toml → desplegar → enlazar /pedir desde la portada.
+
+## Cómo funciona
+- **/pedir** → el cliente elige a domicilio (buscador de direcciones solo de Salou) o recoger → carta con carrito → datos, hora y pago al recibir → confirma → `/pedir/pedido/?t=…` para seguirlo o cancelarlo mientras está pendiente.
+- El pedido llega al grupo de Telegram con botones: ✅ en 15/20/30/45 min (30/45/60/75 a domicilio) o «Aceptar para las HH:MM», ❌ Rechazar, 🥡 Listo / 🛵 Sale a reparto, ✔️ Entregado, ↩ Deshacer, 🖨 Reimprimir. Comando `/pedidos`.
+- Lo mismo desde **/admin/pedidos/**, más ⏸ pausar los pedidos de hoy.
+- El cliente recibe email al aceptar (con la hora), al rechazar y cuando está listo / sale a reparto.
+- Carta y precios: platos con precio en `precios-data.js` (la misma fuente que la carta de papel) + postres (sin helados) + refrescos de `bebidas-data.js`. Respeta «agotado hoy», oculto, nombre y precio del panel de la carta.
+- Reglas en wrangler.toml: PEDIDO_MINIMO, PEDIDO_ENVIO, PEDIDO_ENVIO_GRATIS. Horario, minutos de preparación y zona: arriba de `functions/_pedidos.js`.
+
+## Impresora de tickets (Xprinter por USB en el TPV con Windows)
+- Cada pedido entra en una cola; el programa `impresora/hokusai-impresora.ps1` del TPV la consulta cada 5 s y manda el ticket a la Xprinter en ESC/POS, sin diálogos.
+- Instalación paso a paso: /admin/impresora/ (descargar el zip, doble clic en Hokusai-impresora.bat, pegar IMPRESORA_KEY, elegir impresora y papel).
+- Si un cliente cancela un pedido cuyo ticket ya salió, sale otro ticket marcado ANULADO.
+- (Opcional) TELEGRAM_PEDIDOS_CHAT_ID para que los pedidos vayan a un grupo distinto del de reservas.
