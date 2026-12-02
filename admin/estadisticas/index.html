@@ -36,7 +36,7 @@
 (function () {
   HK.header('estadisticas');
   var esc = HK.esc, fmt = HK.fmt, $ = function (id) { return document.getElementById(id); };
-  var EV = { llamar: 'Pulsan «Llamar»', whatsapp: 'Abren WhatsApp', como_llegar: 'Piden «Cómo llegar»', reservar: 'Van a reservar', reserva_enviada: 'Reservas enviadas', instagram: 'Van a Instagram', tiktok: 'Van a TikTok', carta: 'Ven la carta', tarjeta: 'Van a la tarjeta' };
+  var EV = { llamar: 'Pulsan «Llamar»', whatsapp: 'Abren WhatsApp', como_llegar: 'Piden «Cómo llegar»', reservar: 'Van a reservar', reserva_enviada: 'Reservas enviadas', instagram: 'Van a Instagram', tiktok: 'Van a TikTok', carta: 'Ven la carta', tarjeta: 'Van a la tarjeta', pedir: 'Van a pedir online', pedido_carrito: 'Abren el carrito', pedido_enviado: 'Pedidos enviados' };
   var PG = { '/': 'Portada', '/Hokusai Home': 'Portada', '/index.html': 'Portada', '/reservar': 'Reservar', '/Reservar': 'Reservar', '/carta': 'Carta', '/Carta': 'Carta', '/legal': 'Legal', '/Legal': 'Legal', '/fidelidad/': 'Tarjeta' };
   function lista(el, rows, label) {
     var max = rows.reduce(function (m, r) { return Math.max(m, r.n); }, 0) || 1;

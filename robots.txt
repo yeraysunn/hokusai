@@ -5,6 +5,7 @@ Disallow: /uploads/
 Disallow: /_ds/
 Disallow: /api/
 Disallow: /reserva/
+Disallow: /pedir/pedido/
 Disallow: /admin/
 Disallow: /Hokusai%20Presentacion.dc.html
 

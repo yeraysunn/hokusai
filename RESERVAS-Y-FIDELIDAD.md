@@ -41,10 +41,9 @@ En wrangler.toml: FIDELIDAD_ACTIVA = "1" → desplegar. Después enlazarla desde
 # Pedidos online: para recoger y a domicilio (2-12-2026)
 
 ## Estado
-- /pedir está PRIVADO (PEDIDOS_ACTIVA = "0"): al público le da 404 y no está enlazado desde la portada.
-- Para verlo y probarlo: abrir una vez /pedir/?preview=CLAVE (la misma CLAVE de .secretos.local).
-- El panel sí está en marcha: /admin/pedidos/ y /admin/impresora/.
-- Lanzarlo: PEDIDOS_ACTIVA = "1" en wrangler.toml → desplegar → enlazar /pedir desde la portada.
+- /pedir está ABIERTO AL PÚBLICO desde el 2-12-2026 (PEDIDOS_ACTIVA = "1"), enlazado desde la portada (cabecera, portada principal, sección de carta y barra inferior) y desde la carta.
+- Panel: /admin/pedidos/ y /admin/impresora/.
+- Cerrarlo otra vez: PEDIDOS_ACTIVA = "0" en wrangler.toml → desplegar (al público le da 404; se sigue viendo con /pedir/?preview=CLAVE). Para un cierre de un día basta el botón «Pausar pedidos hoy» del panel.
 
 ## Cómo funciona
 - **/pedir** → el cliente elige a domicilio (buscador de direcciones solo de Salou) o recoger → carta con carrito → datos, hora y pago al recibir → confirma → `/pedir/pedido/?t=…` para seguirlo o cancelarlo mientras está pendiente.

@@ -61,7 +61,7 @@
     var a = ev.target.closest && ev.target.closest('a[href]'); if (!a) return;
     var h = a.getAttribute('href') || '';
     var e = /^tel:/.test(h) ? 'llamar' : /wa\.me|whatsapp/.test(h) ? 'whatsapp' : /google\.[a-z.]+\/maps|maps\.app|goo\.gl\/maps/.test(h) ? 'como_llegar'
-      : /reservar/i.test(h) ? 'reservar' : /instagram\.com/.test(h) ? 'instagram' : /tiktok\.com/.test(h) ? 'tiktok' : /carta/i.test(h) ? 'carta' : /fidelidad/.test(h) ? 'tarjeta' : null;
+      : /\/pedir/.test(h) ? 'pedir' : /reservar/i.test(h) ? 'reservar' : /instagram\.com/.test(h) ? 'instagram' : /tiktok\.com/.test(h) ? 'tiktok' : /carta/i.test(h) ? 'carta' : /fidelidad/.test(h) ? 'tarjeta' : null;
     if (e) send(e);
   }, true);
 })();

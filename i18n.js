@@ -57,6 +57,8 @@ const T = [
 ['SÍGUENOS','SEGUEIX-NOS','FOLLOW US','SUIVEZ-NOUS'],['Carta de alérgenos','Carta d’al·lèrgens','Allergen menu','Carte des allergènes'],['Aviso legal','Avís legal','Legal notice','Mentions légales'],['Política de privacidad','Política de privacitat','Privacy policy','Politique de confidentialité'],['Política de cookies','Política de galetes','Cookie policy','Politique de cookies'],['IDIOMA','IDIOMA','LANGUAGE','LANGUE'],
 ['© 2026 HOKUSAI Sushi · Buffet Libre · Salou, Tarragona. Ilustraciones y grafismo originales.','© 2026 HOKUSAI Sushi · Bufet Lliure · Salou, Tarragona.','© 2026 HOKUSAI Sushi · All You Can Eat · Salou, Tarragona.','© 2026 HOKUSAI Sushi · Buffet à volonté · Salou, Tarragone.'],
 ['VOLVER','TORNAR','BACK','RETOUR'],
+['PEDIR','DEMANAR','ORDER','COMMANDER'],['Pedir','Demanar','Order','Commander'],['PEDIR PARA LLEVAR','DEMANAR PER EMPORTAR','ORDER TAKEAWAY','COMMANDER À EMPORTER'],
+['¿Lo prefieres en casa?','El prefereixes a casa?','Rather have it at home?','Vous préférez chez vous ?'],['Pedir a domicilio o para recoger','Demanar a domicili o per recollir','Order delivery or pickup','Livraison ou à emporter'],
 ['@Tu nombre','El teu nom','Your name','Votre nom'],['@Cambiar idioma','Canviar idioma','Change language','Changer de langue'],['@Escríbenos por WhatsApp','Escriu-nos per WhatsApp','Message us on WhatsApp','Écrivez-nous sur WhatsApp']
 ];
 const IDX = { CA: 1, EN: 2, FR: 3 };

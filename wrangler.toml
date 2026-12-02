@@ -16,8 +16,8 @@ MAX_PERSONAS_FRANJA = "40"   # personas máximas por hora reservada
 FIDELIDAD_ACTIVA = "0"
 # Reservas por Telegram: privadas (en /reservar-telegram) hasta dar la señal → "1"
 RESERVAS_ACTIVA = "1"
-# Pedidos online (/pedir: para recoger y a domicilio): privados hasta dar la señal → "1"
-PEDIDOS_ACTIVA = "0"
+# Pedidos online (/pedir: para recoger y a domicilio). "1" = abiertos al público (desde el 2-12-2026) · "0" = privados
+PEDIDOS_ACTIVA = "1"
 PEDIDO_MINIMO = "15"          # € de pedido mínimo a domicilio (para recoger no hay mínimo)
 PEDIDO_ENVIO = "2.50"         # € de gastos de envío
 PEDIDO_ENVIO_GRATIS = "25"    # € a partir de los que el envío es gratis ("0" = nunca gratis)

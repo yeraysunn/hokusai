@@ -86,15 +86,16 @@ export async function pausado(env) {
 export function horario(now, pausa) {
   const martes = new Date(now.fecha + 'T12:00:00Z').getUTCDay() === 2;
   const horas = { recoger: [], domicilio: [] };
-  let asap = false, enTurno = false, abre = null;
+  let asap = false, quedanEnTurno = false;
   if (!martes) for (const [ini, fin] of TURNOS) {
+    const antes = horas.recoger.length;
     for (const tipo of ['recoger', 'domicilio']) {
       const desde = Math.max(ini, now.min) + PREP[tipo];
       for (let t = Math.ceil(desde / 15) * 15; t <= fin - ULTIMA; t += 15) horas[tipo].push(hhmm(t));
     }
-    if (now.min >= ini && now.min < fin) enTurno = true;
+    // Estamos dentro de este turno y todavía queda alguna hora de este mismo turno
+    if (now.min >= ini && now.min < fin && horas.recoger.length > antes) quedanEnTurno = true;
     if (now.min >= ini && now.min <= fin - ASAP_FIN) asap = true;
-    if (abre == null && now.min < ini) abre = hhmm(ini);
   }
   const quedan = horas.recoger.length > 0;
   const abierta = !martes && !pausa && (asap || quedan);
@@ -102,8 +103,8 @@ export function horario(now, pausa) {
   if (martes) motivo = 'Los martes cerramos. Vuelve mañana y te lo preparamos.';
   else if (pausa) motivo = 'Ahora mismo la cocina va a tope y no podemos coger más pedidos online.';
   else if (!abierta) motivo = 'Por hoy ya no cogemos más pedidos online. Mañana más.';
-  else if (!asap && enTurno) motivo = 'Estamos a punto de cerrar cocina: elige una de las horas que quedan.';
-  else if (!asap) motivo = `Ahora estamos cerrados, pero puedes dejar tu pedido hecho y elegir la hora (abrimos a las ${abre}).`;
+  else if (!asap && quedanEnTurno) motivo = 'Estamos a punto de cerrar cocina: elige una de las horas que quedan.';
+  else if (!asap) motivo = `Ahora la cocina está cerrada, pero puedes dejar tu pedido hecho y elegir la hora (desde las ${horas.recoger[0]}).`;
   return { abierta, asap: abierta && asap, horas: abierta ? horas : { recoger: [], domicilio: [] }, motivo };
 }
 
