@@ -2,7 +2,7 @@
 // POST /api/admin/pedidos {id, accion, min?} → aceptar | rechazar | listo | entregado | deshacer | reimprimir
 // POST /api/admin/pedidos {pausa: true|false} → deja de coger pedidos online por hoy / vuelve a cogerlos
 import { json, err, body, clean, ahoraMadrid, fechaLarga, telefonoTxt } from '../../_lib.js';
-import { accionPedido, lineas, pausado, horario, TIEMPOS } from '../../_pedidos.js';
+import { accionPedido, lineas, pausado, horario, lugarPedido, TIEMPOS } from '../../_pedidos.js';
 
 const ACCIONES = ['aceptar', 'rechazar', 'listo', 'entregado', 'deshacer', 'reimprimir'];
 
@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env }) {
   ]);
   const pedidos = ped.results.map(p => ({
     id: p.id, tipo: p.tipo, estado: p.estado, hora: p.hora, hora_lista: p.hora_lista, nombre: p.nombre, tel: telefonoTxt(p.telefono), email: p.email,
-    direccion: p.direccion, notas_dir: p.notas_dir, lat: p.lat, lng: p.lng, comentarios: p.comentarios, pago: p.pago, cambio: p.cambio,
+    direccion: p.direccion, notas_dir: p.notas_dir, lugar: p.tipo === 'domicilio' ? lugarPedido(p) : '', lat: p.lat, lng: p.lng, comentarios: p.comentarios, pago: p.pago, cambio: p.cambio,
     items: lineas(p), subtotal: p.subtotal, descuento: p.descuento || 0, envio: p.envio, total: p.total, impreso: p.impreso, creado: p.creado, gestionado_por: p.gestionado_por
   }));
   const hechos = pedidos.filter(p => ['aceptado', 'listo', 'entregado'].includes(p.estado));

@@ -105,7 +105,7 @@
       <span class="kana">オーダー · PEDIR ONLINE</span>
       <h2 class="ent__h" id="entTit">¿Cómo quieres<br>tu pedido<em>?</em></h2>
       <div class="ent__opc">
-        <button type="button" data-modo="domicilio"><span class="jp" aria-hidden="true">デマエ</span><i class="ph-bold ph-moped"></i><b>A domicilio</b><small id="optDom">Te lo llevamos a casa en Salou</small></button>
+        <button type="button" data-modo="domicilio"><span class="jp" aria-hidden="true">デマエ</span><i class="ph-bold ph-moped"></i><b>A domicilio</b><small id="optDom">Te lo llevamos a casa en Salou y Vilafortuny</small></button>
         <button type="button" data-modo="recoger"><span class="jp" aria-hidden="true">モチカエリ</span><i class="ph-bold ph-shopping-bag"></i><b>Recoger en el local</b><small id="optRec">Carrer del Carrilet, 9 · Salou · sin pedido mínimo ni gastos de envío</small></button>
       </div>
       <p class="nota">Pagas al recibir: en efectivo o con tarjeta. ¿Prefieres comer aquí? <a href="/reservar">Reserva mesa en el buffet</a>.</p>
@@ -115,10 +115,10 @@
       <button type="button" class="atras" data-atras>← Volver</button><br>
       <span class="kana">デマエ · A DOMICILIO</span>
       <h2 class="ent__h">¿Dónde te<br>lo llevamos<em>?</em></h2>
-      <div class="campo dir"><label for="direccion">DIRECCIÓN EN SALOU (CALLE Y NÚMERO)</label>
+      <div class="campo dir"><label for="direccion">DIRECCIÓN EN SALOU O VILAFORTUNY (CALLE Y NÚMERO)</label>
         <input id="direccion" autocomplete="off" maxlength="160" placeholder="Ej.: Via Roma 10" role="combobox" aria-autocomplete="list" aria-controls="dirLista" aria-expanded="false">
         <ul id="dirLista" class="dir__lista" role="listbox" hidden></ul>
-        <small id="dirEstado" class="dir__estado">Escribe la calle y el número y elige tu dirección de la lista. Solo repartimos en Salou.</small>
+        <small id="dirEstado" class="dir__estado">Escribe la calle y el número y elige tu dirección de la lista. Repartimos en Salou y Vilafortuny.</small>
       </div>
       <div class="mapa" id="mapaBox" hidden><iframe id="mapa" title="Mapa de la dirección" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
       <div class="campo"><label for="notas">PISO, PUERTA, URBANIZACIÓN, HOTEL…</label><input id="notas" maxlength="160" placeholder="3º 2ª, timbre…"></div>
@@ -160,15 +160,17 @@
   if (ult && ult.t && Date.now() - ult.cuando < 5 * 3600e3) { $('enMarcha').href = '/pedir/pedido/?t=' + encodeURIComponent(ult.t); $('enMarcha').hidden = false; }
 
   function telHref(t) { return 'tel:+34' + String(t).replace(/\D/g, ''); }
+  // Zonas de reparto agrupadas por su pedido mínimo, de menor a mayor: [{ minimo, nombres }]
+  function zonasPorMinimo(zs) { var g = {}; zs.forEach(function (z) { (g[z.minimo] = g[z.minimo] || []).push(z.nombre); }); return Object.keys(g).map(Number).sort(function (a, b) { return a - b; }).map(function (m) { return { minimo: m, nombres: g[m] }; }); }
 
   fetch('/api/pedidos/info', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     if (!j.ok) throw 0;
     info = j; j.carta.forEach(function (x) { porId[x.id] = x; });
     Object.keys(st.cart).forEach(function (id) { if (!porId[id] || porId[id].agotado) delete st.cart[id]; });
     document.querySelectorAll('[data-tel]').forEach(function (a) { a.href = telHref(j.telefono); a.textContent = j.telefono; });
-    $('reglas').innerHTML = '<li>Mínimo <b>' + eur(j.minimo) + '</b> a domicilio</li><li>Recoger: <b>sin mínimo</b></li>' + (j.descRecoger > 0 ? '<li>Si lo recoges: <b>−' + j.descRecoger + ' %</b></li>' : '') + '<li>Envío <b>' + eur(j.envio) + '</b></li>' +
+    $('reglas').innerHTML = '<li>Mínimo <b>' + eur(j.minimo) + '</b> a domicilio' + ((j.zonas || []).length ? ' en Salou' : '') + '</li>' + zonasPorMinimo(j.zonas || []).map(function (g) { return '<li>' + esc(g.nombres.join(' · ')) + ': mínimo <b>' + eur(g.minimo) + '</b></li>'; }).join('') + '<li>Recoger: <b>sin mínimo</b></li>' + (j.descRecoger > 0 ? '<li>Si lo recoges: <b>−' + j.descRecoger + ' %</b></li>' : '') + '<li>Envío <b>' + eur(j.envio) + '</b></li>' +
       (j.envioGratis > 0 ? '<li>Envío <b>gratis</b> desde ' + eur(j.envioGratis) + '</li>' : '') + '<li>En casa en <b>' + j.prep.domicilio + ' min</b> como máximo</li><li>Reparto <b>solo en ' + esc(j.zona) + '</b></li>';
-    $('optDom').textContent = 'Te lo llevamos a casa en ' + j.zona + ' en ' + j.prep.domicilio + ' min como máximo · mínimo ' + eur(j.minimo) + ' · envío ' + eur(j.envio) + (j.envioGratis > 0 ? ', gratis desde ' + eur(j.envioGratis) : '');
+    $('optDom').textContent = 'Te lo llevamos a casa en ' + j.zona + ' en ' + j.prep.domicilio + ' min como máximo · mínimo ' + ((j.zonas || []).length ? 'desde ' + eur(j.minimo) + ' según la zona' : eur(j.minimo)) + ' · envío ' + eur(j.envio) + (j.envioGratis > 0 ? ', gratis desde ' + eur(j.envioGratis) : '');
     if (j.descRecoger > 0) $('optRec').textContent = j.local.direccion + ' · ' + j.local.ciudad + ' · ' + j.descRecoger + ' % de descuento · sin pedido mínimo ni gastos de envío';
     if (j.motivo) { $('aviso').textContent = j.motivo + (j.abierta ? '' : ' Si quieres, llámanos al ' + j.telefono + '.'); $('aviso').hidden = false; }
     pintarCarta(); pintar();
@@ -193,6 +195,11 @@
   function uds() { return ids().reduce(function (s, k) { return s + st.cart[k]; }, 0); }
   function subtotal() { return ids().reduce(function (s, k) { return s + porId[k].precio * st.cart[k]; }, 0); }
   function envio() { return st.tipo === 'domicilio' && !(info.envioGratis > 0 && subtotal() >= info.envioGratis) ? info.envio : 0; }
+  // Zona de reparto de la dirección elegida y su pedido mínimo: la misma cuenta que hace el servidor
+  function dentro(pol, lat, lng) { var c = false; for (var i = 0, j = pol.length - 1; i < pol.length; j = i++) { var a = pol[i], b = pol[j]; if ((a[0] > lat) !== (b[0] > lat) && lng < (b[1] - a[1]) * (lat - a[0]) / (b[0] - a[0]) + a[1]) c = !c; } return c; }
+  function zonaDe(e) { e = e || st.ent; var z = null; if (info && e && e.lat != null) (info.zonas || []).forEach(function (x) { if (!z && dentro(x.pol, +e.lat, +e.lng)) z = x; }); return z; }
+  function lugarDe(e) { var z = zonaDe(e); return z ? z.nombre + ' (' + z.ciudad + ')' : 'Salou'; }
+  function minimoDom() { var z = zonaDe(); return z ? z.minimo : info.minimo; }
   // Descuento por recoger en el local: la misma cuenta que hace el servidor
   function descuento() { return st.tipo === 'recoger' && info.descRecoger > 0 ? Math.round(subtotal() * info.descRecoger / 100) : 0; }
   function cambiar(id, d) { var v = (st.cart[id] || 0) + d; if (v <= 0) delete st.cart[id]; else st.cart[id] = Math.min(30, v); guarda(K.cart, st.cart); pintar(); }
@@ -215,13 +222,13 @@
     $('tot').innerHTML = '<span>Subtotal</span><b>' + eur(sub) + '</b>' +
       (desc ? '<span>Descuento por recoger (' + info.descRecoger + ' %)</span><b style="color:var(--green)">−' + eur(desc) + '</b>' : '') +
       (dom ? '<span>Envío</span><b>' + (env ? eur(env) : 'Gratis') + '</b>' : '') + '<span style="align-self:end;font-weight:700">Total</span><b class="gran">' + eur(sub - desc + env) + '</b>';
-    var minimo = dom ? info.minimo : 0;
-    var msg = n && sub < minimo ? 'Te faltan ' + eur(minimo - sub) + ' para el pedido mínimo a domicilio (' + eur(minimo) + '). Para recoger no hay mínimo.'
+    var minimo = dom ? minimoDom() : 0, zz = dom ? zonaDe() : null;
+    var msg = n && sub < minimo ? 'Te faltan ' + eur(minimo - sub) + ' para el pedido mínimo ' + (zz ? 'en ' + zz.nombre : 'a domicilio') + ' (' + eur(minimo) + '). Para recoger no hay mínimo.'
       : (n && dom && env && info.envioGratis > 0 ? 'Añade ' + eur(info.envioGratis - sub) + ' más y el envío te sale gratis.' : '');
     $('falta').textContent = msg; $('falta').hidden = !msg; $('falta').classList.toggle('mal', sub < minimo);
     document.querySelectorAll('[data-pago]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.pago === st.pago); });
     var resumen = !st.ent ? '<span class="entrega__t"><i class="ph-bold ph-question"></i><span><b>¿A domicilio o recoger?</b><small>Elige cómo quieres tu pedido</small></span></span>'
-      : dom ? '<span class="entrega__t"><i class="ph-bold ph-moped"></i><span><b>A domicilio</b><small>' + esc(st.ent.dir) + (st.ent.notas ? ', ' + esc(st.ent.notas) : '') + ' · ' + esc(info.zona) + '</small></span></span>'
+      : dom ? '<span class="entrega__t"><i class="ph-bold ph-moped"></i><span><b>A domicilio</b><small>' + esc(st.ent.dir) + (st.ent.notas ? ', ' + esc(st.ent.notas) : '') + ' · ' + esc(lugarDe()) + (zz ? ' · <b style="font:inherit;font-weight:700;color:var(--red)">mínimo ' + eur(zz.minimo) + '</b>' : '') + '</small></span></span>'
       : '<span class="entrega__t"><i class="ph-bold ph-shopping-bag"></i><span><b>Recoger en el local</b><small>' + esc(info.local.direccion) + ' · ' + esc(info.local.ciudad) + ' · sin mínimo ni envío' + (info.descRecoger > 0 ? ' · <b style="font:inherit;font-weight:700;color:var(--red)">−' + info.descRecoger + ' %</b>' : '') + '</small></span></span>';
     document.querySelectorAll('[data-entrega]').forEach(function (e) { e.innerHTML = resumen + '<button type="button" class="pill claro" data-cambiar>' + (st.ent ? 'CAMBIAR' : 'ELEGIR') + '</button>'; });
     $('cambioBox').hidden = st.pago !== 'efectivo'; $('tarjetaTxt').hidden = st.pago !== 'tarjeta';
@@ -250,14 +257,14 @@
   var err = $('err');
   function fallo(m) { err.textContent = m; err.hidden = false; err.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 
-  // ── Buscador de direcciones (solo Salou) ──
+  // ── Buscador de direcciones (Salou y Vilafortuny) ──
   var dirT, dirN = 0, dirRes = [];
   function dirMsg(t, c) { var e = $('dirEstado'); e.textContent = t; e.className = 'dir__estado' + (c ? ' ' + c : ''); }
   function dirCerrar() { $('dirLista').hidden = true; $('direccion').setAttribute('aria-expanded', 'false'); }
   function dirElegir(r) {
     if (r.tipo === 'calle') { $('direccion').value = r.texto + ' '; $('direccion').focus(); dirCerrar(); dirMsg('Ahora escribe el número del portal.'); return; }
     $('direccion').value = r.texto; st.dir = r.texto; st.lat = r.lat; st.lng = r.lng; dirCerrar();
-    dirMsg('✓ ' + r.texto + (r.cp ? ', ' + r.cp : '') + ' ' + info.zona + ' · comprueba el punto en el mapa', 'ok');
+    dirMsg('✓ ' + r.texto + (r.cp ? ', ' + r.cp : '') + ' ' + (r.lugar || 'Salou') + (r.zona && r.zona !== 'salou' ? ' · en esta zona el pedido mínimo es de ' + eur(r.minimo) : '') + ' · comprueba el punto en el mapa', 'ok');
     verMapa('mapa', r.lat, r.lng); $('mapaBox').hidden = false; $('confirmaBox').hidden = false; $('confirmaDir').checked = false; okDom();
   }
   function buscarDir() {
@@ -268,7 +275,7 @@
       dirRes = j.resultados || [];
       if (j.error) { dirCerrar(); return dirMsg(j.error, 'mal'); }
       if (!dirRes.length) { dirCerrar(); return dirMsg(/\d/.test(q) ? 'No encontramos esa dirección en ' + info.zona + '. Revisa la calle y el número: solo repartimos en ' + info.zona + '.' : 'Sigue escribiendo la calle…', /\d/.test(q) ? 'mal' : ''); }
-      $('dirLista').innerHTML = dirRes.map(function (r, i) { return '<li role="option" data-i="' + i + '">' + esc(r.texto) + '<small>' + (r.tipo === 'calle' ? 'Calle · elígela y añade el número' : esc(r.cp) + ' ' + esc(info.zona)) + '</small></li>'; }).join('');
+      $('dirLista').innerHTML = dirRes.map(function (r, i) { return '<li role="option" data-i="' + i + '">' + esc(r.texto) + '<small>' + (r.tipo === 'calle' ? 'Calle' + (r.lugar && r.lugar !== 'Salou' ? ' de ' + esc(r.lugar) : '') + ' · elígela y añade el número' : esc(r.cp) + ' ' + esc(r.lugar || 'Salou') + (r.zona && r.zona !== 'salou' ? ' · mínimo ' + eur(r.minimo) : '')) + '</small></li>'; }).join('');
       $('dirLista').hidden = false; $('direccion').setAttribute('aria-expanded', 'true');
       dirMsg('Elige tu dirección de la lista.');
     }).catch(function () {});
@@ -322,7 +329,7 @@
     if (!info || !info.abierta) return;
     if (!uds()) return fallo('Tu pedido está vacío.');
     if (!st.ent) { abrirEntrada(); return; }
-    if (st.tipo === 'domicilio' && subtotal() < info.minimo) return fallo('El pedido mínimo a domicilio es de ' + eur(info.minimo) + '. Para recoger en el local no hay mínimo.');
+    if (st.tipo === 'domicilio' && subtotal() < minimoDom()) return fallo('El pedido mínimo ' + (zonaDe() ? 'en ' + zonaDe().nombre : 'a domicilio') + ' es de ' + eur(minimoDom()) + '. Para recoger en el local no hay mínimo.');
     if ($('nombre').value.trim().length < 2) return fallo('Escribe tu nombre.');
     if ($('telefono').value.replace(/\D/g, '').length < 9) return fallo('Escribe tu móvil.');
     var em = $('email').value.trim();
@@ -344,7 +351,7 @@
     var cuando = d.hora ? 'Hoy a las ' + d.hora : 'Lo antes posible (' + (dom ? 'máximo ' : 'unos ') + info.prep[d.tipo] + ' min)';
     var pago = (d.pago === 'tarjeta' ? 'Tarjeta' : 'Efectivo') + ' al ' + (dom ? 'recibir' : 'recoger') + (d.cambio ? ' · pagas con ' + eur(Math.round(parseFloat(d.cambio) * 100)) : '');
     $('cfCuerpo').innerHTML = '<dl class="cf__dl">' +
-      '<dt>' + (dom ? 'Entrega' : 'Recogida') + '</dt><dd>' + (dom ? '<b>A domicilio</b><br>' + esc(st.ent.dir) + (st.ent.notas ? ', ' + esc(st.ent.notas) : '') + ' · ' + esc(info.zona) : '<b>Recoger en el local</b><br>' + esc(info.local.direccion) + ' · ' + esc(info.local.ciudad)) + '</dd>' +
+      '<dt>' + (dom ? 'Entrega' : 'Recogida') + '</dt><dd>' + (dom ? '<b>A domicilio</b><br>' + esc(st.ent.dir) + (st.ent.notas ? ', ' + esc(st.ent.notas) : '') + ' · ' + esc(lugarDe()) : '<b>Recoger en el local</b><br>' + esc(info.local.direccion) + ' · ' + esc(info.local.ciudad)) + '</dd>' +
       '<dt>Cuándo</dt><dd>' + cuando + '</dd>' +
       '<dt>A nombre de</dt><dd>' + esc(d.nombre.trim()) + ' · ' + esc(d.telefono.trim()) + (d.email ? '<br>' + esc(d.email) : '') + '</dd>' +
       '<dt>Pago</dt><dd>' + pago + '</dd>' +

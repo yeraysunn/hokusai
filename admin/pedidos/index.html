@@ -94,7 +94,7 @@
         '<div class="who"><b>#' + x.id + ' · ' + esc(x.nombre) + '</b><span class="tag ' + x.estado + '">' + (x.estado === 'listo' && dom ? 'EN REPARTO' : TXT[x.estado]) + '</span></div>' +
         '<div class="flags"><span class="flag' + (dom ? ' dom' : '') + '">' + (dom ? '🛵 A DOMICILIO' : '🥡 RECOGER') + '</span><span class="flag hora">🕐 ' + esc(cuando) + '</span><span class="flag soft">Entró ' + horaDe(x.creado) + '</span><span class="flag soft">' + (x.impreso ? '🖨 Ticket impreso' : '🖨 Ticket en cola') + '</span></div>' +
         '<div class="meta"><a href="tel:' + esc(x.tel) + '">📞 ' + esc(x.tel) + '</a>' + (x.email ? '<span>📧 ' + esc(x.email) + '</span>' : '') +
-          (dom ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + (x.lat ? x.lat + ',' + x.lng : encodeURIComponent(x.direccion + ', Salou')) + '">📍 ' + esc(x.direccion) + (x.notas_dir ? ' · ' + esc(x.notas_dir) : '') + '</a>' : '') + '</div>' +
+          (dom ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + (x.lat ? x.lat + ',' + x.lng : encodeURIComponent(x.direccion + ', ' + (x.lugar || 'Salou'))) + '">📍 ' + esc(x.direccion) + (x.notas_dir ? ' · ' + esc(x.notas_dir) : '') + ' · ' + esc(x.lugar || 'Salou') + '</a>' : '') + '</div>' +
         '<ul class="lineas">' + x.items.map(function (l) { return '<li><b>' + l.uds + ' ×</b> ' + (l.num ? '<i>' + esc(l.num) + '.</i> ' : '') + esc(l.nombre) + '<span>' + eur(l.precio * l.uds) + '</span></li>'; }).join('') +
           (x.descuento ? '<li class="sub">Descuento por recoger<span>−' + eur(x.descuento) + '</span></li>' : '') +
           (dom ? '<li class="sub">Envío<span>' + (x.envio ? eur(x.envio) : 'Gratis') + '</span></li>' : '') + '<li class="total">TOTAL<span>' + eur(x.total) + '</span></li></ul>' +
@@ -111,7 +111,7 @@
     var dom = x.tipo === 'domicilio', anulado = x.estado === 'cancelado' || x.estado === 'rechazado';
     return (anulado ? '<h1>** ANULADO **</h1>' : '') + '<p class="c"><b>HOKUSAI SUSHI</b></p><h1>' + (dom ? 'A DOMICILIO' : 'PARA RECOGER') + '</h1><h1>PEDIDO #' + x.id + '</h1><hr>' +
       '<h2>' + (dom ? 'ENTREGA ' : 'RECOGIDA ') + esc(x.hora_lista || x.hora || 'YA') + '</h2>' + (x.hora_lista || x.hora ? '' : '<p><b>Lo antes posible</b></p>') + '<p>Pedido hecho: ' + horaDe(x.creado) + '</p><hr>' +
-      '<p><b>' + esc(x.nombre) + '</b><br>Tel: ' + esc(x.tel) + (dom ? '<br><b>' + esc(x.direccion) + (x.notas_dir ? '<br>' + esc(x.notas_dir) : '') + '</b><br>Salou' : '') + '</p><hr>' +
+      '<p><b>' + esc(x.nombre) + '</b><br>Tel: ' + esc(x.tel) + (dom ? '<br><b>' + esc(x.direccion) + (x.notas_dir ? '<br>' + esc(x.notas_dir) : '') + '<br>' + esc(x.lugar || 'Salou') + '</b>' : '') + '</p><hr>' +
       '<table>' + x.items.map(function (l) { return '<tr><td><b>' + l.uds + ' x ' + (l.num ? esc(l.num) + '. ' : '') + esc(l.nombre) + '</b></td><td>' + eur(l.precio * l.uds).replace(' €', '') + '</td></tr>'; }).join('') + '</table><hr>' +
       (dom ? '<table><tr><td>Subtotal</td><td>' + eur(x.subtotal).replace(' €', '') + '</td></tr><tr><td>Envío</td><td>' + (x.envio ? eur(x.envio).replace(' €', '') : 'GRATIS') + '</td></tr></table>' : '') +
       (!dom && x.descuento ? '<table><tr><td>Subtotal</td><td>' + eur(x.subtotal).replace(' €', '') + '</td></tr><tr><td>Dto. por recoger</td><td>-' + eur(x.descuento).replace(' €', '') + '</td></tr></table>' : '') +

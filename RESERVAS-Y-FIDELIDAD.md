@@ -46,12 +46,13 @@ En wrangler.toml: FIDELIDAD_ACTIVA = "1" → desplegar. Después enlazarla desde
 - Cerrarlo otra vez: PEDIDOS_ACTIVA = "0" en wrangler.toml → desplegar (al público le da 404; se sigue viendo con /pedir/?preview=CLAVE). Para un cierre de un día basta el botón «Pausar pedidos hoy» del panel.
 
 ## Cómo funciona
-- **/pedir** → el cliente elige a domicilio (buscador de direcciones solo de Salou) o recoger → carta con carrito → datos, hora y pago al recibir → confirma → `/pedir/pedido/?t=…` para seguirlo o cancelarlo mientras está pendiente.
+- **/pedir** → el cliente elige a domicilio (buscador de direcciones de Salou y Vilafortuny) o recoger → carta con carrito → datos, hora y pago al recibir → confirma → `/pedir/pedido/?t=…` para seguirlo o cancelarlo mientras está pendiente.
 - El pedido llega al grupo de Telegram con botones: ✅ en 15/20/30/45 min (20/30/40 a domicilio: 40 min es el máximo que se promete al cliente) o «Aceptar para las HH:MM», ❌ Rechazar, 🥡 Listo / 🛵 Sale a reparto, ✔️ Entregado, ↩ Deshacer, 🖨 Reimprimir. Comando `/pedidos`.
 - Lo mismo desde **/admin/pedidos/**, más ⏸ pausar los pedidos de hoy.
 - El cliente recibe email al aceptar (con la hora), al rechazar y cuando está listo / sale a reparto.
 - Carta y precios: platos con precio en `precios-data.js` (la misma fuente que la carta de papel) + postres (sin helados) + refrescos de `bebidas-data.js`. Respeta «agotado hoy», oculto, nombre y precio del panel de la carta.
 - Reglas en wrangler.toml: PEDIDO_MINIMO, PEDIDO_ENVIO, PEDIDO_ENVIO_GRATIS y PEDIDO_DESCUENTO_RECOGER (10 % de descuento si se recoge en el local; a domicilio no hay descuento). Horario, minutos de preparación y zona: arriba de `functions/_pedidos.js`.
+- Zonas de reparto y pedido mínimo a domicilio (2-12-2026): Salou 15 € (PEDIDO_MINIMO) · Xalets y Mirador de Salou 40 € · Vilafortuny (Cambrils, con Mas d'en Bosch) 40 € · Capellans y Cap Salou 50 € · el resto de Cambrils y La Pineda no se reparten. Los polígonos y los mínimos son `ZONAS`, arriba de `functions/_pedidos.js`; la página los recibe de `/api/pedidos/info` y el buscador (`/api/pedidos/direccion`) devuelve cada portal con su zona. Mapa: https://claude.ai/artifact/TJ2C7sm1dHcGV12Lqyhkqm (se rehace con lo que hay en `scraps/mapa-reparto/`).
 
 ## Impresora de tickets (Xprinter por USB en el TPV con Windows)
 - Cada pedido entra en una cola; el programa `impresora/hokusai-impresora.ps1` del TPV la consulta cada 5 s y manda el ticket a la Xprinter en ESC/POS, sin diálogos.

@@ -7,8 +7,46 @@ import { esc, ahoraMadrid, tg, mail, plantillaMail, telefonoTxt, TZ } from './_l
 
 // ── Ajustes del servicio ───────────────────────────────────
 export const LOCAL = { direccion: 'Carrer del Carrilet, 9', cp: '43840', ciudad: 'Salou', lat: 41.08272, lng: 1.13267 };
-// Reparto solo en Salou: el buscador filtra por municipio y esto es el cinturón de seguridad
-export const ZONA = { nombre: 'Salou', latMin: 41.045, latMax: 41.11, lngMin: 1.08, lngMax: 1.2 };
+// Reparto: Salou y, en Cambrils, solo Vilafortuny. El buscador filtra por municipio y zonaDe() es el cinturón de seguridad.
+export const ZONA = { nombre: 'Salou y Vilafortuny', municipios: ['Salou', 'Cambrils'] };
+// Zonas con pedido mínimo propio (céntimos). El resto de Salou usa PEDIDO_MINIMO (wrangler.toml).
+// Polígonos [lat, lng] trazados sobre el callejero: Capellans/Cap Salou = al sur de la av. Carles Buïgas y de la av. del Pla de Maset;
+// Xalets/Mirador = entre la av. de la Pedrera, la C-31B, el límite con La Pineda y la av. del Pla de Maset;
+// Vilafortuny = del límite con Salou a la Riera de Riudoms y de la playa a la N-340 (incluye Mas d'en Bosch). Mapa y cómo rehacerlo: scraps/mapa-reparto/.
+export const ZONAS = [
+  { id: 'vf', nombre: 'Vilafortuny', ciudad: 'Cambrils', minimo: 4000, pol: [[41.0718, 1.119], [41.07361, 1.11784], [41.0751, 1.11655], [41.07554, 1.11558], [41.08073, 1.10685], [41.08339, 1.10319], [41.08673, 1.10059], [41.0872, 1.096], [41.0868, 1.0895], [41.084, 1.0795], [41.0712, 1.0798], [41.0662, 1.0808], [41.0628, 1.0822], [41.06, 1.083], [41.065, 1.1]] },
+  { id: 'cap', nombre: 'Capellans y Cap Salou', ciudad: 'Salou', minimo: 5000, pol: [[41.0729, 1.144], [41.07215, 1.1452], [41.07205, 1.147], [41.07195, 1.1481], [41.0716, 1.1488], [41.0708, 1.151], [41.0703, 1.1524], [41.0698, 1.1537], [41.0697, 1.1548], [41.0707, 1.1562], [41.0699, 1.1592], [41.0692, 1.16195], [41.0683, 1.1641], [41.0678, 1.166], [41.0673, 1.1699], [41.0675, 1.1742], [41.0668, 1.1768], [41.0665, 1.1835], [41.053, 1.1835], [41.053, 1.15], [41.064, 1.142], [41.07, 1.1425]] },
+  { id: 'xal', nombre: 'Xalets y Mirador de Salou', ciudad: 'Salou', minimo: 4000, pol: [[41.0707, 1.1562], [41.0722, 1.1564], [41.0738, 1.1561], [41.0754, 1.1553], [41.0772, 1.1554], [41.0786, 1.154], [41.0802, 1.158], [41.082, 1.1622], [41.0836, 1.1664], [41.0851, 1.1697], [41.0826, 1.1707], [41.0794, 1.1717], [41.076, 1.1733], [41.0741, 1.174], [41.0712, 1.1745], [41.068, 1.1748], [41.0675, 1.1742], [41.0673, 1.1699], [41.0678, 1.166], [41.0683, 1.1641], [41.0692, 1.16195], [41.0699, 1.1592]] }
+];
+// Término municipal de Salou simplificado (OpenStreetMap), para saber si un punto cae dentro del reparto
+const SALOU = [[41.07361, 1.11784], [41.07456, 1.12314], [41.07486, 1.12854], [41.07429, 1.13036], [41.07379, 1.12994], [41.0739, 1.13062], [41.0744, 1.1308], [41.07435, 1.13166], [41.07315, 1.13183], [41.07326, 1.12966], [41.07299, 1.13029], [41.07293, 1.13212], [41.07342, 1.13323], [41.07336, 1.1367], [41.07218, 1.14291], [41.07115, 1.14471], [41.07046, 1.14475], [41.07032, 1.14421], [41.0693, 1.14537], [41.06947, 1.14605], [41.06871, 1.14688], [41.06894, 1.14752], [41.06795, 1.14885], [41.06751, 1.14914], [41.06661, 1.14806], [41.06533, 1.14755], [41.06577, 1.14867], [41.06512, 1.15016], [41.06583, 1.15173], [41.06508, 1.15592], [41.06419, 1.15777], [41.06376, 1.1582], [41.063, 1.15786], [41.06231, 1.15843], [41.06156, 1.15829], [41.0609, 1.16082], [41.06014, 1.1612], [41.05917, 1.16056], [41.05942, 1.16133], [41.05891, 1.16184], [41.05858, 1.16143], [41.05844, 1.16205], [41.05593, 1.1605], [41.0557, 1.16486], [41.05653, 1.16718], [41.05613, 1.16805], [41.05527, 1.16786], [41.05547, 1.16862], [41.05507, 1.16923], [41.05501, 1.17019], [41.0546, 1.17015], [41.05546, 1.17226], [41.05671, 1.17336], [41.05737, 1.17294], [41.05818, 1.17348], [41.05994, 1.17533], [41.06254, 1.18017], [41.06364, 1.18034], [41.06438, 1.18161], [41.06514, 1.18167], [41.06573, 1.18099], [41.0669, 1.18334], [41.06597, 1.18102], [41.06632, 1.1806], [41.06574, 1.17714], [41.06608, 1.1758], [41.06797, 1.17437], [41.07429, 1.1737], [41.08412, 1.16998], [41.08487, 1.16951], [41.08348, 1.16651], [41.09091, 1.1631], [41.09096, 1.15585], [41.08919, 1.15577], [41.08907, 1.15136], [41.09497, 1.15205], [41.09478, 1.14667], [41.09653, 1.14446], [41.09659, 1.14212], [41.09692, 1.14207], [41.09656, 1.13713], [41.1017, 1.13525], [41.09786, 1.13247], [41.09444, 1.12894], [41.09457, 1.1257], [41.09596, 1.1239], [41.09511, 1.122], [41.09484, 1.11976], [41.09129, 1.11438], [41.09063, 1.11208], [41.08875, 1.10925], [41.08688, 1.10276], [41.08673, 1.10059], [41.08339, 1.10319], [41.08073, 1.10685], [41.0751, 1.11655]];
+const dentro = (pol, lat, lng) => {
+  let c = false;
+  for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) {
+    const [y1, x1] = pol[i], [y2, x2] = pol[j];
+    if ((y1 > lat) !== (y2 > lat) && lng < (x2 - x1) * (lat - y1) / (y2 - y1) + x1) c = !c;
+  }
+  return c;
+};
+// ¿A menos de «m» metros del borde? Margen para los portales que el callejero pone justo en el límite municipal
+const cerca = (pol, lat, lng, m) => {
+  const kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 111200;
+  return pol.some((p, i) => {
+    const q = pol[(i + 1) % pol.length], ax = (lng - p[1]) * kx, ay = (lat - p[0]) * ky, bx = (q[1] - p[1]) * kx, by = (q[0] - p[0]) * ky;
+    const L = bx * bx + by * by, t = L ? Math.max(0, Math.min(1, (ax * bx + ay * by) / L)) : 0;
+    return Math.hypot(ax - t * bx, ay - t * by) <= m;
+  });
+};
+// Zona de reparto de un punto: una de ZONAS, el resto de Salou (mínimo general) o null si ahí no llegamos
+export function zonaDe(r, lat, lng) {
+  lat = Number(lat); lng = Number(lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  return ZONAS.find(z => dentro(z.pol, lat, lng)) || (dentro(SALOU, lat, lng) || cerca(SALOU, lat, lng, 250) ? zonaSalou(r) : null);
+}
+export const zonaSalou = r => ({ id: 'salou', nombre: 'Salou', ciudad: 'Salou', minimo: r.minimo });
+// «Salou» · «Vilafortuny (Cambrils)» · «Capellans y Cap Salou (Salou)»: para el ticket, Telegram y el panel
+export const lugarDe = z => !z || z.id === 'salou' ? 'Salou' : `${z.nombre} (${z.ciudad})`;
+export const lugarPedido = p => lugarDe(p.lat != null ? zonaDe({ minimo: 0 }, p.lat, p.lng) : null);
 // Servicio [abre, cierra] en minutos. Martes cerrado, igual que las reservas.
 const TURNOS = [[12 * 60 + 30, 16 * 60 + 30], [19 * 60 + 30, 23 * 60 + 30]];
 // Minutos hasta tenerlo listo (recoger) o entregado (domicilio). A domicilio son 40 min COMO MÁXIMO:
@@ -129,7 +167,7 @@ export function textoPedido(p) {
     `👤 <b>Nombre:</b> ${esc(p.nombre)}\n` +
     `📞 <b>Teléfono:</b> ${esc(telefonoTxt(p.telefono))}\n` +
     (p.email ? `📧 <b>Email:</b> ${esc(p.email)}\n` : '') +
-    (dom ? `📍 <b>Dirección:</b> ${mapa ? `<a href="${mapa}">${esc(p.direccion)}</a>` : esc(p.direccion)}${p.notas_dir ? ' · ' + esc(p.notas_dir) : ''}\n` : '') +
+    (dom ? `📍 <b>Dirección:</b> ${mapa ? `<a href="${mapa}">${esc(p.direccion)}</a>` : esc(p.direccion)}${p.notas_dir ? ' · ' + esc(p.notas_dir) : ''} · ${esc(lugarPedido(p))}\n` : '') +
     `🕐 <b>${dom ? 'Entrega' : 'Recogida'}:</b> ${p.hora ? 'hoy a las ' + p.hora : 'lo antes posible'}\n` +
     `💳 <b>Pago:</b> ${esc(pagoTxt(p))}\n\n` +
     lineas(p).map(l => `${esc(lineaTxt(l))} · ${eur(l.precio * l.uds)}`).join('\n') +
@@ -168,7 +206,7 @@ export async function avisarClientePedido(env, p) {
   const resumen = `<p style="font-size:15px;line-height:1.7;margin:14px 0 0">${lineas(p).map(l => `${esc(lineaTxt(l))} · ${eur(l.precio * l.uds)}`).join('<br>')}` +
     (p.descuento ? `<br>Descuento por recoger · −${eur(p.descuento)}` : '') +
     (dom ? `<br>Envío · ${p.envio ? eur(p.envio) : 'gratis'}` : '') + `<br><b>Total: ${eur(p.total)}</b> · pagas al ${dom ? 'recibir' : 'recoger'} (${p.pago === 'tarjeta' ? 'tarjeta' : 'efectivo'})</p>`;
-  const donde = dom ? `📍 ${esc(p.direccion)}${p.notas_dir ? ', ' + esc(p.notas_dir) : ''}` : `📍 ${LOCAL.direccion} · ${LOCAL.ciudad}`;
+  const donde = dom ? `📍 ${esc(p.direccion)}${p.notas_dir ? ', ' + esc(p.notas_dir) : ''} · ${esc(lugarPedido(p))}` : `📍 ${LOCAL.direccion} · ${LOCAL.ciudad}`;
   if (p.estado === 'aceptado') {
     await mail(env, p.email, `Pedido #${p.id} confirmado · ${dom ? 'llega' : 'recógelo'} a las ${p.hora_lista} · HOKUSAI`, plantillaMail('¡Pedido en marcha! チュウモン OK',
       `<p style="margin:0 0 14px;font-size:16px">${esc(p.nombre)}, ya estamos con tu pedido <b>#${p.id}</b> 🍣</p>` +
@@ -220,7 +258,7 @@ export async function accionPedido(env, id, accion, quien, min) {
 // Lo que ve el cliente en su página de seguimiento
 export const pedidoPublico = p => ({
   id: p.id, tipo: p.tipo, estado: p.estado, hora: p.hora, hora_lista: p.hora_lista, nombre: p.nombre,
-  direccion: p.direccion, notas_dir: p.notas_dir, pago: p.pago, comentarios: p.comentarios,
+  direccion: p.direccion, notas_dir: p.notas_dir, lugar: esDom(p) ? lugarPedido(p) : '', pago: p.pago, comentarios: p.comentarios,
   items: lineas(p).map(l => ({ num: l.num, nombre: l.nombre, uds: l.uds, precio: l.precio })),
   subtotal: p.subtotal, descuento: p.descuento || 0, envio: p.envio, total: p.total
 });
@@ -261,7 +299,7 @@ export function ticketLineas(p, ancho = 48) {
   L.push('-');
   texto(p.nombre, { n: 1 });
   texto('Tel: ' + telefonoTxt(p.telefono));
-  if (dom) { texto(p.direccion || '', { n: 1 }); if (p.notas_dir) texto(p.notas_dir, { n: 1 }); texto(ZONA.nombre); }
+  if (dom) { texto(p.direccion || '', { n: 1 }); if (p.notas_dir) texto(p.notas_dir, { n: 1 }); texto(lugarPedido(p), { n: 1 }); }
   L.push('-');
   for (const l of lineas(p)) {
     const precio = num2(l.precio * l.uds), cab = `${l.uds} x `;

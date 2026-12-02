@@ -1,6 +1,6 @@
 // POST /api/pedidos/crear → guarda el pedido, avisa al grupo de Telegram y lo manda a la impresora de tickets
 import { json, err, body, clean, digits, validEmail, token, ahoraMadrid, tg } from '../../_lib.js';
-import { cartaVigente, horario, pausado, reglas, envioDe, descuentoDe, eur, textoPedido, botonesPedido, chatPedidos, ZONA, MAX_UDS, MAX_LINEAS, MAX_TOTAL } from '../../_pedidos.js';
+import { cartaVigente, horario, pausado, reglas, envioDe, descuentoDe, zonaDe, eur, textoPedido, botonesPedido, chatPedidos, ZONA, MAX_UDS, MAX_LINEAS, MAX_TOTAL } from '../../_pedidos.js';
 
 export async function onRequestPost({ request, env }) {
   const d = await body(request);
@@ -40,9 +40,10 @@ export async function onRequestPost({ request, env }) {
     direccion = clean(d.direccion, 160); notas_dir = clean(d.notas_dir, 160) || null;
     lat = Number(d.lat); lng = Number(d.lng);
     if (direccion.length < 5 || !/\d/.test(direccion) || !Number.isFinite(lat) || !Number.isFinite(lng)) return err('Elige tu dirección de la lista (calle y número).');
-    if (lat < ZONA.latMin || lat > ZONA.latMax || lng < ZONA.lngMin || lng > ZONA.lngMax) return err(`Solo repartimos en ${ZONA.nombre}. Puedes pedir para recoger en el local.`);
+    const zona = zonaDe(r, lat, lng);
+    if (!zona) return err(`Ahí no llegamos: solo repartimos en ${ZONA.nombre}. Puedes pedir para recoger en el local.`);
     if (!d.confirma_ubicacion) return err('Confirma que la dirección y el punto del mapa son correctos.');
-    if (subtotal < r.minimo) return err(`El pedido mínimo a domicilio es de ${eur(r.minimo)}. Para recoger en el local no hay mínimo.`);
+    if (subtotal < zona.minimo) return err(`El pedido mínimo a domicilio${zona.id === 'salou' ? '' : ' en ' + zona.nombre} es de ${eur(zona.minimo)}. Para recoger en el local no hay mínimo.`);
   }
   const envio = envioDe(r, tipo, subtotal), descuento = descuentoDe(r, tipo, subtotal), total = subtotal - descuento + envio;
   if (total > MAX_TOTAL) return err(`Para pedidos de más de ${eur(MAX_TOTAL)} llámanos al ${tel} y lo preparamos contigo.`);

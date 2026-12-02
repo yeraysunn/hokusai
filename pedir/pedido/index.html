@@ -46,7 +46,7 @@
     document.getElementById('tit').textContent = 'Pedido #' + p.id;
     box.innerHTML = '<span class="badge ' + e + '">' + BADGE[e] + '</span>' + hora + '<p style="margin:8px 0 0;line-height:1.55">' + TXT[e] + '</p>' + pasos +
       '<div style="margin-top:16px">' +
-      '<div class="row"><span>' + (dom ? 'Entrega' : 'Recogida') + '</span><b>' + (dom ? esc(p.direccion) + (p.notas_dir ? ', ' + esc(p.notas_dir) : '') : (local ? esc(local.direccion) + ' · ' + esc(local.ciudad) : 'En el local')) + '</b></div>' +
+      '<div class="row"><span>' + (dom ? 'Entrega' : 'Recogida') + '</span><b>' + (dom ? esc(p.direccion) + (p.notas_dir ? ', ' + esc(p.notas_dir) : '') + (p.lugar ? ' · ' + esc(p.lugar) : '') : (local ? esc(local.direccion) + ' · ' + esc(local.ciudad) : 'En el local')) + '</b></div>' +
       p.items.map(function (l) { return '<div class="row"><span>' + l.uds + ' × ' + (l.num ? '<i>' + esc(l.num) + '.</i> ' : '') + esc(l.nombre) + '</span><b class="pr">' + eur(l.precio * l.uds) + '</b></div>'; }).join('') +
       (p.descuento ? '<div class="row"><span>Descuento por recoger</span><b class="pr" style="color:var(--green)">−' + eur(p.descuento) + '</b></div>' : '') +
       (dom ? '<div class="row"><span>Envío</span><b class="pr">' + (p.envio ? eur(p.envio) : 'Gratis') + '</b></div>' : '') +
