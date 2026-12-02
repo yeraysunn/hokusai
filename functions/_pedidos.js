@@ -11,18 +11,23 @@ export const LOCAL = { direccion: 'Carrer del Carrilet, 9', cp: '43840', ciudad:
 export const ZONA = { nombre: 'Salou', latMin: 41.045, latMax: 41.11, lngMin: 1.08, lngMax: 1.2 };
 // Servicio [abre, cierra] en minutos. Martes cerrado, igual que las reservas.
 const TURNOS = [[12 * 60 + 30, 16 * 60 + 30], [19 * 60 + 30, 23 * 60 + 30]];
-export const PREP = { recoger: 20, domicilio: 40 };          // minutos mínimos hasta tenerlo listo / entregado
+// Minutos hasta tenerlo listo (recoger) o entregado (domicilio). A domicilio son 40 min COMO MÁXIMO:
+// es lo que se le promete al cliente en /pedir, y los botones de aceptar no ofrecen más que eso.
+export const PREP = { recoger: 20, domicilio: 40 };
 const ULTIMA = 15;                                           // última hora que se puede elegir: 15 min antes de cerrar
 const ASAP_FIN = 45;                                         // «lo antes posible» se admite hasta 45 min antes de cerrar
-export const TIEMPOS = { recoger: [15, 20, 30, 45], domicilio: [30, 45, 60, 75] }; // botones «en X min» al aceptar
+export const TIEMPOS = { recoger: [15, 20, 30, 45], domicilio: [20, 30, PREP.domicilio] }; // botones «en X min» al aceptar
 export const MAX_UDS = 30, MAX_LINEAS = 60, MAX_TOTAL = 50000; // por plato · platos distintos · céntimos por pedido
 // Postres que no viajan bien
 const NO_LLEVAR = /^helado/i;
 
 const euros = (v, def) => { const n = Number(String(v ?? '').replace(',', '.')); return Math.round((Number.isFinite(n) && String(v ?? '').trim() !== '' ? n : def) * 100); };
 // Reglas del reparto (céntimos). Se cambian en wrangler.toml sin tocar código.
-export const reglas = env => ({ minimo: euros(env.PEDIDO_MINIMO, 15), envio: euros(env.PEDIDO_ENVIO, 2.5), envioGratis: euros(env.PEDIDO_ENVIO_GRATIS, 25) });
+const pct = (v, def) => { const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) && String(v ?? '').trim() !== '' ? Math.max(0, Math.min(50, n)) : def; };
+export const reglas = env => ({ minimo: euros(env.PEDIDO_MINIMO, 15), envio: euros(env.PEDIDO_ENVIO, 2.5), envioGratis: euros(env.PEDIDO_ENVIO_GRATIS, 25), descRecoger: pct(env.PEDIDO_DESCUENTO_RECOGER, 5) });
 export const envioDe = (r, tipo, subtotal) => tipo === 'domicilio' && !(r.envioGratis > 0 && subtotal >= r.envioGratis) ? r.envio : 0;
+// Descuento (céntimos) por venir a recogerlo al local: un % del subtotal. La web hace la misma cuenta para enseñarlo.
+export const descuentoDe = (r, tipo, subtotal) => tipo === 'recoger' && r.descRecoger > 0 ? Math.round(subtotal * r.descRecoger / 100) : 0;
 
 export const eur = c => (c / 100).toFixed(2).replace('.', ',') + ' €';
 export const hhmm = t => { t = ((t % 1440) + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
@@ -128,6 +133,7 @@ export function textoPedido(p) {
     `🕐 <b>${dom ? 'Entrega' : 'Recogida'}:</b> ${p.hora ? 'hoy a las ' + p.hora : 'lo antes posible'}\n` +
     `💳 <b>Pago:</b> ${esc(pagoTxt(p))}\n\n` +
     lineas(p).map(l => `${esc(lineaTxt(l))} · ${eur(l.precio * l.uds)}`).join('\n') +
+    (p.descuento ? `\nDescuento por recoger · −${eur(p.descuento)}` : '') +
     (dom ? `\nEnvío · ${p.envio ? eur(p.envio) : 'gratis'}` : '') +
     (p.comentarios ? `\n\n📝 <b>Comentarios:</b> ${esc(p.comentarios)}` : '') +
     `\n\n💶 <b>Total: ${eur(p.total)}</b>` +
@@ -160,6 +166,7 @@ export async function avisarClientePedido(env, p) {
   const site = env.SITE_URL || 'https://hokusaisalou.com', tel = env.TELEFONO || '622 01 59 96', dom = esDom(p);
   const boton = { href: `${site}/pedir/pedido/?t=${p.token}`, txt: 'VER MI PEDIDO' };
   const resumen = `<p style="font-size:15px;line-height:1.7;margin:14px 0 0">${lineas(p).map(l => `${esc(lineaTxt(l))} · ${eur(l.precio * l.uds)}`).join('<br>')}` +
+    (p.descuento ? `<br>Descuento por recoger · −${eur(p.descuento)}` : '') +
     (dom ? `<br>Envío · ${p.envio ? eur(p.envio) : 'gratis'}` : '') + `<br><b>Total: ${eur(p.total)}</b> · pagas al ${dom ? 'recibir' : 'recoger'} (${p.pago === 'tarjeta' ? 'tarjeta' : 'efectivo'})</p>`;
   const donde = dom ? `📍 ${esc(p.direccion)}${p.notas_dir ? ', ' + esc(p.notas_dir) : ''}` : `📍 ${LOCAL.direccion} · ${LOCAL.ciudad}`;
   if (p.estado === 'aceptado') {
@@ -215,7 +222,7 @@ export const pedidoPublico = p => ({
   id: p.id, tipo: p.tipo, estado: p.estado, hora: p.hora, hora_lista: p.hora_lista, nombre: p.nombre,
   direccion: p.direccion, notas_dir: p.notas_dir, pago: p.pago, comentarios: p.comentarios,
   items: lineas(p).map(l => ({ num: l.num, nombre: l.nombre, uds: l.uds, precio: l.precio })),
-  subtotal: p.subtotal, envio: p.envio, total: p.total
+  subtotal: p.subtotal, descuento: p.descuento || 0, envio: p.envio, total: p.total
 });
 
 // ── Ticket de la impresora ─────────────────────────────────
@@ -263,6 +270,7 @@ export function ticketLineas(p, ancho = 48) {
   }
   L.push('-');
   if (dom) { L.push({ t: fila('Subtotal', num2(p.subtotal)) }); L.push({ t: fila('Envio', p.envio ? num2(p.envio) : 'GRATIS') }); }
+  else if (p.descuento) { L.push({ t: fila('Subtotal', num2(p.subtotal)) }); L.push({ t: fila('Dto. por recoger', '-' + num2(p.descuento)) }); }
   L.push({ t: fila('TOTAL', num2(p.total), mitad), g: 1, n: 1 });
   texto('PAGO: ' + (p.pago === 'tarjeta' ? 'TARJETA' + (dom ? ' (llevar datafono)' : '') : 'EFECTIVO'), { n: 1 });
   if (p.pago !== 'tarjeta' && p.cambio && p.cambio > p.total) texto(`Paga con ${num2(p.cambio)} - cambio ${num2(p.cambio - p.total)}`, { n: 1 });

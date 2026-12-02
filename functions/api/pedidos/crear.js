@@ -1,6 +1,6 @@
 // POST /api/pedidos/crear → guarda el pedido, avisa al grupo de Telegram y lo manda a la impresora de tickets
 import { json, err, body, clean, digits, validEmail, token, ahoraMadrid, tg } from '../../_lib.js';
-import { cartaVigente, horario, pausado, reglas, envioDe, eur, textoPedido, botonesPedido, chatPedidos, ZONA, MAX_UDS, MAX_LINEAS, MAX_TOTAL } from '../../_pedidos.js';
+import { cartaVigente, horario, pausado, reglas, envioDe, descuentoDe, eur, textoPedido, botonesPedido, chatPedidos, ZONA, MAX_UDS, MAX_LINEAS, MAX_TOTAL } from '../../_pedidos.js';
 
 export async function onRequestPost({ request, env }) {
   const d = await body(request);
@@ -44,7 +44,7 @@ export async function onRequestPost({ request, env }) {
     if (!d.confirma_ubicacion) return err('Confirma que la dirección y el punto del mapa son correctos.');
     if (subtotal < r.minimo) return err(`El pedido mínimo a domicilio es de ${eur(r.minimo)}. Para recoger en el local no hay mínimo.`);
   }
-  const envio = envioDe(r, tipo, subtotal), total = subtotal + envio;
+  const envio = envioDe(r, tipo, subtotal), descuento = descuentoDe(r, tipo, subtotal), total = subtotal - descuento + envio;
   if (total > MAX_TOTAL) return err(`Para pedidos de más de ${eur(MAX_TOTAL)} llámanos al ${tel} y lo preparamos contigo.`);
 
   let cambio = null;
@@ -71,10 +71,10 @@ export async function onRequestPost({ request, env }) {
 
   // «impreso» se guarda marcado hasta que el aviso de Telegram sale bien: así la impresora no saca un pedido que luego se borra
   const t = token();
-  const ins = await env.DB.prepare(`INSERT INTO pedidos (token,tipo,fecha,hora,nombre,telefono,email,direccion,notas_dir,lat,lng,comentarios,pago,cambio,items,subtotal,envio,total,impreso) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'espera')`)
-    .bind(t, tipo, now.fecha, hora || null, nombre, telefono, email || null, direccion, notas_dir, lat, lng, comentarios || null, pago, cambio, JSON.stringify(items), subtotal, envio, total).run();
+  const ins = await env.DB.prepare(`INSERT INTO pedidos (token,tipo,fecha,hora,nombre,telefono,email,direccion,notas_dir,lat,lng,comentarios,pago,cambio,items,subtotal,descuento,envio,total,impreso) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'espera')`)
+    .bind(t, tipo, now.fecha, hora || null, nombre, telefono, email || null, direccion, notas_dir, lat, lng, comentarios || null, pago, cambio, JSON.stringify(items), subtotal, descuento, envio, total).run();
   const id = ins.meta.last_row_id;
-  const p = { id, token: t, tipo, fecha: now.fecha, hora: hora || null, hora_lista: null, nombre, telefono, email: email || null, direccion, notas_dir, lat, lng, comentarios: comentarios || null, pago, cambio, items: JSON.stringify(items), subtotal, envio, total, estado: 'pendiente' };
+  const p = { id, token: t, tipo, fecha: now.fecha, hora: hora || null, hora_lista: null, nombre, telefono, email: email || null, direccion, notas_dir, lat, lng, comentarios: comentarios || null, pago, cambio, items: JSON.stringify(items), subtotal, descuento, envio, total, estado: 'pendiente' };
 
   const res = await tg(env, 'sendMessage', { chat_id: chatPedidos(env), text: textoPedido(p), parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: botonesPedido(p) });
   if (!res?.ok) {

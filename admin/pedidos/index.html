@@ -96,6 +96,7 @@
         '<div class="meta"><a href="tel:' + esc(x.tel) + '">📞 ' + esc(x.tel) + '</a>' + (x.email ? '<span>📧 ' + esc(x.email) + '</span>' : '') +
           (dom ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + (x.lat ? x.lat + ',' + x.lng : encodeURIComponent(x.direccion + ', Salou')) + '">📍 ' + esc(x.direccion) + (x.notas_dir ? ' · ' + esc(x.notas_dir) : '') + '</a>' : '') + '</div>' +
         '<ul class="lineas">' + x.items.map(function (l) { return '<li><b>' + l.uds + ' ×</b> ' + (l.num ? '<i>' + esc(l.num) + '.</i> ' : '') + esc(l.nombre) + '<span>' + eur(l.precio * l.uds) + '</span></li>'; }).join('') +
+          (x.descuento ? '<li class="sub">Descuento por recoger<span>−' + eur(x.descuento) + '</span></li>' : '') +
           (dom ? '<li class="sub">Envío<span>' + (x.envio ? eur(x.envio) : 'Gratis') + '</span></li>' : '') + '<li class="total">TOTAL<span>' + eur(x.total) + '</span></li></ul>' +
         '<div class="meta"><span>' + pago + '</span>' + (x.gestionado_por ? '<span class="muted">Lo llevó: ' + esc(x.gestionado_por) + '</span>' : '') + '</div>' +
         (x.comentarios ? '<div class="note">📝 ' + esc(x.comentarios) + '</div>' : '') +
@@ -113,6 +114,7 @@
       '<p><b>' + esc(x.nombre) + '</b><br>Tel: ' + esc(x.tel) + (dom ? '<br><b>' + esc(x.direccion) + (x.notas_dir ? '<br>' + esc(x.notas_dir) : '') + '</b><br>Salou' : '') + '</p><hr>' +
       '<table>' + x.items.map(function (l) { return '<tr><td><b>' + l.uds + ' x ' + (l.num ? esc(l.num) + '. ' : '') + esc(l.nombre) + '</b></td><td>' + eur(l.precio * l.uds).replace(' €', '') + '</td></tr>'; }).join('') + '</table><hr>' +
       (dom ? '<table><tr><td>Subtotal</td><td>' + eur(x.subtotal).replace(' €', '') + '</td></tr><tr><td>Envío</td><td>' + (x.envio ? eur(x.envio).replace(' €', '') : 'GRATIS') + '</td></tr></table>' : '') +
+      (!dom && x.descuento ? '<table><tr><td>Subtotal</td><td>' + eur(x.subtotal).replace(' €', '') + '</td></tr><tr><td>Dto. por recoger</td><td>-' + eur(x.descuento).replace(' €', '') + '</td></tr></table>' : '') +
       '<table class="tot"><tr><td>TOTAL</td><td>' + eur(x.total) + '</td></tr></table>' +
       '<p><b>PAGO: ' + (x.pago === 'tarjeta' ? 'TARJETA' + (dom ? ' (llevar datáfono)' : '') : 'EFECTIVO') + '</b>' + (x.pago !== 'tarjeta' && x.cambio && x.cambio > x.total ? '<br><b>Paga con ' + eur(x.cambio) + ' · cambio ' + eur(x.cambio - x.total) + '</b>' : '') + '</p>' +
       (x.comentarios ? '<hr><p><b>NOTA: ' + esc(x.comentarios) + '</b></p>' : '');

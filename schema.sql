@@ -105,6 +105,7 @@ CREATE TABLE IF NOT EXISTS pedidos (
   cambio      INTEGER,                             -- céntimos con los que paga (para llevar cambio)
   items       TEXT NOT NULL,                       -- JSON [{id,num,nombre,precio,uds}] · precio en céntimos
   subtotal    INTEGER NOT NULL,                    -- céntimos
+  descuento   INTEGER NOT NULL DEFAULT 0,          -- céntimos (descuento por recoger en el local)
   envio       INTEGER NOT NULL DEFAULT 0,          -- céntimos
   total       INTEGER NOT NULL,                    -- céntimos
   estado      TEXT NOT NULL DEFAULT 'pendiente',   -- pendiente | aceptado | listo | entregado | rechazado | cancelado

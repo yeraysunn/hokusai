@@ -18,7 +18,7 @@ export async function onRequestGet({ request, env }) {
   const pedidos = ped.results.map(p => ({
     id: p.id, tipo: p.tipo, estado: p.estado, hora: p.hora, hora_lista: p.hora_lista, nombre: p.nombre, tel: telefonoTxt(p.telefono), email: p.email,
     direccion: p.direccion, notas_dir: p.notas_dir, lat: p.lat, lng: p.lng, comentarios: p.comentarios, pago: p.pago, cambio: p.cambio,
-    items: lineas(p), subtotal: p.subtotal, envio: p.envio, total: p.total, impreso: p.impreso, creado: p.creado, gestionado_por: p.gestionado_por
+    items: lineas(p), subtotal: p.subtotal, descuento: p.descuento || 0, envio: p.envio, total: p.total, impreso: p.impreso, creado: p.creado, gestionado_por: p.gestionado_por
   }));
   const hechos = pedidos.filter(p => ['aceptado', 'listo', 'entregado'].includes(p.estado));
   const pausa = await pausado(env);

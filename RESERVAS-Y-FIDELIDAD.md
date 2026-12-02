@@ -47,11 +47,11 @@ En wrangler.toml: FIDELIDAD_ACTIVA = "1" → desplegar. Después enlazarla desde
 
 ## Cómo funciona
 - **/pedir** → el cliente elige a domicilio (buscador de direcciones solo de Salou) o recoger → carta con carrito → datos, hora y pago al recibir → confirma → `/pedir/pedido/?t=…` para seguirlo o cancelarlo mientras está pendiente.
-- El pedido llega al grupo de Telegram con botones: ✅ en 15/20/30/45 min (30/45/60/75 a domicilio) o «Aceptar para las HH:MM», ❌ Rechazar, 🥡 Listo / 🛵 Sale a reparto, ✔️ Entregado, ↩ Deshacer, 🖨 Reimprimir. Comando `/pedidos`.
+- El pedido llega al grupo de Telegram con botones: ✅ en 15/20/30/45 min (20/30/40 a domicilio: 40 min es el máximo que se promete al cliente) o «Aceptar para las HH:MM», ❌ Rechazar, 🥡 Listo / 🛵 Sale a reparto, ✔️ Entregado, ↩ Deshacer, 🖨 Reimprimir. Comando `/pedidos`.
 - Lo mismo desde **/admin/pedidos/**, más ⏸ pausar los pedidos de hoy.
 - El cliente recibe email al aceptar (con la hora), al rechazar y cuando está listo / sale a reparto.
 - Carta y precios: platos con precio en `precios-data.js` (la misma fuente que la carta de papel) + postres (sin helados) + refrescos de `bebidas-data.js`. Respeta «agotado hoy», oculto, nombre y precio del panel de la carta.
-- Reglas en wrangler.toml: PEDIDO_MINIMO, PEDIDO_ENVIO, PEDIDO_ENVIO_GRATIS. Horario, minutos de preparación y zona: arriba de `functions/_pedidos.js`.
+- Reglas en wrangler.toml: PEDIDO_MINIMO, PEDIDO_ENVIO, PEDIDO_ENVIO_GRATIS y PEDIDO_DESCUENTO_RECOGER (5 % de descuento si se recoge en el local). Horario, minutos de preparación y zona: arriba de `functions/_pedidos.js`.
 
 ## Impresora de tickets (Xprinter por USB en el TPV con Windows)
 - Cada pedido entra en una cola; el programa `impresora/hokusai-impresora.ps1` del TPV la consulta cada 5 s y manda el ticket a la Xprinter en ESC/POS, sin diálogos.

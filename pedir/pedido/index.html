@@ -48,6 +48,7 @@
       '<div style="margin-top:16px">' +
       '<div class="row"><span>' + (dom ? 'Entrega' : 'Recogida') + '</span><b>' + (dom ? esc(p.direccion) + (p.notas_dir ? ', ' + esc(p.notas_dir) : '') : (local ? esc(local.direccion) + ' · ' + esc(local.ciudad) : 'En el local')) + '</b></div>' +
       p.items.map(function (l) { return '<div class="row"><span>' + l.uds + ' × ' + (l.num ? '<i>' + esc(l.num) + '.</i> ' : '') + esc(l.nombre) + '</span><b class="pr">' + eur(l.precio * l.uds) + '</b></div>'; }).join('') +
+      (p.descuento ? '<div class="row"><span>Descuento por recoger</span><b class="pr" style="color:var(--green)">−' + eur(p.descuento) + '</b></div>' : '') +
       (dom ? '<div class="row"><span>Envío</span><b class="pr">' + (p.envio ? eur(p.envio) : 'Gratis') + '</b></div>' : '') +
       '<div class="row"><span><strong>Total</strong> · pagas al ' + (dom ? 'recibir' : 'recoger') + ' (' + (p.pago === 'tarjeta' ? 'tarjeta' : 'efectivo') + ')</span><b class="pr" style="font:400 26px Anton,sans-serif;color:var(--red)">' + eur(p.total) + '</b></div>' +
       (p.comentarios ? '<div class="row"><span>Notas</span><b>' + esc(p.comentarios) + '</b></div>' : '') +
