@@ -51,7 +51,7 @@ En wrangler.toml: FIDELIDAD_ACTIVA = "1" → desplegar. Después enlazarla desde
 - Lo mismo desde **/admin/pedidos/**, más ⏸ pausar los pedidos de hoy.
 - El cliente recibe email al aceptar (con la hora), al rechazar y cuando está listo / sale a reparto.
 - Carta y precios: platos con precio en `precios-data.js` (la misma fuente que la carta de papel) + postres (sin helados) + refrescos de `bebidas-data.js`. Respeta «agotado hoy», oculto, nombre y precio del panel de la carta.
-- Reglas en wrangler.toml: PEDIDO_MINIMO, PEDIDO_ENVIO, PEDIDO_ENVIO_GRATIS y PEDIDO_DESCUENTO_RECOGER (5 % de descuento si se recoge en el local). Horario, minutos de preparación y zona: arriba de `functions/_pedidos.js`.
+- Reglas en wrangler.toml: PEDIDO_MINIMO, PEDIDO_ENVIO, PEDIDO_ENVIO_GRATIS y PEDIDO_DESCUENTO_RECOGER (10 % de descuento si se recoge en el local; a domicilio no hay descuento). Horario, minutos de preparación y zona: arriba de `functions/_pedidos.js`.
 
 ## Impresora de tickets (Xprinter por USB en el TPV con Windows)
 - Cada pedido entra en una cola; el programa `impresora/hokusai-impresora.ps1` del TPV la consulta cada 5 s y manda el ticket a la Xprinter en ESC/POS, sin diálogos.

@@ -24,7 +24,7 @@ const NO_LLEVAR = /^helado/i;
 const euros = (v, def) => { const n = Number(String(v ?? '').replace(',', '.')); return Math.round((Number.isFinite(n) && String(v ?? '').trim() !== '' ? n : def) * 100); };
 // Reglas del reparto (céntimos). Se cambian en wrangler.toml sin tocar código.
 const pct = (v, def) => { const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) && String(v ?? '').trim() !== '' ? Math.max(0, Math.min(50, n)) : def; };
-export const reglas = env => ({ minimo: euros(env.PEDIDO_MINIMO, 15), envio: euros(env.PEDIDO_ENVIO, 2.5), envioGratis: euros(env.PEDIDO_ENVIO_GRATIS, 25), descRecoger: pct(env.PEDIDO_DESCUENTO_RECOGER, 5) });
+export const reglas = env => ({ minimo: euros(env.PEDIDO_MINIMO, 15), envio: euros(env.PEDIDO_ENVIO, 2.5), envioGratis: euros(env.PEDIDO_ENVIO_GRATIS, 25), descRecoger: pct(env.PEDIDO_DESCUENTO_RECOGER, 10) });
 export const envioDe = (r, tipo, subtotal) => tipo === 'domicilio' && !(r.envioGratis > 0 && subtotal >= r.envioGratis) ? r.envio : 0;
 // Descuento (céntimos) por venir a recogerlo al local: un % del subtotal. La web hace la misma cuenta para enseñarlo.
 export const descuentoDe = (r, tipo, subtotal) => tipo === 'recoger' && r.descRecoger > 0 ? Math.round(subtotal * r.descRecoger / 100) : 0;

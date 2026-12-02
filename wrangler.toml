@@ -21,7 +21,7 @@ PEDIDOS_ACTIVA = "1"
 PEDIDO_MINIMO = "15"          # € de pedido mínimo a domicilio (para recoger no hay mínimo)
 PEDIDO_ENVIO = "2.50"         # € de gastos de envío
 PEDIDO_ENVIO_GRATIS = "25"    # € a partir de los que el envío es gratis ("0" = nunca gratis)
-PEDIDO_DESCUENTO_RECOGER = "5"  # % de descuento si el cliente lo recoge en el local ("0" = sin descuento)
+PEDIDO_DESCUENTO_RECOGER = "10"  # % de descuento si el cliente lo recoge en el local ("0" = sin descuento)
 
 # Secretos (NO van aquí). Se ponen con:
 #   npx wrangler pages secret put TELEGRAM_BOT_TOKEN
