@@ -10,7 +10,7 @@
 <helmet>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
-<script src="./site.js"></script>
+<script src="./site.js?v=3"></script>
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://hokusaisushi.es/reservar">
 <meta property="og:type" content="website">
@@ -109,6 +109,7 @@ a:hover{color:#D7263D}
           </div>
         </div>
         <p style="margin:0;font-size:14px;display:flex;gap:8px;align-items:center"><i class="ph-bold ph-calendar-check" style="color:#D7263D"></i>Abierto de miércoles a lunes (martes cerrado) · 12:30–16:30 y 19:30–23:30</p>
+        <p data-hasta="2026-12-09" style="margin:0;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center;background:#FFE600;border:2px solid #141414;padding:8px 12px"><i class="ph-bold ph-megaphone" style="color:#D7263D"></i>Esta semana cambiamos el descanso: el martes 8 abrimos y el miércoles 9 cerramos.</p>
       </section>
 
       <section aria-labelledby="p3" style="display:flex;flex-direction:column;gap:16px">
@@ -273,7 +274,7 @@ class Component extends DCLogic {
     const days = [];
     for (let i = 0; i < lead; i++) days.push({ label: '', off: true, vis: 'hidden', bg: 'transparent', fg: '#141414', bd: 'transparent', op: 1 });
     for (let d = 1; d <= dim; d++) {
-      const dt = new Date(y, mth, d); const past = dt < today || dt.getDay() === 2; const isT = +dt === +today; const sel = s.date && +dt === +s.date;
+      const dt = new Date(y, mth, d); const ymd = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); const past = dt < today || ['2026-12-09'].includes(ymd) || (dt.getDay() === 2 && !['2026-12-08'].includes(ymd)); const isT = +dt === +today; const sel = s.date && +dt === +s.date;
       days.push({ label: d, off: past, sel: !!sel, vis: 'visible', aria: dt.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }),
         bg: sel ? '#141414' : isT ? '#F2A33A' : '#FAF3E3', fg: sel ? '#FFE600' : '#141414', bd: past ? 'transparent' : '#141414', op: past ? 0.35 : 1,
         onClick: () => this.pickDate(dt) });

@@ -58,7 +58,7 @@
     var j = state.data, r = j.resumen;
     var rel = j.fecha === j.hoy ? 'Hoy · ' : j.fecha === addDays(j.hoy, 1) ? 'Mañana · ' : '';
     $('day').textContent = rel + j.fechaTxt; $('pick').value = j.fecha;
-    $('alert').innerHTML = (j.martes ? '<div class="alert">Martes: el restaurante está cerrado.</div>' : '') +
+    $('alert').innerHTML = (j.martes ? '<div class="alert">Ese día el restaurante está cerrado.</div>' : '') +
       (j.otrasPendientes.length ? '<div class="alert">Pendientes de confirmar en otros días: ' + j.otrasPendientes.map(function (o) { return '<a href="?d=' + o.fecha + '" data-go="' + o.fecha + '">' + esc(o.fechaTxt) + ' (' + o.n + ')</a>'; }).join(' · ') + '</div>' : '');
     $('kpis').innerHTML =
       '<div class="kpi hl"><b>' + r.personas + '</b><span>Personas</span></div>' +

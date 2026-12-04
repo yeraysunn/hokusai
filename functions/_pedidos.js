@@ -3,6 +3,7 @@
 import { CATS, MENU, IMG, PIMG } from '../carta-data.js';
 import { SHELVES } from '../bebidas-data.js';
 import { PRICE } from '../precios-data.js';
+import { cerrado } from './_horario.js';
 import { esc, ahoraMadrid, tg, mail, plantillaMail, telefonoTxt, TZ } from './_lib.js';
 
 // ── Ajustes del servicio ───────────────────────────────────
@@ -127,7 +128,7 @@ export async function pausado(env) {
 }
 // → { abierta, asap, horas: {recoger:[HH:MM…], domicilio:[…]}, motivo }
 export function horario(now, pausa) {
-  const martes = new Date(now.fecha + 'T12:00:00Z').getUTCDay() === 2;
+  const martes = cerrado(now.fecha); // martes u otro día de cierre
   const horas = { recoger: [], domicilio: [] };
   let asap = false, quedanEnTurno = false;
   if (!martes) for (const [ini, fin] of TURNOS) {
@@ -143,7 +144,7 @@ export function horario(now, pausa) {
   const quedan = horas.recoger.length > 0;
   const abierta = !martes && !pausa && (asap || quedan);
   let motivo = '';
-  if (martes) motivo = 'Los martes cerramos. Vuelve mañana y te lo preparamos.';
+  if (martes) motivo = 'Hoy cerramos. Vuelve mañana y te lo preparamos.';
   else if (pausa) motivo = 'Ahora mismo la cocina va a tope y no podemos coger más pedidos online.';
   else if (!abierta) motivo = 'Por hoy ya no cogemos más pedidos online. Mañana más.';
   else if (!asap && quedanEnTurno) motivo = 'Estamos a punto de cerrar cocina: elige una de las horas que quedan.';

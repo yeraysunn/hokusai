@@ -65,3 +65,12 @@
     if (e) send(e);
   }, true);
 })();
+
+// Avisos con fecha de caducidad: <… data-hasta="YYYY-MM-DD"> desaparece al día siguiente (hora de Madrid)
+(function () {
+  var hoy;
+  try { hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date()); } catch (e) { hoy = new Date().toISOString().slice(0, 10); }
+  function quita() { var l = document.querySelectorAll('[data-hasta]'); for (var i = 0; i < l.length; i++) if (hoy > l[i].getAttribute('data-hasta')) l[i].remove(); }
+  if (window.MutationObserver) new MutationObserver(quita).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', quita);
+})();

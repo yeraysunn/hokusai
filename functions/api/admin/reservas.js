@@ -1,6 +1,7 @@
 // GET  /api/admin/reservas?fecha=YYYY-MM-DD → reservas del día, horas cerradas y pendientes de otros días
 // POST /api/admin/reservas {id, accion} → confirmar | cancelar | llego | no_vino | deshacer
 import { json, err, body, clean, HORAS, ahoraMadrid, fechaLarga, personasTxt, telefonoTxt, refrescar, avisarCliente } from '../../_lib.js';
+import { cerrado } from '../../_horario.js';
 
 const ACCIONES = { confirmar: 'confirmada', cancelar: 'rechazada', llego: 'llego', no_vino: 'no_vino' };
 
@@ -16,7 +17,7 @@ export async function onRequestGet({ request, env }) {
   const activas = reservas.filter(r => ['pendiente', 'confirmada', 'llego'].includes(r.estado));
   return json({
     ok: true, fecha, fechaTxt: fechaLarga(fecha), hoy, horas: HORAS,
-    cerradas: cierres.map(c => c.hora), martes: new Date(fecha + 'T12:00:00Z').getUTCDay() === 2,
+    cerradas: cierres.map(c => c.hora), martes: cerrado(fecha),
     reservas: reservas.map(r => ({ ...r, personas: personasTxt(r), tel: telefonoTxt(r.telefono), total: r.adultos + r.ninos + r.bebes })),
     resumen: {
       reservas: activas.length,

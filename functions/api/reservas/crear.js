@@ -1,5 +1,6 @@
 // POST /api/reservas/crear → guarda la reserva y avisa al grupo de Telegram
 import { json, err, body, clean, digits, validEmail, token, HORAS, ahoraMadrid, sumarDias, tg, textoReserva, botonesReserva } from '../../_lib.js';
+import { cerrado } from '../../_horario.js';
 
 export async function onRequestPost({ request, env }) {
   const d = await body(request);
@@ -25,7 +26,7 @@ export async function onRequestPost({ request, env }) {
 
   const now = ahoraMadrid();
   if (fecha < now.fecha || fecha > sumarDias(now.fecha, 180)) return err('Esa fecha no está disponible.');
-  if (new Date(fecha + 'T12:00:00Z').getUTCDay() === 2) return err('Los martes estamos cerrados. Elige otro día.');
+  if (cerrado(fecha)) return err('Ese día estamos cerrados. Elige otro día.');
   const [h, m] = hora.split(':').map(Number);
   if (fecha === now.fecha && h * 60 + m <= now.min) return err(`Esa hora ya ha pasado. Elige otra o llámanos al ${tel}.`);
 
