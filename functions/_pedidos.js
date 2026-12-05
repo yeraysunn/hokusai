@@ -59,6 +59,21 @@ export const TIEMPOS = { recoger: [15, 20, 30, 45], domicilio: [20, 30, PREP.dom
 export const MAX_UDS = 30, MAX_LINEAS = 60, MAX_TOTAL = 50000; // por plato · platos distintos · céntimos por pedido
 // Postres que no viajan bien
 const NO_LLEVAR = /^helado/i;
+// BOX: packs para recoger con un número fijo de platos (a elegir de la carta) y hasta X bebidas, a precio cerrado.
+// Solo para recoger y sin el descuento por recoger. Precios en céntimos.
+export const BOXES = [
+  { id: '1', platos: 3, bebidas: 0, precio: 1495 },
+  { id: '2', platos: 5, bebidas: 1, precio: 2195 },
+  { id: '3', platos: 7, bebidas: 2, precio: 2995 },
+  { id: '4', platos: 10, bebidas: 2, precio: 4195 },
+  { id: '5', platos: 15, bebidas: 3, precio: 6095 },
+  { id: '6', platos: 20, bebidas: 4, precio: 7995 },
+  { id: '7', platos: 25, bebidas: 5, precio: 9695 }
+];
+export const MAX_BOXES = 10;
+// Bebidas que entran en el BOX: solo los refrescos y el agua. Los Ramune y los tés y refrescos asiáticos se pagan aparte.
+const BOX_BEBIDAS = /^Refrescos$/;
+export const boxNombre = b => `BOX ${b.id} · ${b.platos} platos` + (b.bebidas ? ` + ${b.bebidas} bebida${b.bebidas > 1 ? 's' : ''}` : '');
 
 const euros = (v, def) => { const n = Number(String(v ?? '').replace(',', '.')); return Math.round((Number.isFinite(n) && String(v ?? '').trim() !== '' ? n : def) * 100); };
 // Reglas del reparto (céntimos). Se cambian en wrangler.toml sin tocar código.
@@ -101,7 +116,7 @@ function cartaBase() {
     for (const [n, p, img] of sh.items) out.push({
       id: 'b-' + slug((pre ? pre + ' ' : '') + n), clave: `b:${sh.label}:${n}`, pre,
       cat: 'Bebidas', jp: '飲み物', num: '', nombre: n, desc: '', al: '', precio: Math.round(p * 100),
-      foto: `/assets/bebidas/${img}.png`, bebida: 1
+      foto: `/assets/bebidas/${img}.png`, bebida: 1, enBox: BOX_BEBIDAS.test(sh.label) ? 1 : 0
     });
   }
   return out;
@@ -159,6 +174,11 @@ const pagoTxt = p => p.pago === 'tarjeta' ? 'Tarjeta' + (esDom(p) ? ' (llevar da
   : 'Efectivo' + (p.cambio && p.cambio > p.total ? ` · paga con ${eur(p.cambio)} → cambio ${eur(p.cambio - p.total)}` : '');
 // «2 × 161. Uramaki salmón y aguacate»: el número de carta con punto, para no confundirlo con la cantidad
 const lineaTxt = l => `${l.uds} × ${l.num ? l.num + '. ' : ''}${l.nombre}`;
+// Lo que lleva un BOX, una línea por plato o bebida
+const detalle = l => Array.isArray(l.det) ? l.det : [];
+const lineaHtml = (l, br) => `${esc(lineaTxt(l))} · ${eur(l.precio * l.uds)}` + detalle(l).map(d => `${br}    ↳ ${esc(lineaTxt(d))}`).join('');
+// Subtotal de lo que no es BOX: sobre eso se calcula el descuento por recoger
+export const sueltosDe = items => items.filter(l => !l.box).reduce((s, l) => s + l.precio * l.uds, 0);
 
 export function textoPedido(p) {
   const dom = esDom(p);
@@ -171,7 +191,7 @@ export function textoPedido(p) {
     (dom ? `📍 <b>Dirección:</b> ${mapa ? `<a href="${mapa}">${esc(p.direccion)}</a>` : esc(p.direccion)}${p.notas_dir ? ' · ' + esc(p.notas_dir) : ''} · ${esc(lugarPedido(p))}\n` : '') +
     `🕐 <b>${dom ? 'Entrega' : 'Recogida'}:</b> ${p.hora ? 'hoy a las ' + p.hora : 'lo antes posible'}\n` +
     `💳 <b>Pago:</b> ${esc(pagoTxt(p))}\n\n` +
-    lineas(p).map(l => `${esc(lineaTxt(l))} · ${eur(l.precio * l.uds)}`).join('\n') +
+    lineas(p).map(l => lineaHtml(l, '\n')).join('\n') +
     (p.descuento ? `\nDescuento por recoger · −${eur(p.descuento)}` : '') +
     (dom ? `\nEnvío · ${p.envio ? eur(p.envio) : 'gratis'}` : '') +
     (p.comentarios ? `\n\n📝 <b>Comentarios:</b> ${esc(p.comentarios)}` : '') +
@@ -204,7 +224,7 @@ export async function avisarClientePedido(env, p) {
   if (!p.email) return;
   const site = env.SITE_URL || 'https://hokusaisalou.com', tel = env.TELEFONO || '622 01 59 96', dom = esDom(p);
   const boton = { href: `${site}/pedir/pedido/?t=${p.token}`, txt: 'VER MI PEDIDO' };
-  const resumen = `<p style="font-size:15px;line-height:1.7;margin:14px 0 0">${lineas(p).map(l => `${esc(lineaTxt(l))} · ${eur(l.precio * l.uds)}`).join('<br>')}` +
+  const resumen = `<p style="font-size:15px;line-height:1.7;margin:14px 0 0">${lineas(p).map(l => lineaHtml(l, '<br>').replace(/    ↳/g, '&nbsp;&nbsp;&nbsp;↳')).join('<br>')}` +
     (p.descuento ? `<br>Descuento por recoger · −${eur(p.descuento)}` : '') +
     (dom ? `<br>Envío · ${p.envio ? eur(p.envio) : 'gratis'}` : '') + `<br><b>Total: ${eur(p.total)}</b> · pagas al ${dom ? 'recibir' : 'recoger'} (${p.pago === 'tarjeta' ? 'tarjeta' : 'efectivo'})</p>`;
   const donde = dom ? `📍 ${esc(p.direccion)}${p.notas_dir ? ', ' + esc(p.notas_dir) : ''} · ${esc(lugarPedido(p))}` : `📍 ${LOCAL.direccion} · ${LOCAL.ciudad}`;
@@ -260,7 +280,7 @@ export async function accionPedido(env, id, accion, quien, min) {
 export const pedidoPublico = p => ({
   id: p.id, tipo: p.tipo, estado: p.estado, hora: p.hora, hora_lista: p.hora_lista, nombre: p.nombre,
   direccion: p.direccion, notas_dir: p.notas_dir, lugar: esDom(p) ? lugarPedido(p) : '', pago: p.pago, comentarios: p.comentarios,
-  items: lineas(p).map(l => ({ num: l.num, nombre: l.nombre, uds: l.uds, precio: l.precio })),
+  items: lineas(p).map(l => ({ num: l.num, nombre: l.nombre, uds: l.uds, precio: l.precio, det: detalle(l).map(d => ({ num: d.num, nombre: d.nombre, uds: d.uds })) })),
   subtotal: p.subtotal, descuento: p.descuento || 0, envio: p.envio, total: p.total
 });
 
@@ -306,6 +326,10 @@ export function ticketLineas(p, ancho = 48) {
     const precio = num2(l.precio * l.uds), cab = `${l.uds} x `;
     const trozos = partir((l.num ? l.num + '. ' : '') + l.nombre, ancho - cab.length - precio.length - 1);
     trozos.forEach((x, i) => L.push({ t: i ? ' '.repeat(cab.length) + x : fila(cab + x, precio), n: 1 }));
+    for (const d of detalle(l)) {
+      const sc = `   ${d.uds} x `;
+      partir((d.num ? d.num + '. ' : '') + d.nombre, ancho - sc.length).forEach((x, i) => L.push({ t: (i ? ' '.repeat(sc.length) : sc) + x }));
+    }
   }
   L.push('-');
   if (dom) { L.push({ t: fila('Subtotal', num2(p.subtotal)) }); L.push({ t: fila('Envio', p.envio ? num2(p.envio) : 'GRATIS') }); }

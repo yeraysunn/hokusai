@@ -103,6 +103,7 @@ details.hrs[open] summary::before{content:"▾ "}
 .lineas li i{font-style:normal;font-weight:700;color:var(--red)}
 .lineas li span{margin-left:auto;padding-left:10px;white-space:nowrap;font-weight:700}
 .lineas li.sub{color:var(--muted)}
+.lineas li.det{padding:1px 0 1px 18px;border-bottom:0;font-size:14px}
 .lineas li.total{border-bottom:0;font:400 20px Anton,sans-serif;letter-spacing:.04em}
 .lineas li.total span{color:var(--red);font-weight:400}
 .pasos-inst{counter-reset:p;list-style:none;margin:0;padding:0;display:grid;gap:14px}

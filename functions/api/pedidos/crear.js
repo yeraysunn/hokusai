@@ -1,6 +1,6 @@
 // POST /api/pedidos/crear → guarda el pedido, avisa al grupo de Telegram y lo manda a la impresora de tickets
 import { json, err, body, clean, digits, validEmail, token, ahoraMadrid, tg } from '../../_lib.js';
-import { cartaVigente, horario, pausado, reglas, envioDe, descuentoDe, zonaDe, eur, textoPedido, botonesPedido, chatPedidos, ZONA, MAX_UDS, MAX_LINEAS, MAX_TOTAL } from '../../_pedidos.js';
+import { cartaVigente, horario, pausado, reglas, envioDe, descuentoDe, zonaDe, eur, textoPedido, botonesPedido, chatPedidos, sueltosDe, boxNombre, ZONA, BOXES, MAX_BOXES, MAX_UDS, MAX_LINEAS, MAX_TOTAL } from '../../_pedidos.js';
 
 export async function onRequestPost({ request, env }) {
   const d = await body(request);
@@ -20,8 +20,8 @@ export async function onRequestPost({ request, env }) {
 
   // Platos: el precio y el nombre salen siempre de la carta del servidor, nunca del navegador
   const carta = Object.fromEntries((await cartaVigente(env)).map(x => [x.id, x]));
-  const pedidos = Array.isArray(d.items) ? d.items : [];
-  if (!pedidos.length) return err('Tu pedido está vacío.');
+  const pedidos = Array.isArray(d.items) ? d.items : [], packs = Array.isArray(d.boxes) ? d.boxes : [];
+  if (!pedidos.length && !packs.length) return err('Tu pedido está vacío.');
   if (pedidos.length > MAX_LINEAS) return err(`Para pedidos tan grandes llámanos al ${tel}.`);
   const items = []; let subtotal = 0;
   for (const it of pedidos) {
@@ -32,6 +32,32 @@ export async function onRequestPost({ request, env }) {
     if (items.some(y => y.id === x.id)) return err('Revisa tu pedido: hay un plato repetido.');
     items.push({ id: x.id, num: x.num, nombre: x.largo, precio: x.precio, uds });
     subtotal += x.precio * uds;
+  }
+
+  // BOX: solo para recoger, con los platos justos y las bebidas que entran en el pack
+  if (packs.length) {
+    if (dom) return err('Los BOX son solo para recoger en el local. Quítalos del pedido o elige recoger.');
+    if (packs.length > MAX_BOXES) return err(`Como máximo ${MAX_BOXES} BOX por pedido. Para más, llámanos al ${tel}.`);
+    for (const bx of packs) {
+      const b = BOXES.find(y => y.id === String(bx?.box));
+      const dentro = Array.isArray(bx?.items) ? bx.items : [];
+      if (!b || !dentro.length || dentro.length > 40) return err('Revisa los BOX del pedido. Recarga la página si sigue fallando.', 409);
+      let platos = 0, bebidas = 0; const det = [], vistos = new Set();
+      for (const it of dentro) {
+        const x = carta[String(it?.id)], uds = parseInt(it?.uds);
+        if (!x) return err('Algún plato de tu BOX ya no está en la carta. Recarga la página y revísalo.', 409);
+        if (x.agotado) return err(`«${x.largo}» se ha agotado hoy. Cámbialo en tu BOX.`, 409);
+        if (!(uds >= 1 && uds <= b.platos) || vistos.has(x.id)) return err('Revisa lo que llevan tus BOX.');
+        if (x.bebida && !x.enBox) return err(`«${x.largo}» no entra en el BOX: pídelo aparte, a su precio.`);
+        vistos.add(x.id);
+        if (x.bebida) bebidas += uds; else platos += uds;
+        det.push({ id: x.id, num: x.num, nombre: x.largo, uds });
+      }
+      if (platos !== b.platos) return err(`El BOX ${b.id} lleva ${b.platos} platos y has elegido ${platos}.`);
+      if (bebidas > b.bebidas) return err(b.bebidas ? `En el BOX ${b.id} entran como máximo ${b.bebidas} bebida${b.bebidas > 1 ? 's' : ''}.` : `El BOX ${b.id} no lleva bebida: pídela aparte.`);
+      items.push({ id: 'box' + b.id, num: '', nombre: boxNombre(b), precio: b.precio, uds: 1, box: 1, det });
+      subtotal += b.precio;
+    }
   }
 
   const r = reglas(env);
@@ -45,7 +71,7 @@ export async function onRequestPost({ request, env }) {
     if (!d.confirma_ubicacion) return err('Confirma que la dirección y el punto del mapa son correctos.');
     if (subtotal < zona.minimo) return err(`El pedido mínimo a domicilio${zona.id === 'salou' ? '' : ' en ' + zona.nombre} es de ${eur(zona.minimo)}. Para recoger en el local no hay mínimo.`);
   }
-  const envio = envioDe(r, tipo, subtotal), descuento = descuentoDe(r, tipo, subtotal), total = subtotal - descuento + envio;
+  const envio = envioDe(r, tipo, subtotal), descuento = descuentoDe(r, tipo, sueltosDe(items)), total = subtotal - descuento + envio;
   if (total > MAX_TOTAL) return err(`Para pedidos de más de ${eur(MAX_TOTAL)} llámanos al ${tel} y lo preparamos contigo.`);
 
   let cambio = null;

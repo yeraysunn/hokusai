@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+JP:wght@700;900&display=swap">
-<link rel="stylesheet" href="/pedir/pedir.css?v=1">
+<link rel="stylesheet" href="/pedir/pedir.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -47,7 +47,7 @@
     box.innerHTML = '<span class="badge ' + e + '">' + BADGE[e] + '</span>' + hora + '<p style="margin:8px 0 0;line-height:1.55">' + TXT[e] + '</p>' + pasos +
       '<div style="margin-top:16px">' +
       '<div class="row"><span>' + (dom ? 'Entrega' : 'Recogida') + '</span><b>' + (dom ? esc(p.direccion) + (p.notas_dir ? ', ' + esc(p.notas_dir) : '') + (p.lugar ? ' · ' + esc(p.lugar) : '') : (local ? esc(local.direccion) + ' · ' + esc(local.ciudad) : 'En el local')) + '</b></div>' +
-      p.items.map(function (l) { return '<div class="row"><span>' + l.uds + ' × ' + (l.num ? '<i>' + esc(l.num) + '.</i> ' : '') + esc(l.nombre) + '</span><b class="pr">' + eur(l.precio * l.uds) + '</b></div>'; }).join('') +
+      p.items.map(function (l) { return '<div class="row"><span>' + l.uds + ' × ' + (l.num ? '<i>' + esc(l.num) + '.</i> ' : '') + esc(l.nombre) + (l.det && l.det.length ? '<small class="det">' + l.det.map(function (d) { return d.uds + ' × ' + (d.num ? d.num + '. ' : '') + esc(d.nombre); }).join('<br>') + '</small>' : '') + '</span><b class="pr">' + eur(l.precio * l.uds) + '</b></div>'; }).join('') +
       (p.descuento ? '<div class="row"><span>Descuento por recoger</span><b class="pr" style="color:var(--green)">−' + eur(p.descuento) + '</b></div>' : '') +
       (dom ? '<div class="row"><span>Envío</span><b class="pr">' + (p.envio ? eur(p.envio) : 'Gratis') + '</b></div>' : '') +
       '<div class="row"><span><strong>Total</strong> · pagas al ' + (dom ? 'recibir' : 'recoger') + ' (' + (p.pago === 'tarjeta' ? 'tarjeta' : 'efectivo') + ')</span><b class="pr" style="font:400 26px Anton,sans-serif;color:var(--red)">' + eur(p.total) + '</b></div>' +

@@ -195,3 +195,41 @@ h4 span{font:900 12px 'Noto Sans JP',sans-serif;letter-spacing:.15em;color:var(-
 .row b.pr{flex:none;white-space:nowrap}
 .row i,.lin i{font-style:normal;font-weight:700;color:var(--red)}
 .msg{margin-top:12px;font-weight:700}
+
+/* BOX para recoger */
+.boxes{padding-top:26px}
+.boxes .cat__h{margin-bottom:8px}
+.boxes__intro{margin:0 0 14px;max-width:720px}
+.boxes__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.bx{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 12px 10px;text-align:left;background:var(--card);border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.bx:nth-child(odd){transform:rotate(-.6deg)}
+.bx:nth-child(3n){background:var(--yellow)}
+.bx:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--red)}
+.bx__n{font:400 26px/1 Anton,sans-serif;letter-spacing:.03em}
+.bx__c{font-size:14px;line-height:1.3}
+.bx__c b{display:block;font-weight:700}
+.bx__p{margin-top:6px;font:400 28px/1 Anton,sans-serif;color:var(--red)}
+.bx small{font-size:12px;color:var(--muted);font-weight:700}
+.bx__go{margin-top:8px;padding:5px 9px;background:var(--ink);color:var(--yellow);border-radius:4px;font:400 14px Anton,sans-serif;letter-spacing:.05em}
+/* selector del BOX */
+.bs{padding-bottom:0}
+.bs__cont{position:sticky;top:-18px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 -16px;padding:10px 16px;background:var(--ink);color:var(--paper);font-weight:700}
+.bs__cont span{padding:4px 10px;border:2px solid var(--paper);border-radius:999px;font-size:14px}
+.bs__cont span.ok{background:var(--green);border-color:var(--green)}
+.bs__cont b{font:400 17px Anton,sans-serif;letter-spacing:.03em}
+.bs__cont .bs__pr{margin-left:auto;border:0;padding:0;font:400 22px Anton,sans-serif;color:var(--yellow)}
+.bs h4{margin:20px 0 6px}
+.bs__f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1.5px dashed rgba(20,20,20,.3);font-size:15px}
+.bs__f i{font-style:normal;font-weight:700;color:var(--red)}
+.bs__f.en{font-weight:700}
+.bs__f.ago{opacity:.5}
+.bs__f .mas button{width:36px;height:36px;font-size:22px}
+.bs__f .mas button:disabled{opacity:.3;cursor:default}
+.bs__pie{position:sticky;bottom:0;margin:16px -16px 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--paper) 70%,rgba(250,243,227,0))}
+/* BOX en el carrito */
+.lin-box{align-items:flex-start}
+.bxl{font:400 18px Anton,sans-serif;letter-spacing:.03em}
+.lin-box .mas b{font:400 18px Anton,sans-serif;margin-right:4px}
+.lin-box .mas button{font-size:18px}
+.bxed{margin-top:6px;padding:0;background:none;border:0;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;color:var(--navy)}
+.lin small,.row small.det{display:block;color:var(--muted);font-size:13px;line-height:1.45}
