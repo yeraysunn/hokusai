@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+JP:wght@700;900&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
-<link rel="stylesheet" href="/pedir/pedir.css?v=3">
+<link rel="stylesheet" href="/pedir/pedir.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -200,7 +200,7 @@
     }).join('') + '<p class="nota" style="margin-top:34px">Precios con IVA incluido. Los iconos indican alérgenos (Reglamento UE 1169/2011) y son orientativos: si tienes una alergia o intolerancia, dínoslo en los comentarios o llámanos antes de pedir.</p>';
   }
   function tarjeta(x) {
-    var img = '<div class="it__img' + (x.bebida ? ' beb' : '') + '">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="" loading="lazy" width="104" height="104" onerror="this.remove()">' : '') + '</div>';
+    var img = '<div class="it__img' + (x.bebida ? ' beb' : '') + '">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="" loading="lazy" width="104" height="104" onerror="this.remove()">' : x.icono ? '<i class="' + esc(x.icono) + '" aria-hidden="true"></i>' : '') + '</div>';
     var al = x.al == null ? '<span>Alérgenos: consúltanos</span>' : x.al.split(' ').filter(function (k) { return AL[k]; }).map(function (k) { return '<img src="/assets/alergenos/' + k + '.png" alt="' + AL[k] + '" title="' + AL[k] + '" loading="lazy" width="22" height="22">'; }).join('');
     return '<article class="it' + (x.agotado ? ' ago' : '') + '" data-it="' + esc(x.id) + '">' + img + '<div class="it__txt"><h3>' + (x.num ? '<em>' + esc(x.num) + '</em>' : '') + esc(x.bebida ? x.largo : x.nombre) + '</h3>' +
       (x.desc ? '<p>' + esc(x.desc) + '</p>' : '') + (al ? '<div class="al">' + al + '</div>' : '') +
@@ -253,10 +253,10 @@
     sel = { b: b, items: JSON.parse(JSON.stringify(prev)), idx: idx };
     $('bsTit').textContent = 'BOX ' + b.id;
     var platos = info.carta.filter(function (x) { return !x.bebida; }), bebs = info.carta.filter(function (x) { return x.bebida && x.enBox; });
-    var fila = function (x) { return '<div class="bs__f' + (x.agotado ? ' ago' : '') + '">' + (x.bebida && x.foto ? '<img class="bs__img" src="' + esc(x.foto) + '" alt="" loading="lazy" width="40" height="40" onerror="this.remove()">' : '') + '<span>' + (x.num ? '<i>' + esc(x.num) + '.</i> ' : '') + esc(x.bebida ? x.largo : x.nombre) + (x.agotado ? ' <small>· agotado hoy</small>' : '') + '</span>' + (x.agotado ? '' : '<div class="mas" data-bx="' + esc(x.id) + '"></div>') + '</div>'; };
+    var fila = function (x) { return '<div class="bs__f' + (x.agotado ? ' ago' : '') + '">' + (x.bebida && x.foto ? '<img class="bs__img" src="' + esc(x.foto) + '" alt="" loading="lazy" width="40" height="40" onerror="this.remove()">' : x.bebida && x.icono ? '<i class="bs__img ' + esc(x.icono) + '" aria-hidden="true"></i>' : '') + '<span>' + (x.num ? '<i>' + esc(x.num) + '.</i> ' : '') + esc(x.bebida ? x.largo : x.nombre) + (x.agotado ? ' <small>· agotado hoy</small>' : '') + '</span>' + (x.agotado ? '' : '<div class="mas" data-bx="' + esc(x.id) + '"></div>') + '</div>'; };
     $('bsLista').innerHTML = info.categorias.filter(function (c) { return platos.some(function (x) { return x.cat === c.label; }); }).map(function (c) {
       return '<h4>' + esc(c.label) + ' <span>' + esc(c.jp) + '</span></h4>' + platos.filter(function (x) { return x.cat === c.label; }).map(fila).join('');
-    }).join('') + (b.bebidas ? '<h4>Bebidas incluidas <span>飲み物</span></h4><p class="nota" style="margin:-4px 0 6px">Hasta ' + b.bebidas + ', o ninguna. Solo refrescos y agua. Los Ramune y los tés y refrescos asiáticos se piden aparte, a su precio.</p>' + bebs.map(fila).join('')
+    }).join('') + (b.bebidas ? '<h4>Bebidas incluidas <span>飲み物</span></h4><p class="nota" style="margin:-4px 0 6px">Hasta ' + b.bebidas + ', o ninguna. Refrescos, agua o zumos. Los Ramune y los tés y refrescos asiáticos se piden aparte, a su precio.</p>' + bebs.map(fila).join('')
       : '<p class="nota" style="margin-top:18px">Este BOX no lleva bebida. Si quieres, añádela aparte desde la carta.</p>');
     $('boxSel').hidden = false; document.body.style.overflow = 'hidden'; $('boxSel').querySelector('.hoja__in').scrollTop = 0;
     pintarSel(); stat('pedido_box');

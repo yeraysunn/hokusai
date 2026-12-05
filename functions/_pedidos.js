@@ -1,7 +1,7 @@
 // HOKUSAI · pedidos online (para recoger y a domicilio)
 // Carta con precios, horario, reglas de envío, avisos de Telegram / email y ticket de la impresora.
 import { CATS, MENU, IMG, PIMG } from '../carta-data.js';
-import { SHELVES } from '../bebidas-data.js';
+import { SHELVES, LISTS } from '../bebidas-data.js';
 import { PRICE } from '../precios-data.js';
 import { cerrado } from './_horario.js';
 import { esc, ahoraMadrid, tg, mail, plantillaMail, telefonoTxt, TZ } from './_lib.js';
@@ -71,8 +71,10 @@ export const BOXES = [
   { id: '7', platos: 25, bebidas: 5, precio: 9695 }
 ];
 export const MAX_BOXES = 10;
-// Bebidas que entran en el BOX: solo los refrescos y el agua. Los Ramune y los tés y refrescos asiáticos se pagan aparte.
-const BOX_BEBIDAS = /^Refrescos$/;
+// Bebidas que entran en el BOX: refrescos, agua y zumos. Los Ramune y los tés y refrescos asiáticos se pagan aparte.
+const BOX_BEBIDAS = /^(Refrescos|Zumos)$/;
+// De las listas de bebidas, para llevar solo van los zumos (nada de alcohol ni cafés)
+const LISTAS_LLEVAR = { Zumos: 'Zumo' };
 export const boxNombre = b => `BOX ${b.id} · ${b.platos} platos` + (b.bebidas ? ` + ${b.bebidas} bebida${b.bebidas > 1 ? 's' : ''}` : '');
 
 const euros = (v, def) => { const n = Number(String(v ?? '').replace(',', '.')); return Math.round((Number.isFinite(n) && String(v ?? '').trim() !== '' ? n : def) * 100); };
@@ -117,6 +119,15 @@ function cartaBase() {
       id: 'b-' + slug((pre ? pre + ' ' : '') + n), clave: `b:${sh.label}:${n}`, pre,
       cat: 'Bebidas', jp: '飲み物', num: '', nombre: n, desc: '', al: '', precio: Math.round(p * 100),
       foto: `/assets/bebidas/${img}.png`, bebida: 1, enBox: BOX_BEBIDAS.test(sh.label) ? 1 : 0
+    });
+  }
+  for (const g of LISTS) {
+    const pre = LISTAS_LLEVAR[g.label];
+    if (!pre) continue;
+    for (const [n, p] of g.rows) out.push({
+      id: 'b-' + slug(pre + ' ' + n), clave: `b:${g.label}:${n}`, pre,
+      cat: 'Bebidas', jp: '飲み物', num: '', nombre: n, desc: '', al: '', precio: Math.round(p * 100),
+      foto: '', icono: g.icon, bebida: 1, enBox: BOX_BEBIDAS.test(g.label) ? 1 : 0
     });
   }
   return out;
