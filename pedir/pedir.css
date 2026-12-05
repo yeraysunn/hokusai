@@ -233,3 +233,5 @@ h4 span{font:900 12px 'Noto Sans JP',sans-serif;letter-spacing:.15em;color:var(-
 .lin-box .mas button{font-size:18px}
 .bxed{margin-top:6px;padding:0;background:none;border:0;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;color:var(--navy)}
 .lin small,.row small.det{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+.bs__img{flex:none;width:40px;height:40px;object-fit:contain;padding:2px;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.bs__f>span{flex:1;min-width:0}

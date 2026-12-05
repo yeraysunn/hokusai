@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+JP:wght@700;900&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
-<link rel="stylesheet" href="/pedir/pedir.css?v=2">
+<link rel="stylesheet" href="/pedir/pedir.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -253,7 +253,7 @@
     sel = { b: b, items: JSON.parse(JSON.stringify(prev)), idx: idx };
     $('bsTit').textContent = 'BOX ' + b.id;
     var platos = info.carta.filter(function (x) { return !x.bebida; }), bebs = info.carta.filter(function (x) { return x.bebida && x.enBox; });
-    var fila = function (x) { return '<div class="bs__f' + (x.agotado ? ' ago' : '') + '"><span>' + (x.num ? '<i>' + esc(x.num) + '.</i> ' : '') + esc(x.bebida ? x.largo : x.nombre) + (x.agotado ? ' <small>· agotado hoy</small>' : '') + '</span>' + (x.agotado ? '' : '<div class="mas" data-bx="' + esc(x.id) + '"></div>') + '</div>'; };
+    var fila = function (x) { return '<div class="bs__f' + (x.agotado ? ' ago' : '') + '">' + (x.bebida && x.foto ? '<img class="bs__img" src="' + esc(x.foto) + '" alt="" loading="lazy" width="40" height="40" onerror="this.remove()">' : '') + '<span>' + (x.num ? '<i>' + esc(x.num) + '.</i> ' : '') + esc(x.bebida ? x.largo : x.nombre) + (x.agotado ? ' <small>· agotado hoy</small>' : '') + '</span>' + (x.agotado ? '' : '<div class="mas" data-bx="' + esc(x.id) + '"></div>') + '</div>'; };
     $('bsLista').innerHTML = info.categorias.filter(function (c) { return platos.some(function (x) { return x.cat === c.label; }); }).map(function (c) {
       return '<h4>' + esc(c.label) + ' <span>' + esc(c.jp) + '</span></h4>' + platos.filter(function (x) { return x.cat === c.label; }).map(fila).join('');
     }).join('') + (b.bebidas ? '<h4>Bebidas incluidas <span>飲み物</span></h4><p class="nota" style="margin:-4px 0 6px">Hasta ' + b.bebidas + ', o ninguna. Solo refrescos y agua. Los Ramune y los tés y refrescos asiáticos se piden aparte, a su precio.</p>' + bebs.map(fila).join('')
