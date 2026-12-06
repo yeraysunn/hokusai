@@ -59,6 +59,9 @@ const T = [
 ['VOLVER','TORNAR','BACK','RETOUR'],
 ['PEDIR','DEMANAR','ORDER','COMMANDER'],['Pedir','Demanar','Order','Commander'],['PEDIR PARA LLEVAR','DEMANAR PER EMPORTAR','ORDER TAKEAWAY','COMMANDER À EMPORTER'],
 ['¿Lo prefieres en casa?','El prefereixes a casa?','Rather have it at home?','Vous préférez chez vous ?'],['Pedir a domicilio o para recoger','Demanar a domicili o per recollir','Order delivery or pickup','Livraison ou à emporter'],
+['ELIGE TU MODO','TRIA EL TEU MODE','CHOOSE YOUR MODE','CHOISIS TON MODE'],['A DOMICILIO','A DOMICILI','DELIVERY','LIVRAISON'],['Te lo llevamos','Te’l portem','We bring it to you','On te l’apporte'],
+['RECOGER','RECOLLIR','PICK UP','À EMPORTER'],['Pásate a por él','Passa a recollir-lo','Collect it here','Viens le chercher'],['BUFFET','BUFET','BUFFET','BUFFET'],['Reserva mesa','Reserva taula','Book a table','Réserve une table'],
+['@Pedir o reservar en HOKUSAI','Demanar o reservar a HOKUSAI','Order or book at HOKUSAI','Commander ou réserver chez HOKUSAI'],['@Cerrar','Tancar','Close','Fermer'],
 ['@Tu nombre','El teu nom','Your name','Votre nom'],['@Cambiar idioma','Canviar idioma','Change language','Changer de langue'],['@Escríbenos por WhatsApp','Escriu-nos per WhatsApp','Message us on WhatsApp','Écrivez-nous sur WhatsApp']
 ];
 const IDX = { CA: 1, EN: 2, FR: 3 };
