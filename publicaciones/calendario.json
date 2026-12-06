@@ -20,26 +20,6 @@
     "nota": "Añade el sticker de enlace a hokusaisalou.com/reservar."
   },
   {
-    "id": 3,
-    "cuando": "2026-12-07 12:00",
-    "red": "Instagram",
-    "tipo": "story",
-    "titulo": "Recordatorio: hoy lunes abrimos",
-    "archivo": "Creativos 05-12-2026/Stories/Story horario 7-9 diciembre FINAL.jpg",
-    "pie": "",
-    "nota": "Misma story; añade un texto encima: «¡Hoy abrimos!» y el sticker de enlace a reservas."
-  },
-  {
-    "id": 4,
-    "cuando": "2026-12-08 12:00",
-    "red": "Instagram",
-    "tipo": "story",
-    "titulo": "Recordatorio: este martes sí abrimos",
-    "archivo": "Creativos 05-12-2026/Stories/Story horario 7-9 diciembre FINAL.jpg",
-    "pie": "",
-    "nota": "Misma story; texto encima: «¡Este martes sí abrimos!». Recuerda que mañana miércoles cerramos."
-  },
-  {
     "id": 5,
     "cuando": "2026-12-10 20:00",
     "red": "Instagram + TikTok",
