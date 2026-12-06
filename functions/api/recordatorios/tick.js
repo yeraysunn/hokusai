@@ -1,6 +1,6 @@
 // POST /api/recordatorios/tick  (cabecera x-key = RECORDATORIOS_KEY)
 // Lo llama cada 5 minutos el Worker «hokusai-cron» (carpeta /cron). Avisa por Telegram al chat de la oficina
-// de TODOS los locales (Hokusai, M7 Tarragona, M7 Salou…) (TELEGRAM_OFICINA_CHAT_ID; si no está, el grupo de siempre TELEGRAM_CHAT_ID) de las publicaciones de redes que toca subir:
+// de TODOS los locales (Hokusai, M7 Tarragona, M7 Salou…) (TELEGRAM_OFICINA_CHAT_ID; si no está, no manda nada: nunca al grupo de reservas) de las publicaciones de redes que toca subir:
 //   · a las 10:00 (hora de Madrid) un resumen de lo que hay que publicar hoy
 //   · a la hora de cada publicación, su aviso con el archivo y el texto listo para copiar
 // Las publicaciones están en la tabla «publicaciones» (se cargan con publicaciones/sync.mjs).
@@ -24,8 +24,9 @@ const linea = p => `${ICO(p.tipo)} <b>${esc(p.cuando.slice(11))}</b> · <b>${esc
 
 export async function onRequestPost({ request, env }) {
   if (!env.RECORDATORIOS_KEY || request.headers.get('x-key') !== env.RECORDATORIOS_KEY) return json({ ok: false }, 403);
-  const chat = String(env.TELEGRAM_OFICINA_CHAT_ID || env.TELEGRAM_CHAT_ID || '').trim();   // por defecto, el grupo del bot de Hokusai
-  if (!chat) return json({ ok: true, nada: 'falta TELEGRAM_CHAT_ID' });
+  // SOLO al chat de la oficina: nunca al grupo de reservas de Hokusai (lo ve el cliente)
+  const chat = String(env.TELEGRAM_OFICINA_CHAT_ID || '').trim();
+  if (!chat || chat === String(env.TELEGRAM_CHAT_ID || '').trim()) return json({ ok: true, nada: 'sin chat de oficina' });
   const ahora = madrid(new Date()), hoy = ahora.slice(0, 10);
   const limite = madrid(new Date(Date.now() - RETRASO_MAX_MIN * 60e3));
   const hecho = [];
