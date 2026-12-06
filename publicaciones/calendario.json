@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "cuando": "2026-12-06 13:00",
+    "red": "Instagram + Facebook",
+    "tipo": "post",
+    "titulo": "Cambio de horario 7-9 diciembre",
+    "archivo": "Creativos 05-12-2026/Posts/Post horario 7-9 diciembre personajes fondo local.jpg",
+    "pie": "Esta semana cambiamos el descanso 📢 El lunes 7 y el martes 8 abrimos, y el miércoles 9 cerramos. Horario: 12:30–16:30 y 19:30–23:30. Desde el jueves 10, como siempre: de miércoles a lunes, martes cerrado. Reserva en hokusaisalou.com/reservar 🍣\nEN: This week we're open Monday 7 and Tuesday 8, and closed Wednesday 9.\n\n#HokusaiSushi #Salou #SushiSalou #BuffetLibre #Anime",
+    "nota": "Es la misma ilustración que el cartel impreso de la puerta."
+  },
+  {
+    "id": 2,
+    "cuando": "2026-12-06 13:05",
+    "red": "Instagram + Facebook",
+    "tipo": "story",
+    "titulo": "Cambio de horario 7-9 diciembre",
+    "archivo": "Creativos 05-12-2026/Stories/Story horario 7-9 diciembre FINAL.jpg",
+    "pie": "",
+    "nota": "Añade el sticker de enlace a hokusaisalou.com/reservar."
+  },
+  {
+    "id": 3,
+    "cuando": "2026-12-07 12:00",
+    "red": "Instagram",
+    "tipo": "story",
+    "titulo": "Recordatorio: hoy lunes abrimos",
+    "archivo": "Creativos 05-12-2026/Stories/Story horario 7-9 diciembre FINAL.jpg",
+    "pie": "",
+    "nota": "Misma story; añade un texto encima: «¡Hoy abrimos!» y el sticker de enlace a reservas."
+  },
+  {
+    "id": 4,
+    "cuando": "2026-12-08 12:00",
+    "red": "Instagram",
+    "tipo": "story",
+    "titulo": "Recordatorio: este martes sí abrimos",
+    "archivo": "Creativos 05-12-2026/Stories/Story horario 7-9 diciembre FINAL.jpg",
+    "pie": "",
+    "nota": "Misma story; texto encima: «¡Este martes sí abrimos!». Recuerda que mañana miércoles cerramos."
+  },
+  {
+    "id": 5,
+    "cuando": "2026-12-10 20:00",
+    "red": "Instagram + TikTok",
+    "tipo": "reel",
+    "titulo": "Reel «Mis pensamientos 24/7»",
+    "archivo": "Creativos 06-12-2026/reel-pensamientos-24-7/hokusai-mis-pensamientos-24-7-ANIME.mp4",
+    "pie": "Yo intentando pensar en otra cosa… 🍣💭\nUramakis, gyozas y xiaolongbao en bucle. Pídelo a domicilio o pásate a recogerlo en hokusaisalou.com/pedir\n\n#HokusaiSushi #Salou #SushiSalou #TakeAway #Anime #Sushi",
+    "nota": "Ya lleva música de ascensor. Si prefieres un audio de tendencia, ponlo desde Instagram con «Usar audio»."
+  }
+]

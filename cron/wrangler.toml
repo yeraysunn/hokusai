@@ -1,0 +1,14 @@
+# Worker aparte (no es parte de Pages): cada 5 minutos llama a /api/recordatorios/tick
+# para que el bot avise a la oficina de las publicaciones de redes.
+# Desplegar:   cd cron && npx --yes wrangler@4 deploy
+# Clave:       printf '%s' "$RECORDATORIOS_KEY" | npx --yes wrangler@4 secret put RECORDATORIOS_KEY   (la misma que en Pages)
+name = "hokusai-cron"
+main = "index.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+TICK_URL = "https://hokusaisalou.com/api/recordatorios/tick"

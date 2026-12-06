@@ -26,7 +26,7 @@
    npx wrangler pages secret put TELEGRAM_WEBHOOK_SECRET   (texto largo aleatorio)
    npx wrangler pages secret put BOT_USERNAME
    npx wrangler pages secret put RESEND_API_KEY
-   npx wrangler pages secret put MAIL_FROM                 (ej: HOKUSAI <reservas@hokusaisushi.es>)
+   npx wrangler pages secret put MAIL_FROM                 (ej: HOKUSAI <reservas@hokusaisalou.com>)
    npx wrangler pages secret put FIDELIDAD_PREVIEW_KEY     (clave para verla en privado)
 5. Despliega (npx wrangler pages deploy) y abre una vez:
    https://hokusaisalou.com/api/telegram/setup?key=TU_WEBHOOK_SECRET

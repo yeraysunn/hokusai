@@ -9,4 +9,4 @@ Disallow: /pedir/pedido/
 Disallow: /admin/
 Disallow: /Hokusai%20Presentacion.dc.html
 
-Sitemap: https://hokusaisushi.es/sitemap.xml
+Sitemap: https://hokusaisalou.com/sitemap.xml
