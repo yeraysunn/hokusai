@@ -1,6 +1,6 @@
 // POST /api/recordatorios/tick  (cabecera x-key = RECORDATORIOS_KEY)
 // Lo llama cada 5 minutos el Worker «hokusai-cron» (carpeta /cron). Avisa por Telegram al chat de la oficina
-// (TELEGRAM_OFICINA_CHAT_ID; si no está, el grupo de siempre TELEGRAM_CHAT_ID) de las publicaciones de redes que toca subir:
+// de TODOS los locales (Hokusai, M7 Tarragona, M7 Salou…) (TELEGRAM_OFICINA_CHAT_ID; si no está, el grupo de siempre TELEGRAM_CHAT_ID) de las publicaciones de redes que toca subir:
 //   · a las 10:00 (hora de Madrid) un resumen de lo que hay que publicar hoy
 //   · a la hora de cada publicación, su aviso con el archivo y el texto listo para copiar
 // Las publicaciones están en la tabla «publicaciones» (se cargan con publicaciones/sync.mjs).
@@ -19,7 +19,8 @@ function madrid(d) {
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const diaNombre = ymd => { const [y, m, d] = ymd.split('-').map(Number); return DIAS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] + ' ' + d + '/' + m; };
 const ICONO = { post: '🖼', story: '⏱', reel: '🎬', carrusel: '🗂', tiktok: '🎵' };
-const linea = p => `${ICONO[p.tipo] || '📣'} <b>${esc(p.cuando.slice(11))}</b> · ${esc(p.tipo)} ${esc(p.red)} — ${esc(p.titulo)}`;
+const ICO = t => ICONO[String(t || '').toLowerCase()] || '📣';
+const linea = p => `${ICO(p.tipo)} <b>${esc(p.cuando.slice(11))}</b> · <b>${esc(p.local || 'Hokusai')}</b> · ${esc(p.tipo)} ${esc(p.red)} — ${esc(p.titulo)}`;
 
 export async function onRequestPost({ request, env }) {
   if (!env.RECORDATORIOS_KEY || request.headers.get('x-key') !== env.RECORDATORIOS_KEY) return json({ ok: false }, 403);
@@ -33,7 +34,7 @@ export async function onRequestPost({ request, env }) {
   if (ahora.slice(11) >= HORA_RESUMEN) {
     const ya = await env.DB.prepare("SELECT 1 FROM recordatorios_log WHERE clave=?").bind('resumen:' + hoy).first();
     if (!ya) {
-      const { results } = await env.DB.prepare("SELECT * FROM publicaciones WHERE substr(cuando,1,10)=? AND estado!='cancelada' ORDER BY cuando").bind(hoy).all();
+      const { results } = await env.DB.prepare("SELECT * FROM publicaciones WHERE substr(cuando,1,10)=? AND estado!='cancelada' ORDER BY cuando, local").bind(hoy).all();
       if (results.length) {
         await tg(env, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', disable_web_page_preview: true,
           text: `📅 <b>Hoy ${esc(diaNombre(hoy))} toca publicar (${results.length})</b>\n\n` + results.map(linea).join('\n') + '\n\nOs aviso a cada hora con el archivo y el texto.' });
@@ -46,7 +47,7 @@ export async function onRequestPost({ request, env }) {
   // 2 · Avisos a la hora de cada publicación
   const { results: toca } = await env.DB.prepare("SELECT * FROM publicaciones WHERE avisado=0 AND estado!='cancelada' AND cuando<=? AND cuando>=? ORDER BY cuando LIMIT 10").bind(ahora, limite).all();
   for (const p of toca) {
-    const txt = `📣 <b>¡Toca publicar!</b> · ${esc(p.cuando.slice(11))}\n${linea(p).replace(/^\S+ <b>[^<]*<\/b> · /, '')}\n` +
+    const txt = `📣 <b>¡Toca publicar en ${esc(p.local || 'Hokusai')}!</b> · ${esc(p.cuando.slice(11))}\n${ICO(p.tipo)} ${esc(p.tipo)} ${esc(p.red)} — ${esc(p.titulo)}\n` +
       (p.archivo ? `\n📁 <code>${esc(p.archivo)}</code>\n` : '') +
       (p.nota ? `\n📝 ${esc(p.nota)}\n` : '') +
       (p.pie ? `\n<b>Texto (toca para copiar):</b>\n<code>${esc(p.pie)}</code>` : '');
