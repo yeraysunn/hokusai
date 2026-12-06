@@ -185,8 +185,8 @@
     limpiarBoxes();
     document.querySelectorAll('[data-tel]').forEach(function (a) { a.href = telHref(j.telefono); a.textContent = j.telefono; });
     $('reglas').innerHTML = '<li>Mínimo <b>' + eur(j.minimo) + '</b> a domicilio' + ((j.zonas || []).length ? ' en Salou' : '') + '</li>' + zonasPorMinimo(j.zonas || []).map(function (g) { return '<li>' + esc(g.nombres.join(' · ')) + ': mínimo <b>' + eur(g.minimo) + '</b></li>'; }).join('') + '<li>Recoger: <b>sin mínimo</b></li>' + ((j.boxes || []).length ? '<li>BOX para recoger desde <b>' + eur(j.boxes[0].precio) + '</b></li>' : '') + (j.descRecoger > 0 ? '<li>Si lo recoges: <b>−' + j.descRecoger + ' %</b></li>' : '') + '<li>Envío <b>' + eur(j.envio) + '</b></li>' +
-      (j.envioGratis > 0 ? '<li>Envío <b>gratis</b> desde ' + eur(j.envioGratis) + '</li>' : '') + '<li>En casa en <b>' + j.prep.domicilio + ' min</b> como máximo</li><li>Reparto <b>solo en ' + esc(j.zona) + '</b></li>';
-    $('optDom').textContent = 'Te lo llevamos a casa en ' + j.zona + ' en ' + j.prep.domicilio + ' min como máximo · mínimo ' + ((j.zonas || []).length ? 'desde ' + eur(j.minimo) + ' según la zona' : eur(j.minimo)) + ' · envío ' + eur(j.envio) + (j.envioGratis > 0 ? ', gratis desde ' + eur(j.envioGratis) : '');
+      (j.envioGratis > 0 ? '<li>Envío <b>gratis</b> desde ' + eur(j.envioGratis) + '</li>' : '') + '<li>En casa en <b>' + j.prep.domicilio + ' min</b> como máximo</li><li>En horas punta puede tardar <b>un poquito más</b></li><li>Reparto <b>solo en ' + esc(j.zona) + '</b></li>';
+    $('optDom').textContent = 'Te lo llevamos a casa en ' + j.zona + ' en ' + j.prep.domicilio + ' min como máximo (en horas punta, un poquito más) · mínimo ' + ((j.zonas || []).length ? 'desde ' + eur(j.minimo) + ' según la zona' : eur(j.minimo)) + ' · envío ' + eur(j.envio) + (j.envioGratis > 0 ? ', gratis desde ' + eur(j.envioGratis) : '');
     if (j.descRecoger > 0) $('optRec').textContent = j.local.direccion + ' · ' + j.local.ciudad + ' · ' + j.descRecoger + ' % de descuento · sin pedido mínimo ni gastos de envío';
     if (j.motivo) { $('aviso').textContent = j.motivo + (j.abierta ? '' : ' Si quieres, llámanos al ' + j.telefono + '.'); $('aviso').hidden = false; }
     pintarCarta(); pintar();
@@ -455,6 +455,7 @@
     var sub = subtotal(), env = envio(), desc = descuento(), dom = d.tipo === 'domicilio';
     var lin = boxesActivos().map(function (bx) { var b = boxDe(bx.box); return '<div class="lin"><span>1 × ' + esc(boxNombre(b)) + '<small>' + detBox(bx).map(esc).join('<br>') + '</small></span><b>' + eur(b.precio) + '</b></div>'; }).join('') + ids().map(function (id) { var x = porId[id]; return '<div class="lin"><span>' + st.cart[id] + ' × ' + (x.num ? '<i>' + esc(x.num) + '.</i> ' : '') + esc(x.largo) + '</span><b>' + eur(x.precio * st.cart[id]) + '</b></div>'; }).join('');
     var cuando = d.hora ? 'Hoy a las ' + d.hora : 'Lo antes posible (' + (dom ? 'máximo ' : 'unos ') + info.prep[d.tipo] + ' min)';
+    cuando += '<br><small>En horas punta puede tardar un poquito más. ¡Gracias por la paciencia!</small>';
     var pago = (d.pago === 'tarjeta' ? 'Tarjeta' : 'Efectivo') + ' al ' + (dom ? 'recibir' : 'recoger') + (d.cambio ? ' · pagas con ' + eur(Math.round(parseFloat(d.cambio) * 100)) : '');
     $('cfCuerpo').innerHTML = '<dl class="cf__dl">' +
       '<dt>' + (dom ? 'Entrega' : 'Recogida') + '</dt><dd>' + (dom ? '<b>A domicilio</b><br>' + esc(st.ent.dir) + (st.ent.notas ? ', ' + esc(st.ent.notas) : '') + ' · ' + esc(lugarDe()) : '<b>Recoger en el local</b><br>' + esc(info.local.direccion) + ' · ' + esc(info.local.ciudad)) + '</dd>' +
