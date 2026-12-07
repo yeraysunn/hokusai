@@ -12,7 +12,7 @@ export async function onRequestPost({ request, env }) {
   const ninos = Math.max(0, Math.min(20, parseInt(d.ninos) || 0));
   const bebes = Math.max(0, Math.min(10, parseInt(d.bebes) || 0));
   const nombre = clean(d.nombre, 80), telefono = clean(d.telefono, 30), email = clean(d.email, 120).toLowerCase();
-  let comentarios = clean(d.comentarios, 500);
+  const comentarios = clean(d.comentarios, 500);
   const tel = env.TELEFONO || '622 01 59 96';
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return err('Elige un día.');
@@ -24,13 +24,8 @@ export async function onRequestPost({ request, env }) {
   if (email && !validEmail(email)) return err('Revisa el email.');
   if (!d.privacidad) return err('Tienes que aceptar la política de privacidad.');
 
-  // Nochevieja (turno de noche): últimas llegadas a las 22:45 y el cliente dice si quiere el menú especial
-  if (esNocheNv(fecha, hora)) {
-    if (hora > NV_ULTIMA) return err(`En Nochevieja las últimas llegadas son a las ${NV_ULTIMA}. Elige otra hora.`);
-    if (d.menu_nv !== 'si' && d.menu_nv !== 'no') return err('Dinos si queréis el menú de Nochevieja.');
-    const linea = d.menu_nv === 'si' ? 'MENÚ DE NOCHEVIEJA: SÍ' : 'MENÚ DE NOCHEVIEJA: NO (buffet normal)';
-    comentarios = (linea + (comentarios ? ' · ' + comentarios : '')).slice(0, 560);
-  }
+  // Nochevieja (turno de noche): últimas llegadas a las 22:45
+  if (esNocheNv(fecha, hora) && hora > NV_ULTIMA) return err(`En Nochevieja las últimas llegadas son a las ${NV_ULTIMA}. Elige otra hora.`);
 
   const now = ahoraMadrid();
   if (fecha < now.fecha || fecha > sumarDias(now.fecha, 180)) return err('Esa fecha no está disponible.');

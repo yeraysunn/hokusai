@@ -129,15 +129,6 @@ a:hover{color:#D7263D}
             </div>
           </sc-for>
         </sc-if>
-        <sc-if value="{{ nvAsk }}" hint-placeholder-val="{{ false }}">
-          <div role="group" aria-labelledby="nvq" style="display:flex;flex-direction:column;gap:10px;padding:16px;background:#141414;color:#FAF3E3;border:3px solid #141414;border-radius:8px;box-shadow:5px 5px 0 #F5C542">
-            <span id="nvq" style="font-family:Anton,sans-serif;font-size:24px;letter-spacing:.03em;text-transform:uppercase">🥂 ¿Queréis el menú de Nochevieja?</span>
-            <sc-for list="{{ nvOps }}" as="o" hint-placeholder-count="2">
-              <button type="button" onClick="{{ o.onClick }}" aria-pressed="{{ o.on }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:12px 14px;text-align:left;border:2.5px solid {{ o.bd }};border-radius:8px;background:{{ o.bg }};color:{{ o.fg }};font:inherit;cursor:pointer;transition:transform .12s" style-active="transform:scale(.98)"><strong style="font-size:17px">{{ o.t }}</strong><span style="font-size:14px;line-height:1.4">{{ o.sub }}</span></button>
-            </sc-for>
-            <span style="font-size:13px;line-height:1.45;color:#F5C542;font-weight:700">El 31 por la noche: llegadas hasta las 22:45 · campanadas en la mesa.</span>
-          </div>
-        </sc-if>
       </section>
 
       <section aria-labelledby="p4" style="display:flex;flex-direction:column;gap:16px">
@@ -221,7 +212,7 @@ const slots = (h, m, endH, endM) => { const out = []; let t = h * 60 + m; while 
 // Última reserva 15 minutos antes de cerrar (cierra 16:30 y 23:30)
 const LUNCH = slots(12, 30, 16, 15), DINNER = slots(19, 30, 23, 15);
 const P_LUNCH = [16.95, 11.95], P_NIGHT = [22.95, 13.95];
-// Nochevieja (igual en functions/_horario.js): el 31 por la noche, menú especial opcional y últimas llegadas 22:45
+// Nochevieja (igual en functions/_horario.js): el 31 por la noche es el menú especial y las últimas llegadas son a las 22:45
 const NV = '2026-12-31', NV_ULT = '22:45', P_NV = [32.95, 15.95];
 const eur = n => n.toFixed(2).replace('.', ',') + ' €';
 const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
@@ -278,7 +269,7 @@ class Component extends DCLogic {
     try {
       const r = await fetch('/api/reservas/crear', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
         fecha: ymd(s.date), hora: s.time, adultos: s.ad, ninos: s.ni, bebes: s.be, nombre: s.name.trim(), telefono: s.phone.trim(), email: s.email.trim(),
-        comentarios: s.notes.trim(), menu_nv: this.nvNight() ? s.nv : undefined, cumple: s.cumple, trona: s.trona, carrito: s.carrito, privacidad: s.privacy, web: s.hp }) });
+        comentarios: s.notes.trim(), cumple: s.cumple, trona: s.trona, carrito: s.carrito, privacidad: s.privacy, web: s.hp }) });
       const j = await r.json().catch(() => null);
       if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || 'No se pudo enviar la reserva. Llámanos al 622 01 59 96.');
       this.setState({ sending: false, done: j });
@@ -314,18 +305,18 @@ class Component extends DCLogic {
       isNvDay ? { label: 'NOCHE · NOCHEVIEJA 🥂', icon: 'ph-bold ph-confetti', price: `menú ${eur(P_NV[0])} · niño ${eur(P_NV[1])}`, slots: mk(DINNER, 'night') }
         : { label: 'NOCHE', icon: 'ph-bold ph-moon-stars', price: `adulto ${eur(P_NIGHT[0])} · niño ${eur(P_NIGHT[1])}`, slots: mk(DINNER, 'night') }
     ];
-    const pr = nvNight && s.nv === 'si' ? P_NV : s.turn === 'night' || weekend ? P_NIGHT : P_LUNCH;
+    const pr = nvNight ? P_NV : s.turn === 'night' || weekend ? P_NIGHT : P_LUNCH;
     const peopleTxt = [s.ad && plural(s.ad, 'adulto', 'adultos'), s.ni && plural(s.ni, 'niño (3-8)', 'niños (3-8)'), s.be && plural(s.be, 'bebé (<3)', 'bebés (<3)')].filter(Boolean).join(' + ') || '—';
     const dayTxt = s.date ? s.date.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) : null;
     const dayCap = dayTxt ? dayTxt[0].toUpperCase() + dayTxt.slice(1) : null;
     const total = s.date && s.time ? eur(s.ad * pr[0] + s.ni * pr[1]) : '—';
     const miss = [];
-    if (!s.ad && !s.ni) miss.push('personas'); if (!s.date) miss.push('día'); if (!s.time) miss.push('hora'); if (nvNight && !s.nv) miss.push('menú de Nochevieja');
+    if (!s.ad && !s.ni) miss.push('personas'); if (!s.date) miss.push('día'); if (!s.time) miss.push('hora');
     if (!s.name.trim()) miss.push('nombre'); if (s.phone.replace(/\D/g, '').length < 9) miss.push('teléfono');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.email.trim())) miss.push('email'); if (!s.privacy) miss.push('aceptar la privacidad');
     const extra = (key, label, icon) => { const on = !!s[key]; return { label, icon, on, bg: on ? '#141414' : '#FAF3E3', fg: on ? '#FFE600' : '#141414', sh: on ? '3px 3px 0 #D7263D' : 'none', onClick: () => this.setState(st => ({ [key]: !st[key] })) }; };
     const flags = [s.cumple && '🎂 Cumpleaños', s.trona && '🪑 Trona', s.carrito && '👶 Carrito'].filter(Boolean).join(' · ');
-    const nvTxt = nvNight && s.nv ? (s.nv === 'si' ? '\n🥂 Menú de Nochevieja: SÍ' : '\n🍣 Menú de Nochevieja: NO (buffet normal)') : '';
+    const nvTxt = nvNight ? '\n🥂 Nochevieja' : '';
     const msg = `¡Hola HOKUSAI! Quiero reservar mesa:\n\n📅 ${dayCap}\n🕐 ${s.time}${nvTxt}\n👥 ${peopleTxt}\n👤 ${s.name.trim()}\n📞 ${s.phone.trim()}` + (flags ? `\n${flags}` : '') + (s.notes.trim() ? `\n📝 ${s.notes.trim()}` : '') + '\n\n¡Gracias!';
     const person = (key, label, sub, max) => ({ label, sub, n: s[key],
       inc: () => this.setState(st => ({ [key]: Math.min(max, st[key] + 1) })), dec: () => this.setState(st => ({ [key]: Math.max(0, st[key] - 1) })),
@@ -336,10 +327,6 @@ class Component extends DCLogic {
       prevMonth: () => this.setState(st => ({ mo: Math.max(0, st.mo - 1) })), nextMonth: () => this.setState(st => ({ mo: Math.min(5, st.mo + 1) })),
       prevOff: s.mo === 0, prevOp: s.mo === 0 ? 0.35 : 1,
       noDate: !s.date, hasDate: !!s.date, turns,
-      nvAsk: nvNight && !s.done,
-      nvOps: [['si', 'Sí, el menú de Nochevieja', `Buffet libre + uvas, cotillón y copas de cava · ${eur(P_NV[0])} por persona · de 3 a 8 años ${eur(P_NV[1])}`],
-        ['no', 'No, solo el buffet', `Buffet libre al precio de noche · ${eur(P_NIGHT[0])} · niño ${eur(P_NIGHT[1])}`]].map(([v, t, sub]) => { const on = s.nv === v;
-        return { t, sub, on, bg: on ? '#FFE600' : 'transparent', fg: on ? '#141414' : '#FAF3E3', bd: on ? '#FFE600' : '#FAF3E3', onClick: () => this.setState({ nv: v }) }; }),
       name: s.name, phone: s.phone, notes: s.notes, email: s.email, privacy: s.privacy, hp: s.hp,
       onEmail: e => this.setState({ email: e.target.value }), onPrivacy: e => this.setState({ privacy: e.target.checked }), onHp: e => this.setState({ hp: e.target.value }),
       extras: [extra('cumple', 'Cumpleaños', 'ph-bold ph-cake'), extra('trona', 'Necesito trona', 'ph-bold ph-chair'), extra('carrito', 'Carrito de bebé', 'ph-bold ph-baby-carriage')],
@@ -351,10 +338,9 @@ class Component extends DCLogic {
         { k: 'Personas', v: peopleTxt, c: '#141414' },
         { k: 'Día', v: dayCap || 'Sin elegir', c: dayCap ? '#141414' : '#6b6356' },
         { k: 'Hora', v: s.time || 'Sin elegir', c: s.time ? '#141414' : '#6b6356' },
-        ...(nvNight ? [{ k: 'Menú Nochevieja', v: s.nv === 'si' ? 'Sí 🥂' : s.nv === 'no' ? 'No, solo buffet' : 'Sin elegir', c: s.nv ? '#141414' : '#D7263D' }] : []),
         { k: 'A nombre de', v: s.name.trim() || 'Sin indicar', c: s.name.trim() ? '#141414' : '#6b6356' }
       ],
-      total, totalNote: s.date && s.time ? `${nvNight && s.nv === 'si' ? 'Menú de Nochevieja' : s.turn === 'night' || weekend ? 'Tarifa noche y fin de semana' : 'Tarifa mediodía'}. IVA incluido, bebidas aparte. Se paga en el local.` : 'Elige día y hora para ver el precio.',
+      total, totalNote: s.date && s.time ? `${nvNight ? 'Menú de Nochevieja' : s.turn === 'night' || weekend ? 'Tarifa noche y fin de semana' : 'Tarifa mediodía'}. IVA incluido, bebidas aparte. Se paga en el local.` : 'Elige día y hora para ver el precio.',
       notReady: miss.length > 0 && !s.done, missing: 'Falta: ' + miss.join(', '),
       waHref: `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`
     };
