@@ -70,10 +70,19 @@ export function telefonoTxt(t) {
   if (/^34\d{9}$/.test(d)) return '+' + d;
   return d || String(t || '');
 }
+// Días con evento especial: la reserva del turno de noche llega marcada en Telegram
+const EVENTOS = { '2026-12-31': '🎆 <b>EVENTO: MENÚ DE NOCHEVIEJA</b> (32,95 € · de 3 a 8 años 15,95 €)' };
+function lineaEvento(r) {
+  if (!EVENTOS[r.fecha] || String(r.hora) < '17:00') return '';
+  const c = String(r.comentarios || '');
+  return EVENTOS[r.fecha] + '\n' + (c.startsWith('MENÚ DE NOCHEVIEJA: SÍ') ? '✅ <b>QUIERE EL MENÚ DE NOCHEVIEJA</b>\n'
+    : c.startsWith('MENÚ DE NOCHEVIEJA: NO') ? '➖ <b>SIN MENÚ</b> (solo buffet normal)\n' : '') + '\n';
+}
 export function textoReserva(r) {
   const dia = fechaLarga(r.fecha).toLowerCase().replace(",", "");
   const extras = [r.cumple && '🎂 Cumpleaños', r.trona && '🪑 Trona', r.carrito && '👶 Carrito'].filter(Boolean).join(' · ');
   return `🍣 <b>Nueva reserva</b>\n\n` +
+    lineaEvento(r) +
     `👤 <b>Nombre:</b> ${esc(r.nombre)}\n` +
     `📞 <b>Teléfono:</b> ${esc(telefonoTxt(r.telefono))}\n` +
     (r.email ? `📧 <b>Email:</b> ${esc(r.email)}\n` : '') +

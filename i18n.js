@@ -63,6 +63,12 @@ const T = [
 ['RECOGER','RECOLLIR','PICK UP','À EMPORTER'],['Pásate a por él','Passa a recollir-lo','Collect it here','Viens le chercher'],['BUFFET','BUFET','BUFFET','BUFFET'],['Reserva mesa','Reserva taula','Book a table','Réserve une table'],
 ['@Pedir o reservar en HOKUSAI','Demanar o reservar a HOKUSAI','Order or book at HOKUSAI','Commander ou réserver chez HOKUSAI'],['@Cerrar','Tancar','Close','Fermer'],
 ['@Tu nombre','El teu nom','Your name','Votre nom'],['@Cambiar idioma','Canviar idioma','Change language','Changer de langue'],['@Escríbenos por WhatsApp','Escriu-nos per WhatsApp','Message us on WhatsApp','Écrivez-nous sur WhatsApp']
+['🥂 NOCHEVIEJA · MENÚ 32,95€ →','🥂 CAP D’ANY · MENÚ 32,95€ →','🥂 NEW YEAR’S EVE · MENU €32.95 →','🥂 RÉVEILLON · MENU 32,95€ →'],
+['大晦日 · 31 DE DICIEMBRE','大晦日 · 31 DE DESEMBRE','大晦日 · 31 DECEMBER','大晦日 · 31 DÉCEMBRE'],['Nochevieja','Cap d’Any','New Year’s Eve','Réveillon'],['en Hokusai','a Hokusai','at Hokusai','chez Hokusai'],
+['Sushi sin límites para cerrar el año, con las uvas, el cotillón y el cava ya en la mesa. Las campanadas, entre murales y figuras de anime. ¡Kanpai!','Sushi sense límits per tancar l’any, amb el raïm, el cotilló i el cava ja a taula. Les campanades, entre murals i figures d’anime. Kanpai!','Unlimited sushi to end the year, with the grapes, party favours and cava already on the table. Ring in the new year among anime murals and figures. Kanpai!','Sushi à volonté pour finir l’année, avec les raisins, les cotillons et le cava déjà sur la table. Les douze coups de minuit entre fresques et figurines d’anime. Kanpai !'],
+['POR PERSONA','PER PERSONA','PER PERSON','PAR PERSONNE'],['NIÑOS DE 3 A 8 AÑOS','NENS DE 3 A 8 ANYS','KIDS 3 TO 8','ENFANTS DE 3 À 8 ANS'],['INCLUYE','INCLOU','INCLUDES','COMPREND'],
+['🍣 Buffet libre','🍣 Bufet lliure','🍣 All-you-can-eat buffet','🍣 Buffet à volonté'],['🍇 Uvas','🍇 Raïm','🍇 Grapes','🍇 Raisins'],['🎉 Cotillón','🎉 Cotilló','🎉 Party favours','🎉 Cotillons'],['🥂 Copas de cava','🥂 Copes de cava','🥂 Glasses of cava','🥂 Coupes de cava'],
+['RESERVAR EL 31','RESERVAR EL 31','BOOK FOR THE 31ST','RÉSERVER LE 31'],['Reservas abiertas · llegadas hasta las 22:45','Reserves obertes · arribades fins a les 22:45','Bookings open · last arrivals 22:45','Réservations ouvertes · arrivées jusqu’à 22h45'],
 ];
 const IDX = { CA: 1, EN: 2, FR: 3 };
 const TXT = new Map(), ATT = new Map();
