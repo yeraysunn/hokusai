@@ -69,6 +69,7 @@ const T = [
 ['POR PERSONA','PER PERSONA','PER PERSON','PAR PERSONNE'],['NIÑOS DE 3 A 8 AÑOS','NENS DE 3 A 8 ANYS','KIDS 3 TO 8','ENFANTS DE 3 À 8 ANS'],['INCLUYE','INCLOU','INCLUDES','COMPREND'],
 ['🍣 Buffet libre','🍣 Bufet lliure','🍣 All-you-can-eat buffet','🍣 Buffet à volonté'],['🍇 Uvas','🍇 Raïm','🍇 Grapes','🍇 Raisins'],['🎉 Cotillón','🎉 Cotilló','🎉 Party favours','🎉 Cotillons'],['🥂 Copas de cava','🥂 Copes de cava','🥂 Glasses of cava','🥂 Coupes de cava'],
 ['RESERVAR EL 31','RESERVAR EL 31','BOOK FOR THE 31ST','RÉSERVER LE 31'],['Reservas abiertas · llegadas hasta las 22:45','Reserves obertes · arribades fins a les 22:45','Bookings open · last arrivals 22:45','Réservations ouvertes · arrivées jusqu’à 22h45'],
+['Promos','Promos','Deals','Promos'],['TU CUMPLE GRATIS · 1 BUFFET GRATIS CADA 10','EL TEU ANIVERSARI GRATIS · 1 BUFET GRATIS CADA 10','FREE BIRTHDAY BUFFET · 1 FREE BUFFET EVERY 10','TON ANNIV GRATUIT · 1 BUFFET OFFERT TOUS LES 10'],['Ver las promociones de cumpleaños y grupos →','Veure les promocions d’aniversaris i grups →','See our birthday and group deals →','Voir les promos anniversaires et groupes →'],
 ];
 const IDX = { CA: 1, EN: 2, FR: 3 };
 const TXT = new Map(), ATT = new Map();
