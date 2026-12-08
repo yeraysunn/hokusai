@@ -49,7 +49,7 @@ export const zonaSalou = r => ({ id: 'salou', nombre: 'Salou', ciudad: 'Salou', 
 export const lugarDe = z => !z || z.id === 'salou' ? 'Salou' : `${z.nombre} (${z.ciudad})`;
 export const lugarPedido = p => lugarDe(p.lat != null ? zonaDe({ minimo: 0 }, p.lat, p.lng) : null);
 // Servicio [abre, cierra] en minutos. Martes cerrado, igual que las reservas.
-const TURNOS = [[12 * 60 + 30, 16 * 60 + 30], [19 * 60 + 30, 23 * 60 + 30]];
+const TURNOS = [[12 * 60 + 30, 23 * 60 + 30]]; // horario continuo
 // Minutos hasta tenerlo listo (recoger) o entregado (domicilio). A domicilio son 40 min COMO MÁXIMO:
 // es lo que se le promete al cliente en /pedir, y los botones de aceptar no ofrecen más que eso.
 export const PREP = { recoger: 20, domicilio: 40 };

@@ -108,7 +108,7 @@ a:hover{color:#D7263D}
             </sc-for>
           </div>
         </div>
-        <p style="margin:0;font-size:14px;display:flex;gap:8px;align-items:center"><i class="ph-bold ph-calendar-check" style="color:#D7263D"></i>Abierto de miércoles a lunes (martes cerrado) · 12:30–16:30 y 19:30–23:30</p>
+        <p style="margin:0;font-size:14px;display:flex;gap:8px;align-items:center"><i class="ph-bold ph-calendar-check" style="color:#D7263D"></i>Abierto de miércoles a lunes (martes cerrado) · 12:30–23:30</p>
         <p data-hasta="2026-12-09" style="margin:0;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center;background:#FFE600;border:2px solid #141414;padding:8px 12px"><i class="ph-bold ph-megaphone" style="color:#D7263D"></i>Esta semana cambiamos el descanso: el martes 8 abrimos y el miércoles 9 cerramos.</p>
       </section>
 
@@ -209,8 +209,8 @@ a:hover{color:#D7263D}
 const WA = '34622015996';
 const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const slots = (h, m, endH, endM) => { const out = []; let t = h * 60 + m; while (t <= endH * 60 + endM) { out.push(String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0')); t += 15; } return out; };
-// Última reserva 15 minutos antes de cerrar (cierra 16:30 y 23:30)
-const LUNCH = slots(12, 30, 16, 15), DINNER = slots(19, 30, 23, 15);
+// Horario continuo: última reserva 15 minutos antes de cerrar (23:30). Mediodía/noche se separa a las 17:00 (precios)
+const LUNCH = slots(12, 30, 16, 45), DINNER = slots(17, 0, 23, 15);
 const P_LUNCH = [16.95, 11.95], P_NIGHT = [22.95, 13.95];
 // Nochevieja (igual en functions/_horario.js): el 31 por la noche es el menú especial y las últimas llegadas son a las 22:45
 const NV = '2026-12-31', NV_ULT = '22:45', P_NV = [32.95, 15.95];
