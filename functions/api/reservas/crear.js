@@ -1,6 +1,6 @@
 // POST /api/reservas/crear → guarda la reserva y avisa al grupo de Telegram
 import { json, err, body, clean, digits, validEmail, token, HORAS, ahoraMadrid, sumarDias, tg, textoReserva, botonesReserva } from '../../_lib.js';
-import { cerrado, esNocheNv, NV_ULTIMA } from '../../_horario.js';
+import { cerrado, esNocheNv, NV_ULTIMA, horaTardeExtra } from '../../_horario.js';
 
 export async function onRequestPost({ request, env }) {
   const d = await body(request);
@@ -16,7 +16,7 @@ export async function onRequestPost({ request, env }) {
   const tel = env.TELEFONO || '622 01 59 96';
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return err('Elige un día.');
-  if (!HORAS.includes(hora)) return err('Elige una hora.');
+  if (!HORAS.includes(hora) && !horaTardeExtra(fecha, hora)) return err('Elige una hora.');
   if (adultos + ninos < 1) return err('Indica cuántas personas venís.');
   if (adultos + ninos + bebes > 20) return err(`Para grupos de más de 20 personas llámanos al ${tel}.`);
   if (nombre.length < 2) return err('Escribe tu nombre.');

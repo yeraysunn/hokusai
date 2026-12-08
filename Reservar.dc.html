@@ -109,7 +109,7 @@ a:hover{color:#D7263D}
           </div>
         </div>
         <p style="margin:0;font-size:14px;display:flex;gap:8px;align-items:center"><i class="ph-bold ph-calendar-check" style="color:#D7263D"></i>Abierto de miércoles a lunes (martes cerrado) · 12:30–16:30 y 19:30–23:30</p>
-        <p data-hasta="2026-12-09" style="margin:0;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center;background:#FFE600;border:2px solid #141414;padding:8px 12px"><i class="ph-bold ph-megaphone" style="color:#D7263D"></i>Esta semana cambiamos el descanso: el martes 8 abrimos y el miércoles 9 cerramos.</p>
+        <p data-hasta="2026-12-09" style="margin:0;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center;background:#FFE600;border:2px solid #141414;padding:8px 12px"><i class="ph-bold ph-megaphone" style="color:#D7263D"></i>Esta semana cambiamos el descanso: el martes 8 abrimos sin descanso (12:30–23:30 seguido, se puede reservar también por la tarde) y el miércoles 9 cerramos.</p>
       </section>
 
       <section aria-labelledby="p3" style="display:flex;flex-direction:column;gap:16px">
@@ -211,6 +211,8 @@ const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 
 const slots = (h, m, endH, endM) => { const out = []; let t = h * 60 + m; while (t <= endH * 60 + endM) { out.push(String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0')); t += 15; } return out; };
 // Última reserva 15 minutos antes de cerrar (cierra 16:30 y 23:30)
 const LUNCH = slots(12, 30, 16, 15), DINNER = slots(19, 30, 23, 15);
+// Martes 8-12 (Yeray, 8-12-2026): sin descanso, también se reserva por la tarde (igual en functions/_horario.js)
+const SEGUIDO = ['2026-12-08'], TARDE = slots(16, 30, 19, 15);
 const P_LUNCH = [16.95, 11.95], P_NIGHT = [22.95, 13.95];
 // Nochevieja (igual en functions/_horario.js): el 31 por la noche es el menú especial y las últimas llegadas son a las 22:45
 const NV = '2026-12-31', NV_ULT = '22:45', P_NV = [32.95, 15.95];
@@ -301,7 +303,7 @@ class Component extends DCLogic {
         onClick: () => this.setState({ time: t, turn }) }; });
     const lunchP = weekend ? P_NIGHT : P_LUNCH;
     const turns = [
-      { label: 'MEDIODÍA', icon: 'ph-bold ph-sun', price: `adulto ${eur(lunchP[0])} · niño ${eur(lunchP[1])}`, slots: mk(LUNCH, 'lunch') },
+      { label: 'MEDIODÍA', icon: 'ph-bold ph-sun', price: `adulto ${eur(lunchP[0])} · niño ${eur(lunchP[1])}`, slots: mk(s.date && SEGUIDO.includes(ymd(s.date)) ? LUNCH.concat(TARDE) : LUNCH, 'lunch') },
       isNvDay ? { label: 'NOCHE · NOCHEVIEJA 🥂', icon: 'ph-bold ph-confetti', price: `menú ${eur(P_NV[0])} · niño ${eur(P_NV[1])}`, slots: mk(DINNER, 'night') }
         : { label: 'NOCHE', icon: 'ph-bold ph-moon-stars', price: `adulto ${eur(P_NIGHT[0])} · niño ${eur(P_NIGHT[1])}`, slots: mk(DINNER, 'night') }
     ];
