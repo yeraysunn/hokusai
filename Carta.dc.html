@@ -43,6 +43,8 @@ a{color:#1B2A6B}
 a:hover{color:#D7263D}
 :focus-visible{outline:3px solid #FFE600;outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+#q::placeholder{color:#5a5347;opacity:1}
+#q::-webkit-search-cancel-button{display:none}
 </style>
 </helmet>
 
@@ -60,6 +62,13 @@ a:hover{color:#D7263D}
     <a href="assets/carta-hokusai.pdf?v=20261017" target="_blank" rel="noopener" aria-label="Descargar carta en PDF" style="display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 12px;border:2px solid #141414;border-radius:6px;color:#141414;text-decoration:none;font-weight:700;font-size:14px" style-hover="background:#141414;color:#FFE600"><i class="ph-bold ph-download-simple"></i>PDF</a>
     <a href="Reservar.dc.html" style="flex:none;display:inline-flex;align-items:center;height:44px;padding:0 16px;background:#D7263D;color:#FAF3E3;border:3px solid #141414;box-shadow:4px 4px 0 #141414;border-radius:6px;font-family:Anton,sans-serif;font-size:18px;letter-spacing:.05em;text-decoration:none;transition:transform .12s,box-shadow .12s" style-hover="transform:translate(-2px,-2px) rotate(-2deg);box-shadow:6px 6px 0 #141414;color:#FAF3E3" style-active="transform:translate(3px,3px);box-shadow:1px 1px 0 #141414">RESERVAR</a>
   </div>
+  <form role="search" onSubmit="{{ onSearch }}" style="max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,32px) 10px">
+    <div style="position:relative;max-width:560px">
+      <i class="ph-bold ph-magnifying-glass" aria-hidden="true" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:20px;pointer-events:none"></i>
+      <input id="q" type="search" value="{{ q }}" onChange="{{ onQ }}" aria-label="Buscar en la carta por nombre o número" placeholder="Busca un plato o su número" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" style="display:block;width:100%;height:46px;margin:0;padding:0 50px 0 44px;border:3px solid #141414;border-radius:6px;background:#FFFBF2;font:500 16px 'DM Sans',sans-serif;color:#141414;-webkit-appearance:none;appearance:none">
+      <sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ clearQ }}" aria-label="Borrar búsqueda" style="position:absolute;right:1px;top:1px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:#141414;font-size:20px;cursor:pointer" style-hover="color:#D7263D"><i class="ph-bold ph-x"></i></button></sc-if>
+    </div>
+  </form>
   <nav aria-label="Secciones de la carta" style="max-width:1320px;margin:0 auto;display:flex;gap:8px;overflow-x:auto;padding:0 clamp(14px,3vw,32px) 10px;scrollbar-width:none">
     <sc-for list="{{ cats }}" as="c" hint-placeholder-count="9">
       <a href="{{ c.href }}" style="flex:none;display:flex;align-items:center;gap:6px;height:38px;padding:0 12px;border:2px solid #141414;border-radius:6px;background:#FAF3E3;color:#141414;text-decoration:none;font-family:Anton,sans-serif;font-size:16px;letter-spacing:.03em;text-transform:uppercase" style-hover="background:#141414;color:#FFE600"><span style="font-family:'Noto Sans JP';font-weight:900;font-size:12px">{{ c.jp }}</span>{{ c.label }}</a>
@@ -68,6 +77,7 @@ a:hover{color:#D7263D}
 </header>
 
 <main>
+  <sc-if value="{{ noQ }}" hint-placeholder-val="{{ true }}">
   <section style="position:relative;overflow:hidden;background:#1B2A6B;color:#FAF3E3;border-bottom:3px solid #141414">
     <div style="position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 85% 50%,rgba(250,243,227,.09) 0 1.5deg,transparent 1.5deg 8deg)"></div>
     <div style="position:relative;max-width:1320px;margin:0 auto;padding:clamp(36px,6vw,72px) clamp(18px,4vw,40px);display:flex;flex-direction:column;gap:12px">
@@ -100,10 +110,20 @@ a:hover{color:#D7263D}
       </sc-if>
     </div>
   </section>
+  </sc-if>
 
   <div style="max-width:1320px;margin:0 auto;padding:0 clamp(18px,4vw,40px) clamp(48px,6vw,80px)">
+    <div role="status">
+      <sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding-top:24px;font-size:16px;line-height:1.5;overflow-wrap:anywhere"><strong>{{ resText }}</strong> {{ resHelp }}</p></sc-if>
+    </div>
+    <sc-if value="{{ qExcl }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;background:#141414;color:#FAF3E3;border-radius:8px;font-size:14px">
+        <span>Ocultando platos con: <strong style="color:#FFE600">{{ exclText }}</strong>{{ hidText }}</span>
+        <button onClick="{{ clearExcl }}" style="height:44px;padding:0 12px;border:2px solid #FAF3E3;border-radius:6px;background:transparent;color:#FAF3E3;font:700 13px 'DM Sans',sans-serif;cursor:pointer">Quitar filtros</button>
+      </div>
+    </sc-if>
     <sc-for list="{{ sections }}" as="s" hint-placeholder-count="3">
-      <section id="{{ s.id }}" style="scroll-margin-top:130px;padding-top:clamp(40px,5vw,64px);display:flex;flex-direction:column;gap:18px">
+      <section id="{{ s.id }}" style="scroll-margin-top:186px;padding-top:clamp(40px,5vw,64px);display:flex;flex-direction:column;gap:18px">
         <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px;border-bottom:3px solid #141414;padding-bottom:12px">
           <span aria-hidden="true" style="font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:clamp(36px,5vw,56px);line-height:1;color:#D7263D">{{ s.jp }}</span>
           <h2 style="margin:0;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(34px,5vw,56px);line-height:.95;text-transform:uppercase">{{ s.label }}</h2>
@@ -134,7 +154,8 @@ a:hover{color:#D7263D}
         </sc-if>
       </section>
     </sc-for>
-    <section id="bebidas" style="scroll-margin-top:130px;padding-top:clamp(40px,5vw,64px);display:flex;flex-direction:column;gap:22px">
+    <sc-if value="{{ showDrinks }}" hint-placeholder-val="{{ true }}">
+    <section id="bebidas" style="scroll-margin-top:186px;padding-top:clamp(40px,5vw,64px);display:flex;flex-direction:column;gap:22px">
       <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px;border-bottom:3px solid #141414;padding-bottom:12px">
         <span aria-hidden="true" style="font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:clamp(36px,5vw,56px);line-height:1;color:#D7263D">飲み物</span>
         <h2 style="margin:0;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(34px,5vw,56px);line-height:.95;text-transform:uppercase">Bebidas</h2>
@@ -158,7 +179,7 @@ a:hover{color:#D7263D}
           </div>
         </div>
       </sc-for>
-      <h3 style="margin:16px 0 0;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(28px,4vw,40px);text-transform:uppercase">Más bebidas <span style="font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:.6em;color:#D7263D">もっと</span></h3>
+      <sc-if value="{{ showLists }}" hint-placeholder-val="{{ true }}"><h3 style="margin:16px 0 0;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(28px,4vw,40px);text-transform:uppercase">Más bebidas <span style="font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:.6em;color:#D7263D">もっと</span></h3></sc-if>
       <div style="columns:300px;column-gap:16px">
         <sc-for list="{{ lists }}" as="g" hint-placeholder-count="8">
           <div style="break-inside:avoid;margin-bottom:16px;background:#FAF3E3;border:2.5px solid #141414;box-shadow:4px 4px 0 #141414;border-radius:6px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:7px">
@@ -181,6 +202,7 @@ a:hover{color:#D7263D}
         </sc-for>
       </div>
     </section>
+    </sc-if>
     <div style="margin-top:48px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px;border:3px solid #141414;border-radius:8px;background:#F2A33A">
       <p style="margin:0;font-weight:700;max-width:620px">Si eres alérgico a algún alimento, avisa al camarero. Gracias · Si sou al·lèrgic, aviseu el cambrer · If you have any allergy, tell the waiter.</p>
       <a href="Reservar.dc.html" style="display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 20px;background:#1B2A6B;color:#FAF3E3;border:3px solid #141414;box-shadow:5px 5px 0 #141414;border-radius:6px;font-family:Anton,sans-serif;font-size:20px;letter-spacing:.05em;text-decoration:none" style-hover="transform:translate(-2px,-2px) rotate(-2deg);color:#FAF3E3" style-active="transform:translate(3px,3px)"><i class="ph-bold ph-calendar-check"></i>RESERVAR MESA</a>
@@ -211,8 +233,24 @@ const listsV = (B, ov) => B.LISTS.map(g => ({ ...g, rows: g.rows.map(([n, p, not
   .map(x => ({ n: x.o.nombre || x.n, p: x.o.agotado ? 'AGOTADO' : (x.o.precio != null && x.o.precio !== '' ? x.o.precio : E(x.p)), note: x.o.descripcion || x.note || '', hasNote: !!(x.o.descripcion || x.note) })) }));
 const SEQ = ['frios', 'calientes', 'gyoza', 'nigiri', 'rolls', 'sashimi', 'ramen', 'arroz', 'postre'];
 
+// Buscador: sin acentos ni mayúsculas, admite plurales y el número exacto del plato.
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const words = s => norm(s).split(/[^a-z0-9]+/).filter(Boolean);
+const STOP = ['de', 'del', 'con', 'y', 'o', 'la', 'el', 'los', 'las', 'al', 'a', 'en'];
+const forms = t => [t, ...(t.length > 3 && t.endsWith('s') ? [t.slice(0, -1)] : []), ...(t.length > 5 && t.endsWith('es') ? [t.slice(0, -2)] : []), ...(t.length > 5 && t.endsWith('ces') ? [t.slice(0, -3) + 'z'] : [])];
+// Devuelve matches(nombre, resto, número), o null si no hay nada que buscar.
+const matcher = q => {
+  const all = words(q); if (!all.length) return null;
+  const main = all.filter(t => !STOP.includes(t)), toks = (main.length ? main : all).map(forms), joined = all.join('');
+  return (name, rest, num) => {
+    const ws = words(name + ' ' + rest);
+    return toks.every(fs => fs.some(f => f === num || ws.some(w => w.startsWith(f) || (f.length > 3 && w.includes(f)))))
+      || (joined.length > 3 && !/^\d+$/.test(joined) && words(name).join('').includes(joined));
+  };
+};
+
 class Component extends DCLogic {
-  state = { d: null, b: null, ov: {}, excl: [] };
+  state = { d: null, b: null, ov: {}, excl: [], q: '' };
   componentDidMount() {
     import('./carta-data.js').then(d => this.setState({ d }));
     import('./bebidas-data.js').then(b => this.setState({ b }));
@@ -220,22 +258,41 @@ class Component extends DCLogic {
     fetch('/api/carta').then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok) this.setState({ ov: j.cambios || {} }); }).catch(() => {});
   }
   toggle(k) { this.setState(s => ({ excl: s.excl.includes(k) ? s.excl.filter(x => x !== k) : [...s.excl, k] })); }
+  // Los resultados salen justo debajo de la cabecera.
+  setQ(q) { this.setState({ q }, () => window.scrollTo({ top: 0, behavior: 'instant' })); }
   renderVals() {
-    const { d, b, ov, excl } = this.state;
-    const SHELF_V = b ? shelvesV(b, ov) : [], LIST_V = b ? listsV(b, ov) : [];
-    if (!d) return { cats: [], legend: [], sections: [], hasExcl: false, shelves: SHELF_V, lists: LIST_V };
+    const { d, b, ov, excl, q } = this.state;
+    const hit = matcher(q), hasQ = !!hit;
+    let SHELF_V = b ? shelvesV(b, ov) : [], LIST_V = b ? listsV(b, ov) : [];
+    if (hit) {
+      SHELF_V = SHELF_V.map(g => ({ ...g, items: g.items.filter(x => hit(x.n, 'Bebidas ' + g.label)) })).filter(g => g.items.length);
+      LIST_V = LIST_V.map(g => ({ ...g, rows: g.rows.filter(x => hit(x.n, 'Bebidas ' + g.label + ' ' + x.note)) })).filter(g => g.rows.length);
+    }
+    const showLists = !hit || LIST_V.length > 0, showDrinks = showLists || SHELF_V.length > 0;
+    const search = { q, hasQ, noQ: !hasQ, showLists, showDrinks, onQ: e => this.setQ(e.target.value), clearQ: () => { this.setQ(''); const el = document.getElementById('q'); if (el) el.focus(); },
+      onSearch: e => { e.preventDefault(); const el = document.getElementById('q'); if (el) el.blur(); } };
+    if (!d) return { ...search, cats: [], legend: [], sections: [], hasExcl: false, qExcl: false, resText: 'Cargando la carta…', resHelp: '', shelves: SHELF_V, lists: LIST_V };
     const cats = d.CATS;
     const ok = it => it[3] == null ? excl.length === 0 : !it[3].split(' ').some(c => excl.includes(c));
-    return {
-      shelves: SHELF_V, lists: LIST_V,
-      cats: [...cats.map(c => ({ ...c, href: '#' + c.id })), { id: 'bebidas', jp: '飲', label: 'Bebidas', href: '#bebidas' }],
-      legend: ORDER.map(k => { const on = excl.includes(k); return { k, on, es: d.AL[k], ca: TR[k][0], en: TR[k][1], icon: 'assets/alergenos/' + k + '.png',
-        bg: on ? '#D7263D' : 'transparent', bd: on ? '#FAF3E3' : '#3a3a3a', op: 1, td: on ? 'line-through' : 'none', onClick: () => this.toggle(k) }; }),
-      hasExcl: excl.length > 0, exclText: excl.map(k => d.AL[k]).join(', '), clearExcl: () => this.setState({ excl: [] }),
-      sections: cats.map(c => { const items = d.MENU[c.id].filter(ok).map(it => [it, ov['p:' + c.id + ':' + (it[0] || it[1])] || {}]).filter(([, o]) => !o.oculto).map(([it, o]) => ({ num: it[0], n: o.nombre || it[1], d: o.descripcion || it[2],
+    let hidden = 0;
+    const sections = cats.map(c => { const items = d.MENU[c.id].map(it => [it, ov['p:' + c.id + ':' + (it[0] || it[1])] || {}])
+        .filter(([it, o]) => !o.oculto && (!hit || hit(o.nombre || it[1], c.label + ' ' + (o.descripcion || it[2] || ''), it[0])))
+        .filter(([it]) => { const v = ok(it); if (!v) hidden++; return v; }).map(([it, o]) => ({ num: it[0], n: o.nombre || it[1], d: o.descripcion || it[2],
         agotado: !!o.agotado, op: o.agotado ? 0.55 : 1, hasImg: !!((d.IMG && d.IMG[it[0]]) || (d.PIMG && d.PIMG[it[1]])), img: d.IMG && d.IMG[it[0]] ? 'assets/platos/' + d.IMG[it[0]] + '.jpg' : (d.PIMG && d.PIMG[it[1]]) || '', price: (o.precio != null && o.precio !== '' ? o.precio : it[4]) || '', hasPrice: !!((o.precio != null && o.precio !== '') || it[4]),
         tags: it[3] == null ? [{ t: 'Alérgenos: consultar en sala', isIcon: false, isText: true }] : it[3] ? it[3].split(' ').map(k => ({ t: d.AL[k], icon: 'assets/alergenos/' + k + '.png', isIcon: true, isText: false })) : [{ t: 'Sin alérgenos declarados', isIcon: false, isText: true }] }));
-        return { ...c, items, empty: items.length === 0 }; })
+        return { ...c, items, empty: items.length === 0 }; }).filter(s => !hit || s.items.length);
+    const sum = (l, k) => l.reduce((a, x) => a + x[k].length, 0);
+    const nP = sum(sections, 'items'), nB = sum(SHELF_V, 'items') + sum(LIST_V, 'rows');
+    const found = [nP ? nP + (nP === 1 ? ' plato' : ' platos') : '', nB ? nB + (nB === 1 ? ' bebida' : ' bebidas') : ''].filter(Boolean).join(' y ');
+    return {
+      ...search, sections, shelves: SHELF_V, lists: LIST_V,
+      resText: (found || 'Sin resultados') + ' para «' + q.trim() + '»',
+      resHelp: found || hidden ? '' : '· Prueba con un ingrediente, como «salmón», o con el número del plato. Para alergias, borra la búsqueda y usa el filtro de alérgenos.',
+      qExcl: hasQ && excl.length > 0, hidText: hidden ? ' (' + hidden + (hidden === 1 ? ' coincidencia oculta)' : ' coincidencias ocultas)') : '',
+      cats: [...(hit ? sections : cats).map(c => ({ id: c.id, jp: c.jp, label: c.label, href: '#' + c.id })), ...(showDrinks ? [{ id: 'bebidas', jp: '飲', label: 'Bebidas', href: '#bebidas' }] : [])],
+      legend: ORDER.map(k => { const on = excl.includes(k); return { k, on, es: d.AL[k], ca: TR[k][0], en: TR[k][1], icon: 'assets/alergenos/' + k + '.png',
+        bg: on ? '#D7263D' : 'transparent', bd: on ? '#FAF3E3' : '#3a3a3a', op: 1, td: on ? 'line-through' : 'none', onClick: () => this.toggle(k) }; }),
+      hasExcl: excl.length > 0, exclText: excl.map(k => d.AL[k]).join(', '), clearExcl: () => this.setState({ excl: [] })
     };
   }
 }
