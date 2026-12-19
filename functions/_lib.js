@@ -78,6 +78,8 @@ function lineaEvento(r) {
   return EVENTOS[r.fecha] + '\n' + (c.startsWith('MENÚ DE NOCHEVIEJA: SÍ') ? '✅ <b>QUIERE EL MENÚ DE NOCHEVIEJA</b>\n'
     : c.startsWith('MENÚ DE NOCHEVIEJA: NO') ? '➖ <b>SIN MENÚ</b> (solo buffet normal)\n' : '') + '\n';
 }
+// Línea que se añade a los avisos con comentarios (ver _respuestas.js)
+export const pistaResponder = x => !x.comentarios ? '' : x.email ? '\n↩️ <i>Para contestarle, responde a este mensaje: le llega por email.</i>' : '\n📵 <i>No dejó email: para contestarle, llámale.</i>';
 export function textoReserva(r) {
   const dia = fechaLarga(r.fecha).toLowerCase().replace(",", "");
   const extras = [r.cumple && '🎂 Cumpleaños', r.trona && '🪑 Trona', r.carrito && '👶 Carrito'].filter(Boolean).join(' · ');
@@ -89,7 +91,7 @@ export function textoReserva(r) {
     `📅 <b>Día:</b> ${dia}\n` +
     `🕐 <b>Hora:</b> ${r.hora}\n` +
     `👥 <b>Personas:</b> ${personasTxt(r)}` +
-    (extras ? `\n${extras}` : '') + (r.comentarios ? `\n📝 <b>Comentarios:</b> ${esc(r.comentarios)}` : '') +
+    (extras ? `\n${extras}` : '') + (r.comentarios ? `\n📝 <b>Comentarios:</b> ${esc(r.comentarios)}` : '') + pistaResponder(r) +
     (r.estado !== 'pendiente' ? `\n\n${ESTADOS[r.estado] || r.estado}` + (r.gestionada_por ? ` · ${esc(r.gestionada_por)}` : '') : '');
 }
 export const botonesReserva = r => r.estado === 'pendiente'
@@ -111,11 +113,11 @@ export const esStaff = (env, userId, chatId) => staffIds(env).includes(String(us
   || [env.TELEGRAM_CHAT_ID, env.TELEGRAM_PEDIDOS_CHAT_ID].some(c => String(c || '').trim() && String(chatId) === String(c).trim());
 
 // ── Email (Resend) ─────────────────────────────────────────
-export async function mail(env, to, subject, html) {
+export async function mail(env, to, subject, html, idem) { // idem: evita mandarlo dos veces si Telegram repite el aviso
   if (!env.RESEND_API_KEY || !env.MAIL_FROM || !to) return false;
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { authorization: `Bearer ${String(env.RESEND_API_KEY).trim()}`, 'content-type': 'application/json' },
+    headers: { authorization: `Bearer ${String(env.RESEND_API_KEY).trim()}`, 'content-type': 'application/json', ...(idem ? { 'idempotency-key': idem } : {}) },
     body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, html })
   });
   return r.ok;

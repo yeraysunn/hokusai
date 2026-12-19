@@ -4,12 +4,14 @@
 // Pedidos:   botones en cada aviso (aceptar en X min · rechazar · listo · entregado · reimprimir) · /pedidos
 // Fidelidad: escanear el QR del cliente (abre el bot con su código) o escribir HK-XXXXXX
 //            → ➕ Sumar compra (escribes el importe) · 🎁 Canjear premio · /deshacer
+// Responder: contestar (deslizar) a un aviso de reserva o pedido → al cliente le llega por email (_respuestas.js)
 // Ayuda:     /id (muestra tu id y el del chat, para configurarlo) · /ayuda
 import {
   json, tg, esStaff, ahoraMadrid, sumarDias, fechaLarga, personasTxt, esc, mail, plantillaMail,
   textoReserva, botonesReserva, refrescar, avisarCliente, PREMIOS, PUNTOS_POR_10, rango, fmtPts
 } from '../../_lib.js';
 import { accionPedido, refrescarPedido, lineas, eur, esDom } from '../../_pedidos.js';
+import { respuestaCliente } from '../../_respuestas.js';
 
 const send = (env, chat_id, text, extra = {}) => tg(env, 'sendMessage', { chat_id, text, parse_mode: 'HTML', disable_web_page_preview: true, ...extra });
 
@@ -19,11 +21,21 @@ export async function onRequestPost({ request, env }) {
   if (!u) return json({ ok: true });
   try {
     if (u.callback_query) await onCallback(env, u.callback_query);
+    else if (u.message?.reply_to_message && await onRespuesta(env, u.message)) return json({ ok: true });
     else if (u.message?.text) await onMessage(env, u.message);
   } catch (e) {
     console.log('bot error', e && e.stack || e);
   }
   return json({ ok: true }); // siempre 200 para que Telegram no reintente en bucle
+}
+
+// ── Responder a un aviso → email al cliente ───────────────
+async function onRespuesta(env, m) {
+  if (!esStaff(env, m.from?.id, m.chat.id)) return false;
+  const txt = await respuestaCliente(env, m, m.from?.first_name || 'staff');
+  if (!txt) return false;
+  await send(env, m.chat.id, txt, { reply_parameters: { message_id: m.message_id, allow_sending_without_reply: true } });
+  return true;
 }
 
 // ── Mensajes de texto ─────────────────────────────────────
@@ -42,7 +54,7 @@ async function onMessage(env, m) {
   const privado = m.chat.type === 'private';
   if (cmd === '/start' && args[0]?.startsWith('c_')) return abrirTarjeta(env, chat, args[0].slice(2));
   if (cmd === '/start' || cmd === '/ayuda' || cmd === '/help') return send(env, chat,
-    '<b>🍣 Bot HOKUSAI</b>\n\n<b>Reservas</b>\n/hoy · /manana · /dia AAAA-MM-DD\nLos avisos nuevos llegan con ✅ Confirmar / ❌ Rechazar.\n\n' +
+    '<b>🍣 Bot HOKUSAI</b>\n\n<b>Reservas</b>\n/hoy · /manana · /dia AAAA-MM-DD\nLos avisos nuevos llegan con ✅ Confirmar / ❌ Rechazar.\nResponde a un aviso (reserva o pedido) y al cliente le llega por email.\n\n' +
     '<b>Pedidos para llevar y a domicilio</b>\n/pedidos · los de hoy\nCada pedido llega con botones: acéptalo diciendo en cuántos minutos estará, y márcalo como listo y entregado.\n\n' +
     '<b>Tarjeta de puntos</b>\nEscanea el QR del cliente con la cámara del móvil, o escribe su código (HK-XXXXXX).\n' +
     `Luego ➕ Sumar compra y escribe el importe (${fmtPts(PUNTOS_POR_10)} pts por cada 10 €).\n/puntos HK-XXXXXX 45,90 · atajo\n/deshacer · anula tu último movimiento (10 min)`);

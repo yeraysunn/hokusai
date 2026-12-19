@@ -4,7 +4,7 @@ import { CATS, MENU, IMG, PIMG } from '../carta-data.js';
 import { SHELVES, LISTS } from '../bebidas-data.js';
 import { PRICE } from '../precios-data.js';
 import { cerrado } from './_horario.js';
-import { esc, ahoraMadrid, tg, mail, plantillaMail, telefonoTxt, TZ } from './_lib.js';
+import { esc, ahoraMadrid, tg, mail, plantillaMail, telefonoTxt, pistaResponder, TZ } from './_lib.js';
 
 // ── Ajustes del servicio ───────────────────────────────────
 export const LOCAL = { direccion: 'Carrer del Carrilet, 9', cp: '43840', ciudad: 'Salou', lat: 41.08272, lng: 1.13267 };
@@ -205,7 +205,7 @@ export function textoPedido(p) {
     lineas(p).map(l => lineaHtml(l, '\n')).join('\n') +
     (p.descuento ? `\nDescuento por recoger · −${eur(p.descuento)}` : '') +
     (dom ? `\nEnvío · ${p.envio ? eur(p.envio) : 'gratis'}` : '') +
-    (p.comentarios ? `\n\n📝 <b>Comentarios:</b> ${esc(p.comentarios)}` : '') +
+    (p.comentarios ? `\n\n📝 <b>Comentarios:</b> ${esc(p.comentarios)}` : '') + pistaResponder(p) +
     `\n\n💶 <b>Total: ${eur(p.total)}</b>` +
     (p.estado !== 'pendiente' ? `\n\n${estado}` + (p.hora_lista && ['aceptado', 'listo'].includes(p.estado) ? ` · ${dom ? 'llega' : 'recoge'} a las <b>${p.hora_lista}</b>` : '') + (p.gestionado_por ? ` · ${esc(p.gestionado_por)}` : '') : '');
 }
