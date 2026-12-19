@@ -88,9 +88,13 @@ export async function onRequestPost({ request, env }) {
   if (!h.abierta) return err(h.motivo + ` Puedes llamarnos al ${tel}.`, 409);
   if (hora ? !h.horas[tipo].includes(hora) : !h.asap) return err(hora ? 'Esa hora ya no está disponible. Elige otra.' : 'Elige a qué hora lo quieres.', 409);
 
-  // Freno: que no entre una avalancha de golpe. Un mismo móvil puede hacer todos los pedidos que quiera (Yeray, 19-12-2026)
-  const rafaga = await env.DB.prepare(`SELECT COUNT(*) n FROM pedidos WHERE creado >= datetime('now','-10 minutes')`).first();
-  if (rafaga.n >= 25) return err(`Estamos recibiendo muchos pedidos a la vez. Llámanos al ${tel}.`, 503);
+  // Frenos: un mismo móvil no puede tener más de 5 pedidos en marcha (Yeray, 19-12-2026; antes 2), ni entrar una avalancha de golpe
+  const [act, rafaga] = await env.DB.batch([
+    env.DB.prepare(`SELECT COUNT(*) n FROM pedidos WHERE fecha=? AND telefono=? AND estado IN ('pendiente','aceptado','listo')`).bind(now.fecha, telefono),
+    env.DB.prepare(`SELECT COUNT(*) n FROM pedidos WHERE creado >= datetime('now','-10 minutes')`)
+  ]);
+  if (act.results[0].n >= 5) return err(`Ya tienes pedidos en marcha con este móvil. Si quieres cambiar algo llámanos al ${tel}.`, 409);
+  if (rafaga.results[0].n >= 25) return err(`Estamos recibiendo muchos pedidos a la vez. Llámanos al ${tel}.`, 503);
 
   // «impreso» se guarda marcado hasta que el aviso de Telegram sale bien: así la impresora no saca un pedido que luego se borra
   const t = token();
