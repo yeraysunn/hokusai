@@ -154,6 +154,8 @@ export async function pausado(env) {
 }
 // → { abierta, asap, horas: {recoger:[HH:MM…], domicilio:[…]}, motivo }
 export function horario(now, pausa) {
+  // PRUEBA TEMPORAL (19-12-2026): abierto hasta las 00:00 para un pedido de prueba del aviso de Telegram. QUITAR después.
+  if (now.fecha === '2026-12-19' && now.min >= 23 * 60) return { abierta: true, asap: true, horas: { recoger: [], domicilio: [] }, motivo: '' };
   const martes = cerrado(now.fecha); // martes u otro día de cierre
   const horas = { recoger: [], domicilio: [] };
   let asap = false, quedanEnTurno = false;
