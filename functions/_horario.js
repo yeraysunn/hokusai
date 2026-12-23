@@ -14,4 +14,19 @@ export function cerrado(fecha) {
 // y las últimas llegadas son a las 22:45. Lo mismo está en Reservar.dc.html.
 export const NOCHEVIEJA = '2026-12-31';
 export const NV_ULTIMA = '22:45';
+// Quien se queda a las campanadas solo puede coger las mesas que quedan (el restaurante, 23-12-2026):
+// una de 4 y una de 2. Una reserva pendiente o confirmada ocupa la mesa; si se rechaza o cancela, vuelve a salir.
+export const NV_MESAS = { 2: 1, 4: 1 };
+export const NV_SI = m => `SE QUEDA A LAS CAMPANADAS · MESA DE ${m}`;
+export const NV_NO = 'NO SE QUEDA A LAS CAMPANADAS (se va antes de las 12)';
+export const mesaNv = n => n <= 2 ? 2 : n <= 4 ? 4 : 0;
+export const NV_OCUPADAS = `SELECT COUNT(*) FROM reservas WHERE fecha='${NOCHEVIEJA}' AND hora>='17:00' AND estado IN ('pendiente','confirmada','llego') AND comentarios LIKE ?`;
+export async function mesasNvLibres(env) {
+  const out = {};
+  for (const m of Object.keys(NV_MESAS)) {
+    const n = await env.DB.prepare(`SELECT (${NV_OCUPADAS}) n`).bind(NV_SI(m) + '%').first();
+    out[m] = Math.max(0, NV_MESAS[m] - n.n);
+  }
+  return out;
+}
 export const esNocheNv = (fecha, hora) => fecha === NOCHEVIEJA && String(hora) >= '17:00';

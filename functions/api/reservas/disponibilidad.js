@@ -1,6 +1,6 @@
 // GET /api/reservas/disponibilidad?fecha=YYYY-MM-DD → horas completas ese día
 import { json, err, clean, HORAS } from '../../_lib.js';
-import { esNocheNv, NV_ULTIMA } from '../../_horario.js';
+import { esNocheNv, NV_ULTIMA, NOCHEVIEJA, mesasNvLibres } from '../../_horario.js';
 
 export async function onRequestGet({ request, env }) {
   const fecha = clean(new URL(request.url).searchParams.get('fecha'), 10);
@@ -10,5 +10,6 @@ export async function onRequestGet({ request, env }) {
   const { results: cer } = await env.DB.prepare('SELECT hora FROM cierres WHERE fecha=?').bind(fecha).all();
   const nv = HORAS.filter(h => esNocheNv(fecha, h) && h > NV_ULTIMA); // Nochevieja: últimas llegadas 22:45
   const completas = [...new Set([...results.filter(x => x.n >= max).map(x => x.hora), ...cer.map(c => c.hora), ...nv])];
-  return json({ ok: true, completas, libres: Object.fromEntries(results.map(x => [x.hora, Math.max(0, max - x.n)])) });
+  const mesasNv = fecha === NOCHEVIEJA ? await mesasNvLibres(env) : undefined; // mesas que quedan para las campanadas
+  return json({ ok: true, mesasNv, completas, libres: Object.fromEntries(results.map(x => [x.hora, Math.max(0, max - x.n)])) });
 }

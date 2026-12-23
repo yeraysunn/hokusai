@@ -231,7 +231,7 @@ a:hover{color:#D7263D}
       </ul>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px">
         <a href="Reservar.dc.html?fecha=2026-12-31" style="display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 24px;background:#D7263D;color:#FAF3E3;border:3px solid #141414;box-shadow:5px 5px 0 #F5C542;border-radius:6px;font-family:Anton,sans-serif;font-size:22px;letter-spacing:.05em;text-decoration:none;transition:transform .12s,box-shadow .12s" style-hover="transform:translate(-2px,-2px);box-shadow:8px 8px 0 #F5C542;color:#FAF3E3" style-active="transform:translate(3px,3px);box-shadow:1px 1px 0 #F5C542"><i class="ph-bold ph-calendar-check"></i>RESERVAR EL 31</a>
-        <span style="font-size:14px;line-height:1.45">Reservas abiertas · llegadas hasta las 22:45</span>
+        <span style="font-size:14px;line-height:1.45">Últimas mesas para las campanadas: solo grupos de hasta 4</span>
       </div>
     </div>
   </div>
@@ -695,7 +695,7 @@ class Component extends DCLogic {
     this.onS = () => { const s = window.scrollY > 480; if (s !== this.state.scrolled) this.setState({ scrolled: s }); };
     window.addEventListener('scroll', this.onS, { passive: true }); this.onS();
     setTimeout(() => { this.reveal(); this.setupVideos(); }, 80);
-    import('./i18n.js?v=3').then(m => { this.i18n = m.watchLang(() => this.state.lang); }).catch(e => console.warn('i18n', e && e.message));
+    import('./i18n.js?v=4').then(m => { this.i18n = m.watchLang(() => this.state.lang); }).catch(e => console.warn('i18n', e && e.message));
   }
   componentDidUpdate(pp, ps) { if (ps && ps.lang !== this.state.lang) { try { localStorage.setItem('hokusai-lang', this.state.lang); } catch (e) {} this.i18n && this.i18n.refresh(); } }
   componentWillUnmount() { this.i18n && this.i18n.stop(); window.removeEventListener('resize', this.onR); window.removeEventListener('hokusai-consent', this.onC); window.removeEventListener('scroll', this.onS); this.io && this.io.disconnect(); this.vio && this.vio.disconnect(); }

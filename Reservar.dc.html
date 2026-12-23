@@ -128,6 +128,17 @@ a:hover{color:#D7263D}
               </div>
             </div>
           </sc-for>
+          <sc-if value="{{ nvAsk }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:12px;padding:16px;background:#FFE600;border:3px solid #141414;border-radius:8px;box-shadow:5px 5px 0 #141414">
+              <strong style="font-size:17px">🥂 ¿Os quedáis a las campanadas?</strong>
+              <div style="display:flex;flex-wrap:wrap;gap:10px">
+                <sc-for list="{{ nvOpts }}" as="c" hint-placeholder-count="2">
+                  <button type="button" onClick="{{ c.onClick }}" aria-pressed="{{ c.on }}" style="min-height:46px;padding:0 16px;border:2.5px solid #141414;border-radius:999px;background:{{ c.bg }};color:{{ c.fg }};box-shadow:{{ c.sh }};font:700 15px 'DM Sans',sans-serif;cursor:pointer;transition:transform .12s" style-active="transform:scale(.94)">{{ c.label }}</button>
+                </sc-for>
+              </div>
+              <p role="status" style="margin:0;font-size:15px;line-height:1.45;font-weight:700;color:{{ nvColor }}">{{ nvNote }}</p>
+            </div>
+          </sc-if>
         </sc-if>
       </section>
 
@@ -222,7 +233,7 @@ const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0
 
 class Component extends DCLogic {
   state = { ad: 2, ni: 0, be: 0, mo: 0, date: null, time: null, turn: null, name: '', phone: '', email: '', notes: '',
-    cumple: false, trona: false, carrito: false, privacy: false, hp: '', full: [], sending: false, error: '', done: null, nv: null };
+    cumple: false, trona: false, carrito: false, privacy: false, hp: '', full: [], sending: false, error: '', done: null, nv: null, mesas: { 2: 1, 4: 1 } };
   componentDidMount() {
     // ?fecha=AAAA-MM-DD (p. ej. el botón de Nochevieja de la portada) deja ese día ya elegido
     try {
@@ -261,7 +272,7 @@ class Component extends DCLogic {
     this.setState({ date: dt, time: null, turn: null, full: [], error: '', nv: null });
     const iso = ymd(dt);
     fetch('/api/reservas/disponibilidad?fecha=' + iso).then(r => r.ok ? r.json() : null)
-      .then(j => { if (j && j.ok && this.state.date && ymd(this.state.date) === iso) this.setState({ full: j.completas || [] }); }).catch(() => {});
+      .then(j => { if (j && j.ok && this.state.date && ymd(this.state.date) === iso) this.setState(j.mesasNv ? { full: j.completas || [], mesas: j.mesasNv } : { full: j.completas || [] }); }).catch(() => {});
   }
   nvNight() { const s = this.state; return !!(s.date && ymd(s.date) === NV && s.time && s.time >= '17:00'); }
   async send() {
@@ -271,7 +282,7 @@ class Component extends DCLogic {
     try {
       const r = await fetch('/api/reservas/crear', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
         fecha: ymd(s.date), hora: s.time, adultos: s.ad, ninos: s.ni, bebes: s.be, nombre: s.name.trim(), telefono: s.phone.trim(), email: s.email.trim(),
-        comentarios: s.notes.trim(), cumple: s.cumple, trona: s.trona, carrito: s.carrito, privacidad: s.privacy, web: s.hp }) });
+        comentarios: s.notes.trim(), campanadas: this.nvNight() ? s.nv : undefined, cumple: s.cumple, trona: s.trona, carrito: s.carrito, privacidad: s.privacy, web: s.hp }) });
       const j = await r.json().catch(() => null);
       if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || 'No se pudo enviar la reserva. Llámanos al 622 01 59 96.');
       this.setState({ sending: false, done: j });
@@ -316,9 +327,19 @@ class Component extends DCLogic {
     if (!s.ad && !s.ni) miss.push('personas'); if (!s.date) miss.push('día'); if (!s.time) miss.push('hora');
     if (!s.name.trim()) miss.push('nombre'); if (s.phone.replace(/\D/g, '').length < 9) miss.push('teléfono');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.email.trim())) miss.push('email'); if (!s.privacy) miss.push('aceptar la privacidad');
+    // Nochevieja: quien se queda a las campanadas solo puede coger las mesas que quedan (NV_MESAS en functions/_horario.js)
+    const gente = s.ad + s.ni, mesaNv = gente <= 2 ? 2 : gente <= 4 ? 4 : 0, nvCabe = !!(mesaNv && s.mesas[mesaNv] > 0);
+    const quedan = [s.mesas[2] > 0 && 'una mesa de 2', s.mesas[4] > 0 && 'una mesa de 4'].filter(Boolean).join(' y ');
+    const nvMal = nvNight && s.nv === 'si' && !nvCabe;
+    if (nvNight && !s.nv) miss.push('si os quedáis a las campanadas'); if (nvMal) miss.push('mesa libre para las campanadas');
+    const nvNote = s.nv === 'no' ? 'Perfecto: tendréis que dejar la mesa antes de las 12.'
+      : !quedan ? 'Para las campanadas ya está todo completo. Si os vais antes de las 12, sí podéis reservar.'
+      : nvMal ? `No nos queda mesa para ${plural(gente, 'persona', 'personas')} hasta las campanadas: solo ${quedan}. Si os vais antes de las 12, sí podéis reservar.`
+      : `Hasta las campanadas solo ${quedan.includes(' y ') ? 'quedan' : 'queda'} ${quedan}.`;
+    const nvOpts = [['si', 'Sí, nos quedamos'], ['no', 'No, nos vamos antes de las 12']].map(([v, label]) => { const on = s.nv === v; return { label, on, bg: on ? '#141414' : '#FAF3E3', fg: on ? '#FFE600' : '#141414', sh: on ? '3px 3px 0 #D7263D' : 'none', onClick: () => this.setState({ nv: v, error: '' }) }; });
     const extra = (key, label, icon) => { const on = !!s[key]; return { label, icon, on, bg: on ? '#141414' : '#FAF3E3', fg: on ? '#FFE600' : '#141414', sh: on ? '3px 3px 0 #D7263D' : 'none', onClick: () => this.setState(st => ({ [key]: !st[key] })) }; };
     const flags = [s.cumple && '🎂 Cumpleaños', s.trona && '🪑 Trona', s.carrito && '👶 Carrito'].filter(Boolean).join(' · ');
-    const nvTxt = nvNight ? '\n🥂 Nochevieja' : '';
+    const nvTxt = nvNight ? '\n🥂 Nochevieja' + (s.nv === 'si' ? ' (nos quedamos a las campanadas)' : s.nv === 'no' ? ' (nos vamos antes de las 12)' : '') : '';
     const msg = `¡Hola HOKUSAI! Quiero reservar mesa:\n\n📅 ${dayCap}\n🕐 ${s.time}${nvTxt}\n👥 ${peopleTxt}\n👤 ${s.name.trim()}\n📞 ${s.phone.trim()}` + (flags ? `\n${flags}` : '') + (s.notes.trim() ? `\n📝 ${s.notes.trim()}` : '') + '\n\n¡Gracias!';
     const person = (key, label, sub, max) => ({ label, sub, n: s[key],
       inc: () => this.setState(st => ({ [key]: Math.min(max, st[key] + 1) })), dec: () => this.setState(st => ({ [key]: Math.max(0, st[key] - 1) })),
@@ -328,7 +349,7 @@ class Component extends DCLogic {
       weekdays: ['L', 'M', 'X', 'J', 'V', 'S', 'D'], days, monthLabel: MONTHS[mth] + ' ' + y,
       prevMonth: () => this.setState(st => ({ mo: Math.max(0, st.mo - 1) })), nextMonth: () => this.setState(st => ({ mo: Math.min(5, st.mo + 1) })),
       prevOff: s.mo === 0, prevOp: s.mo === 0 ? 0.35 : 1,
-      noDate: !s.date, hasDate: !!s.date, turns,
+      noDate: !s.date, hasDate: !!s.date, turns, nvAsk: nvNight, nvOpts, nvNote, nvColor: nvMal || (!quedan && s.nv !== 'no') ? '#B3132A' : '#141414',
       name: s.name, phone: s.phone, notes: s.notes, email: s.email, privacy: s.privacy, hp: s.hp,
       onEmail: e => this.setState({ email: e.target.value }), onPrivacy: e => this.setState({ privacy: e.target.checked }), onHp: e => this.setState({ hp: e.target.value }),
       extras: [extra('cumple', 'Cumpleaños', 'ph-bold ph-cake'), extra('trona', 'Necesito trona', 'ph-bold ph-chair'), extra('carrito', 'Carrito de bebé', 'ph-bold ph-baby-carriage')],
