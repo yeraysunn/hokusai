@@ -2,53 +2,100 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#141414">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Impresora de tickets · Panel HOKUSAI</title>
 <link rel="icon" href="/assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+JP:wght@700;900&display=swap">
-<link rel="stylesheet" href="/admin/admin.css?v=2">
-<script src="/admin/admin.js?v=2"></script>
+<link rel="apple-touch-icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Saira+Extra+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/admin/base.css?v=1">
+<link rel="stylesheet" href="/admin/panel.css?v=1">
+<script src="/admin/admin.js?v=4"></script>
+<style>
+.wrap{max-width:760px}
+.volver{display:inline-flex;align-items:center;gap:7px;margin:0 0 16px;height:38px;padding:0 15px 0 11px;border-radius:99px;background:var(--s2);color:var(--txt-hi);font-size:13px;font-weight:600;letter-spacing:.02em;text-decoration:none;transition:background .2s}
+.volver svg{width:17px;height:17px;flex:none}
+/* estado de la impresora: pieza con la palabra en grande */
+.est{margin-bottom:18px}
+.est .cabeza{padding:15px 16px 16px}
+.est .etq2{font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--txt)}
+.est .gr{display:flex;align-items:center;gap:10px;margin:9px 0 0;font:900 34px/.92 var(--disp);letter-spacing:.012em;text-transform:uppercase;color:var(--txt-hi)}
+.est .gr::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;background:var(--mal);margin-top:-.08em}
+.est .gr.on::before{background:var(--ok)}
+.est .gr.medio::before{background:var(--ambar)}
+.est p{margin:9px 0 0;font-size:14.5px;line-height:1.5;color:var(--txt)}
+.est p b{color:var(--txt-hi);font-weight:600}
+.intro{font-size:15px;line-height:1.6;margin:0 2px 26px;max-width:62ch;color:var(--txt);text-wrap:pretty}
+.intro b{color:var(--txt-hi);font-weight:600}
+/* los pasos, como comandas: el número en grande donde iría la hora */
+ol.guia{list-style:none;counter-reset:paso;margin:0 0 28px;padding:0;display:grid;gap:10px}
+ol.guia>li{counter-increment:paso;position:relative;border-radius:14px;background:var(--tk);padding:15px 16px 16px 72px;min-height:74px;font-size:14.5px;line-height:1.55;color:var(--txt)}
+ol.guia>li::before{content:counter(paso);position:absolute;left:16px;top:15px;width:44px;font:900 43px/.86 var(--disp);color:var(--txt-hi)}
+ol.guia h2{margin:0 0 4px;font:600 17px/1.25 var(--body);color:var(--txt-hi);letter-spacing:0;text-transform:none}
+ol.guia b{color:var(--txt-hi);font-weight:600}
+code{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--s3);border:0;border-radius:6px;padding:2px 6px;color:var(--txt-hi);white-space:nowrap}
+.descarga{width:auto;margin:8px 0 6px;padding:12px 18px;text-decoration:none;text-align:left;text-wrap:balance}
+.muted{display:block;color:var(--muted)}
+ul.fallos{list-style:none;margin:0;padding:4px 16px;font-size:14.5px;line-height:1.55;color:var(--txt)}
+ul.fallos li{padding:13px 0;border-top:1px dashed var(--raya)}
+ul.fallos li:first-child{border-top:0}
+ul.fallos b{color:var(--txt-hi);font-weight:600}
+ul.fallos a,.est a{color:var(--txt-hi)}
+.pie{margin:16px 2px 0}
+.esq{display:grid;gap:10px;padding-top:6px}
+.esq i{display:block;border-radius:14px;background:var(--s1)}
+.esq i:nth-child(1){height:110px}.esq i:nth-child(2){height:90px}.esq i:nth-child(3){height:90px}
+#panel:not([hidden]) ~ .esq{display:none}
+@media (hover:hover){.volver:hover{background:var(--s3)}}
+@media (min-width:1024px){main.wrap{max-width:860px}}
+</style>
 </head>
 <body>
-<main style="max-width:760px">
-  <span class="kana">プリンター · IMPRESORA DE TICKETS</span>
-  <h1 class="h">Que el pedido salga solo</h1>
-  <div id="estado"><div class="alert">Comprobando la impresora…</div></div>
-  <p style="line-height:1.6">La Xprinter del local va por USB al ordenador (TPV) y no se conecta sola a internet. Un programita en ese ordenador pregunta a la web cada 5 segundos si ha entrado un pedido y manda el ticket directo a la impresora, sin Chrome ni ventanas de «Imprimir». Se instala una vez, en <b>el ordenador del local que tiene la Xprinter</b>.</p>
+<main class="wrap">
+  <section id="panel" hidden>
+    <a class="volver" href="/admin/pedidos/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Volver a Pedidos</a>
+    <div id="estado"></div>
+    <p class="intro">La Xprinter del local va por USB al ordenador (TPV) y no se conecta sola a internet. Un programita en ese ordenador pregunta a la web cada 5 segundos si ha entrado un pedido y manda el ticket directo a la impresora, sin Chrome ni ventanas de «Imprimir». Se instala una vez, en <b>el ordenador del local que tiene la Xprinter</b>.</p>
 
-  <ol class="pasos-inst">
-    <li><h3>Comprueba la impresora en Windows</h3>En el ordenador del local: <b>Configuración → Bluetooth y dispositivos → Impresoras y escáneres</b>. Tiene que salir la Xprinter (con nombres como <span class="cod">XP-80C</span>, <span class="cod">XP-58</span> o <span class="cod">POS-80</span>). Si el TPV ya saca tickets con ella, ya está. Si no aparece, instala el driver que viene con la impresora.</li>
-    <li><h3>Descarga el programa</h3><a class="btn red" href="/impresora/hokusai-impresora.zip" download>⬇ DESCARGAR HOKUSAI IMPRESORA</a><br><span class="muted">Descomprime el zip en una carpeta que no se vaya a borrar, por ejemplo <span class="cod">C:\Hokusai-impresora</span> (botón derecho → Extraer todo).</span></li>
-    <li><h3>Ábrelo</h3>Doble clic en <span class="cod">Hokusai-impresora.bat</span>. Si Windows dice «Windows protegió su PC», pulsa <b>Más información → Ejecutar de todas formas</b>.</li>
-    <li><h3>Contesta las 3 preguntas</h3><b>Clave</b>: pega la clave de la impresora (la tiene quien lleva la web: es <span class="cod">IMPRESORA_KEY</span>). <b>Impresora</b>: escribe el número de la Xprinter en la lista. <b>Papel</b>: 80 o 58 mm (el ancho del rollo).<br>Saldrá un <b>ticket de prueba</b>: si se lee bien, con la ñ y los acentos, está lista.</li>
-    <li><h3>Di que sí al arranque automático</h3>Así se abre solo cada vez que se encienda el ordenador. Deja la ventana negra abierta (se puede minimizar): mientras esté abierta, cada pedido sale solo.</li>
-  </ol>
+    <h2 class="turno">Instalarla <span>5 pasos, una sola vez</span></h2>
+    <ol class="guia">
+      <li><h2>Comprueba la impresora en Windows</h2>En el ordenador del local: <b>Configuración → Bluetooth y dispositivos → Impresoras y escáneres</b>. Tiene que salir la Xprinter (con nombres como <code>XP-80C</code>, <code>XP-58</code> o <code>POS-80</code>). Si el TPV ya saca tickets con ella, ya está. Si no aparece, instala el driver que viene con la impresora.</li>
+      <li><h2>Descarga el programa</h2><a class="btn descarga" href="/impresora/hokusai-impresora.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>DESCARGAR HOKUSAI IMPRESORA</a><span class="muted">Descomprime el zip en una carpeta que no se vaya a borrar, por ejemplo <code>C:\Hokusai-impresora</code> (botón derecho → Extraer todo).</span></li>
+      <li><h2>Ábrelo</h2>Doble clic en <code>Hokusai-impresora.bat</code>. Si Windows dice «Windows protegió su PC», pulsa <b>Más información → Ejecutar de todas formas</b>.</li>
+      <li><h2>Contesta las 3 preguntas</h2><b>Clave</b>: pega la clave de la impresora (la tiene quien lleva la web: es <code>IMPRESORA_KEY</code>).<br><b>Impresora</b>: escribe el número de la Xprinter en la lista.<br><b>Papel</b>: 80 o 58 mm (el ancho del rollo).<br>Saldrá un <b>ticket de prueba</b>: si se lee bien, con la ñ y los acentos, está lista.</li>
+      <li><h2>Di que sí al arranque automático</h2>Así se abre solo cada vez que se encienda el ordenador. Deja la ventana negra abierta (se puede minimizar): mientras esté abierta, cada pedido sale solo.</li>
+    </ol>
 
-  <h2 style="margin:28px 0 8px;font:400 30px Anton,sans-serif;text-transform:uppercase">Si algo no va</h2>
-  <ul style="line-height:1.7;padding-left:20px">
-    <li><b>No sale el ticket de prueba o salen letras raras</b>: con la ventana abierta pulsa <span class="cod">C</span> y elige otra impresora de la lista (o el otro ancho de papel).</li>
-    <li><b>«La clave no es correcta»</b>: pulsa <span class="cod">C</span> y vuelve a pegarla, sin espacios.</li>
-    <li><b>Ticket de prueba cuando quieras</b>: pulsa <span class="cod">P</span> en la ventana.</li>
-    <li><b>Se ha quedado un pedido sin salir</b>: en <a href="/admin/pedidos/">Pedidos</a>, botón <b>🖨 A LA IMPRESORA</b> para mandarlo otra vez, o <b>IMPRIMIR DESDE AQUÍ</b> para sacarlo desde el navegador.</li>
-    <li><b>El ordenador estuvo apagado</b>: al encenderlo salen solos los pedidos de hoy que no se imprimieron.</li>
-    <li>Lo que va pasando se apunta en <span class="cod">impresora.log</span>, en la misma carpeta.</li>
-  </ul>
+    <h2 class="turno">Si algo no va</h2>
+    <ul class="fallos tk">
+      <li><b>No sale el ticket de prueba o salen letras raras</b>: con la ventana abierta pulsa <code>C</code> y elige otra impresora de la lista (o el otro ancho de papel).</li>
+      <li><b>«La clave no es correcta»</b>: pulsa <code>C</code> y vuelve a pegarla, sin espacios.</li>
+      <li><b>Ticket de prueba cuando quieras</b>: pulsa <code>P</code> en la ventana.</li>
+      <li><b>Se ha quedado un pedido sin salir</b>: en <a href="/admin/pedidos/">Pedidos</a>, botón <b>A LA IMPRESORA</b> para mandarlo otra vez, o <b>IMPRIMIR AQUÍ</b> para sacarlo desde el navegador.</li>
+      <li><b>El ordenador estuvo apagado</b>: al encenderlo salen solos los pedidos de hoy que no se imprimieron.</li>
+    </ul>
+    <p class="nota pie">Lo que va pasando se apunta en <code>impresora.log</code>, en la misma carpeta del programa.</p>
+  </section>
+  <div class="esq" aria-hidden="true"><i></i><i></i><i></i></div>
 </main>
 <script>
 (function () {
-  HK.header('pedidos');
+  HK.header('pedidos', 'Impresora');
+  function pieza(cls, palabra, texto) { return '<div class="tk est"><div class="cabeza"><div class="etq2">IMPRESORA DEL LOCAL</div><div class="gr ' + cls + '">' + palabra + '</div><p>' + texto + '</p></div></div>'; }
   function ver() {
     HK.api('/api/admin/pedidos').then(function (j) {
+      document.getElementById('panel').hidden = false;
       if (!j.ok) return;
       var i = j.impresora, h;
-      if (!i.configurada) h = '<div class="alert">Falta poner la clave <b>IMPRESORA_KEY</b> en Cloudflare (Pages → hokusai → Settings → Variables and secrets). Hasta entonces el programa no puede conectarse.</div>';
-      else if (i.segundos == null) h = '<div class="alert">La clave está puesta. El programa todavía no se ha conectado nunca: sigue los pasos de abajo en el ordenador del local.</div>';
-      else if (i.segundos > 150) h = '<div class="alert">El programa no responde desde hace ' + (i.segundos > 7200 ? Math.round(i.segundos / 3600) + ' h' : Math.max(3, Math.round(i.segundos / 60)) + ' min') + '. Abre «Hokusai-impresora.bat» en el ordenador del local.</div>';
-      else h = '<div class="alert ok">✅ Impresora conectada: el programa ha preguntado hace ' + i.segundos + ' s' + (i.cola ? ' · ' + i.cola + ' ticket(s) saliendo' : '') + '.</div>';
+      if (!i.configurada) h = pieza('off', 'SIN CONFIGURAR', 'Falta poner la clave <b>IMPRESORA_KEY</b> en Cloudflare (Pages → hokusai → Settings → Variables and secrets). Hasta entonces el programa no puede conectarse.');
+      else if (i.segundos == null) h = pieza('medio', 'SIN INSTALAR', 'La clave está puesta. El programa todavía no se ha conectado nunca: sigue los pasos de abajo en el ordenador del local.');
+      else if (i.segundos > 150) h = pieza('off', 'NO RESPONDE', 'El programa no responde desde hace ' + (i.segundos > 7200 ? Math.round(i.segundos / 3600) + ' h' : Math.max(3, Math.round(i.segundos / 60)) + ' min') + '. Abre «Hokusai-impresora.bat» en el ordenador del local.');
+      else h = pieza('on', 'CONECTADA', 'El programa ha preguntado hace ' + i.segundos + ' s' + (i.cola ? ' · <b>' + i.cola + ' ticket' + (i.cola > 1 ? 's' : '') + ' saliendo</b>' : '') + '. Cada pedido sale solo por la impresora.');
       document.getElementById('estado').innerHTML = h;
     }).catch(function () {});
   }

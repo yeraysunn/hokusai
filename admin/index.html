@@ -2,71 +2,125 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#141414">
+<meta name="theme-color" content="#0A0A0A">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hokusai Admin">
 <title>Panel · HOKUSAI</title>
 <link rel="icon" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+JP:wght@700;900&display=swap">
-<link rel="stylesheet" href="/admin/admin.css?v=2">
-<script src="/admin/admin.js?v=2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Saira+Extra+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/admin/base.css?v=1">
+<link rel="stylesheet" href="/admin/panel.css?v=1">
+<script src="/admin/admin.js?v=4"></script>
+<style>
+/* ---------- entrada (sin sesión): una comanda, arriba quién eres y en el resguardo la contraseña ---------- */
+body.entrar{display:flex;min-height:100vh;min-height:100dvh;padding:calc(40px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+body.entrar .wrap{width:100%;max-width:404px;margin:auto;padding:0}
+.bienvenida .cabeza{padding:24px 22px 22px}
+.bienvenida .cabeza img{width:56px;height:56px;border-radius:12px;display:block;margin:0 0 26px}
+.bienvenida .etq{font-size:12px;letter-spacing:.14em;color:var(--txt)}
+.bienvenida h1{font-size:clamp(48px,16vw,68px);line-height:.88;margin:10px 0 0}
+.bienvenida h1 span,.bienvenida h1 em{display:block}
+.bienvenida form{padding:20px 22px 22px}
+.bienvenida .lead{margin:0 0 18px;font-size:15px;line-height:1.55;color:var(--txt);text-wrap:pretty}
+.bienvenida .campo input{height:56px;border-radius:12px;font-size:17px;background:#121110}
+.bienvenida .campo input:focus{background:#121110;border-color:var(--txt-hi)}
+.bienvenida .btn{min-height:62px;border-radius:12px;font:900 23px/1 var(--disp);letter-spacing:.04em}
+.bienvenida .nota{text-align:center;margin:16px 0 0}
+/* ---------- inicio (con sesión) ---------- */
+.wrap.inicio{max-width:1040px}
+.saludo{margin:0 4px 16px;font-size:14.5px;color:var(--txt)}
+.saludo b{color:var(--txt-hi);font-weight:600}
+.secs{display:grid;gap:10px}
+.sec{display:flex;flex-direction:column;text-decoration:none;color:var(--txt-hi);transition:background .2s}
+.sec-top{display:flex;align-items:flex-start;gap:14px;padding:16px 14px 14px 16px;flex:1}
+.sec .ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--s2);color:var(--txt-hi)}
+.sec .ico svg{width:22px;height:22px}
+.sec .q{flex:1;min-width:0}
+.sec h2{margin:1px 0 5px;font:900 26px/1 var(--disp);letter-spacing:.02em;text-transform:uppercase;color:var(--txt-hi)}
+.sec p{margin:0;font-size:13.5px;line-height:1.45;color:var(--txt)}
+.sec .pts{flex:none;text-align:right;min-width:64px}
+.sec .pts b{display:block;font:900 40px/.86 var(--disp);letter-spacing:-.005em;color:var(--txt-hi)}
+.sec .pts small{display:block;margin-top:7px;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--muted);white-space:nowrap}
+.sec .pts.ojo b,.sec .pts.ojo small{color:var(--rojo-hi)}
+.sec-pie{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px 13px;font-size:12.5px;font-weight:600;letter-spacing:.07em;color:var(--txt)}
+.sec-pie svg{width:18px;height:18px}
+@media (hover:hover){.sec:hover{background:#23201D}.sec:hover .sec-pie{color:var(--txt-hi)}}
+@media (min-width:700px){.secs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1280px){.secs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
 </head>
 <body>
-<div id="app"></div>
+<main class="wrap" id="app"></main>
 <script>
 (function () {
-  var app = document.getElementById('app');
+  var app = document.getElementById('app'), esc = HK.esc, fmt = HK.fmt;
   var volver = new URLSearchParams(location.search).get('volver');
   if (volver && !/^\/admin\//.test(volver)) volver = null;
+  var $ = function (id) { return document.getElementById(id); };
 
+  // Sin sesión: pantalla de bienvenida con la contraseña (sin menú)
   function login() {
-    document.body.style.background = 'var(--navy)';
+    document.body.className = 'entrar';
+    app.className = 'wrap bienvenida';
     app.innerHTML =
-      '<div class="login"><form id="f" autocomplete="on">' +
-        '<span class="sfx">ガチャ!</span>' +
-        '<div class="row"><span class="hanko">北斎</span><span class="kana">管理 · PANEL HOKUSAI</span></div>' +
-        '<h1>Bienvenido <em>admin</em></h1>' +
-        '<p style="margin:0;line-height:1.5">Pon la contraseña para entrar a reservas, tarjetas de puntos y estadísticas.</p>' +
-        '<label style="display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;letter-spacing:.1em">CONTRASEÑA' +
-          '<input type="password" name="password" autocomplete="current-password" required autofocus></label>' +
-        '<button class="btn red" type="submit" style="min-height:54px;font-size:22px">ENTRAR →</button>' +
-        '<p class="err" role="alert"></p>' +
-        '<p class="muted" style="margin:0;font-size:13px;text-align:center">Este dispositivo se queda conectado 30 días.</p>' +
-      '<img src="/assets/personaje-reserva.png" alt="" aria-hidden="true"></form></div>';
-    var f = document.getElementById('f'), e = f.querySelector('.err'), b = f.querySelector('button');
+      '<div class="tk">' +
+        '<div class="cabeza"><img src="/assets/favicon.png" alt="Hokusai"><div class="etq">Panel Hokusai</div><h1><span>Bienvenido</span> <em>admin</em></h1></div>' +
+        '<form id="f" class="resg" autocomplete="on">' +
+          '<p class="lead">Pon la contraseña para entrar a reservas, pedidos, tarjetas de puntos, carta y estadísticas.</p>' +
+          '<div id="l-err" class="err" role="alert" hidden></div>' +
+          '<div class="campo"><label for="pass">CONTRASEÑA</label><input id="pass" type="password" name="password" autocomplete="current-password" required></div>' +
+          '<button class="btn" type="submit" id="entrar">ENTRAR</button>' +
+          '<p class="nota">Este dispositivo se queda conectado 30 días.</p>' +
+        '</form>' +
+      '</div>';
+    var f = $('f'), e = $('l-err'), b = $('entrar');
+    $('pass').focus();
     f.onsubmit = function (ev) {
-      ev.preventDefault(); b.disabled = true; e.textContent = '';
+      ev.preventDefault(); b.disabled = true; e.hidden = true;
       fetch('/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: f.password.value }) })
         .then(function (r) { return r.json(); })
-        .then(function (j) { b.disabled = false; if (j.ok) location.href = volver || '/admin/'; else { e.textContent = j.error || 'No se pudo entrar.'; f.password.select(); } })
-        .catch(function () { b.disabled = false; e.textContent = 'Error de conexión.'; });
+        .then(function (j) { b.disabled = false; if (j.ok) location.href = volver || '/admin/'; else { e.textContent = j.error || 'No se pudo entrar.'; e.hidden = false; f.password.select(); } })
+        .catch(function () { b.disabled = false; e.textContent = 'Error de conexión.'; e.hidden = false; });
     };
   }
 
+  var I = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var FLECHA = I('<path d="M5 12h14M13 6l6 6-6 6"/>');
+  // [id del contador, enlace, nombre, descripción, icono]
+  var SECCIONES = [
+    ['k1', '/admin/reservas/', 'Reservas', 'Hoy, mañana y cualquier día. Confirmar, llegadas y horas cerradas.', I('<rect x="3.5" y="5" width="17" height="15.5" rx="3.2"/><path d="M3.5 10.2h17M8 3v3.6M16 3v3.6"/><path d="M8.6 15.2l2.3 2.3 4.5-4.6"/>')],
+    ['k5', '/admin/pedidos/', 'Pedidos', 'Para llevar y a domicilio: aceptar, listo, entregado, pausar y la impresora de tickets.', I('<path d="M5.2 8.4h13.6l-.9 10.4a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8z"/><path d="M9 8.4V7a3 3 0 0 1 6 0v1.4"/><path d="M9.3 12.4a2.7 2.7 0 0 0 5.4 0"/>')],
+    ['k2', '/admin/fidelidad/', 'Tarjetas', 'Socios, puntos, canjes y ajustes.', I('<rect x="2.5" y="5" width="19" height="14" rx="3.2"/><path d="M12 8.6l1.1 2.2 2.4.4-1.7 1.7.4 2.4-2.2-1.1-2.2 1.1.4-2.4-1.7-1.7 2.4-.4z"/>')],
+    ['k4', '/admin/carta/', 'Carta', 'Agotado hoy, precios, nombres y platos ocultos.', I('<path d="M12 6.6C10.2 5.2 7.6 4.6 4 4.6v13.2c3.6 0 6.2.6 8 2 1.8-1.4 4.4-2 8-2V4.6c-3.6 0-6.2.6-8 2z"/><path d="M12 6.6v13.2"/>')],
+    ['k3', '/admin/estadisticas/', 'Estadísticas', 'Visitas, de dónde vienen y cuántos reservan.', I('<path d="M4 20.2h16"/><path d="M7 16.4v-4.6M12 16.4V5.2M17 16.4V9.4" stroke-width="2.6"/>')]
+  ];
+
+  // Con sesión: inicio con cada sección y su cifra del momento
   function hub() {
-    HK.header('');
-    app.innerHTML = '<main><span class="kana">オカエリ · HOLA</span><h1 class="h">Panel Hokusai</h1>' +
-      '<div class="hub">' +
-        '<a href="/admin/reservas/"><span class="jp">ヨヤク</span><b>Reservas</b><span>Hoy, mañana y cualquier día. Confirmar, llegadas y horas cerradas.</span><span class="big" id="k1">…</span></a>' +
-        '<a href="/admin/pedidos/"><span class="jp">チュウモン</span><b>Pedidos</b><span>Para llevar y a domicilio: aceptar, listo, entregado, pausar y la impresora de tickets.</span><span class="big" id="k5">…</span></a>' +
-        '<a href="/admin/fidelidad/"><span class="jp">ポイント</span><b>Tarjetas</b><span>Socios, puntos, canjes y ajustes.</span><span class="big" id="k2">…</span></a>' +
-        '<a href="/admin/estadisticas/"><span class="jp">トウケイ</span><b>Estadísticas</b><span>Visitas, de dónde vienen y cuántos reservan.</span><span class="big" id="k3">…</span></a>' +
-        '<a href="/admin/carta/"><span class="jp">メニュー</span><b>Carta</b><span>Agotado hoy, precios, nombres y platos ocultos.</span><span class="big" id="k4">…</span></a>' +
-        '<a class="soon" aria-disabled="true"><span class="jp">センデン</span><b>Promociones</b><span>Enviar ofertas a los socios. Próximamente.</span></a>' +
-      '</div></main>';
-    HK.api('/api/admin/reservas').then(function (j) { if (j.ok) document.getElementById('k1').textContent = j.resumen.personas + ' pax hoy'; });
-    HK.api('/api/admin/pedidos').then(function (j) { if (j.ok) document.getElementById('k5').textContent = j.resumen.pendientes ? j.resumen.pendientes + ' por aceptar' : j.resumen.pedidos + (j.resumen.pedidos === 1 ? ' pedido hoy' : ' pedidos hoy'); });
-    HK.api('/api/admin/clientes').then(function (j) { if (j.ok) document.getElementById('k2').textContent = HK.fmt(j.total) + (j.total === 1 ? ' socio' : ' socios'); });
-    HK.api('/api/admin/carta').then(function (j) { if (j.ok) { var n = Object.values(j.cambios).filter(function (o) { return o.agotado; }).length; document.getElementById('k4').textContent = n + (n === 1 ? ' agotado' : ' agotados'); } });
-    HK.api('/api/admin/estadisticas?dias=7').then(function (j) { if (j.ok) document.getElementById('k3').textContent = HK.fmt(j.kpis.visitantes) + (j.kpis.visitantes === 1 ? ' visita' : ' visitas'); });
+    document.body.className = '';
+    app.className = 'wrap inicio';
+    var hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    app.innerHTML = '<p class="saludo">Hola. Hoy es <b>' + esc(hoy) + '</b>.</p><div class="secs">' + SECCIONES.map(function (s) {
+      return '<a class="sec tk" href="' + s[1] + '"><div class="sec-top"><span class="ico">' + s[4] + '</span><div class="q"><h2>' + s[2] + '</h2><p>' + s[3] + '</p></div>' +
+        '<div class="pts" id="' + s[0] + '"><b>–</b><small>&nbsp;</small></div></div>' +
+        '<div class="sec-pie resg"><span>ABRIR ' + s[2].toUpperCase() + '</span>' + FLECHA + '</div></a>';
+    }).join('') + '</div>';
+    HK.header('', 'Panel');
+    function cifra(id, n, txt, ojo) { var el = $(id); el.innerHTML = '<b>' + fmt(n) + '</b><small>' + esc(txt) + '</small>'; el.classList.toggle('ojo', !!ojo); }
+    HK.api('/api/admin/reservas').then(function (j) { if (j.ok) cifra('k1', j.resumen.personas, 'PAX HOY'); }).catch(function () {});
+    HK.api('/api/admin/pedidos').then(function (j) { if (j.ok) { if (j.resumen.pendientes) cifra('k5', j.resumen.pendientes, 'POR ACEPTAR', true); else cifra('k5', j.resumen.pedidos, j.resumen.pedidos === 1 ? 'PEDIDO HOY' : 'PEDIDOS HOY'); } }).catch(function () {});
+    HK.api('/api/admin/clientes').then(function (j) { if (j.ok) cifra('k2', j.total, j.total === 1 ? 'SOCIO' : 'SOCIOS'); }).catch(function () {});
+    HK.api('/api/admin/carta').then(function (j) { if (j.ok) { var n = Object.values(j.cambios).filter(function (o) { return o.agotado; }).length; cifra('k4', n, n === 1 ? 'AGOTADO' : 'AGOTADOS', n > 0); } }).catch(function () {});
+    HK.api('/api/admin/estadisticas?dias=7').then(function (j) { if (j.ok) cifra('k3', j.kpis.visitantes, j.kpis.visitantes === 1 ? 'VISITA · 7 DÍAS' : 'VISITAS · 7 DÍAS'); }).catch(function () {});
   }
 
-  fetch('/api/admin/login').then(function (r) { return r.json(); })
+  fetch('/api/admin/login', { cache: 'no-store' }).then(function (r) { return r.json(); })
     .then(function (j) { if (j.ok) { if (volver) location.href = volver; else hub(); } else login(); })
     .catch(login);
 })();

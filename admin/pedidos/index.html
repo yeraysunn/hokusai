@@ -2,114 +2,425 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#141414">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Pedidos · Panel HOKUSAI</title>
 <link rel="icon" href="/assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+JP:wght@700;900&display=swap">
-<link rel="stylesheet" href="/admin/admin.css?v=2">
-<script src="/admin/admin.js?v=2"></script>
+<link rel="apple-touch-icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Saira+Extra+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/admin/base.css?v=1">
+<link rel="stylesheet" href="/admin/panel.css?v=1">
+<script src="/admin/admin.js?v=4"></script>
+<style>
+.wrap{max-width:760px}
+/* estado de los pedidos online y de la impresora: dos piezas con la palabra en grande y los botones en el resguardo */
+.estados{display:grid;gap:10px;margin-bottom:26px}
+.est .cabeza{padding:15px 16px 14px}
+.est .etq2{font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--txt)}
+.est .gr{display:flex;align-items:center;gap:10px;margin:9px 0 0;font:900 34px/.92 var(--disp);letter-spacing:.012em;text-transform:uppercase;color:var(--txt-hi)}
+.est .gr::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;background:var(--mal);margin-top:-.08em}
+.est .gr.on::before{background:var(--ok)}
+.est .gr.medio::before{background:var(--ambar)}
+.est .nota{margin:9px 0 0;font-size:14px;line-height:1.5;color:var(--txt)}
+.est .nota b{color:var(--txt-hi);font-weight:600}
+.est .resg{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 14px}
+.est .resg .btn{width:auto;flex:1 1 0;min-width:0;min-height:46px;padding:10px 8px;border-radius:13px;font-size:12.5px;letter-spacing:.06em}
+.est .resg .btn.sec,.est .resg .btn.sec:hover{background:none;border:1.5px solid rgba(243,239,232,.36);color:var(--txt-hi)}
+/* día: mes y botones (como en Reservas) y el día en grande */
+.mes{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+.mes b{font-size:15px;font-weight:600;color:var(--txt-hi)}
+.mes-acc{display:flex;align-items:center;gap:6px}
+.mes-acc button,.mes-acc .cal{position:relative;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:var(--s1);color:var(--txt-hi);cursor:pointer;transition:background .2s}
+.mes-acc svg{width:19px;height:19px}
+.mes-acc .hoy{width:auto;padding:0 15px;border-radius:99px;font-size:12.5px;font-weight:600;letter-spacing:.06em;color:var(--rojo-hi)}
+.mes-acc .hoy.ya{color:var(--muted)}
+.cal input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;color-scheme:dark;border:0;padding:0}
+.cal:focus-within{outline:2px solid var(--rojo);outline-offset:3px}
+.dia-info{margin:6px 0 16px}
+.titdia{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 12px;margin:0;font:900 clamp(46px,14.6vw,58px)/.9 var(--disp);text-transform:uppercase;letter-spacing:.005em;color:var(--txt-hi)}
+.titdia em{font:900 19px/1 var(--disp);font-style:normal;letter-spacing:.06em;background:var(--rojo);color:var(--tinta);padding:6px 9px 4px;border-radius:7px;margin-bottom:.13em}
+.resumen{margin-top:9px;font-size:15px;color:var(--txt)}
+.resumen b{color:var(--txt-hi);font-weight:600}
+/* pedidos sin aceptar: barra roja con el número */
+.cola{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:10px;padding:11px 16px;min-height:56px;border:0;border-radius:14px;background:var(--rojo);color:var(--tinta);font:600 15.5px/1.3 var(--body);text-align:left;cursor:pointer}
+.cola b{font:700 33px/.8 var(--num);letter-spacing:.01em}
+/* cada pedido es una comanda: papel oscuro, hora grande, lo que lleva y el resguardo con los botones */
+.res{--pap:#1C1A18;--tin:#F3EFE8;--tin2:#BDB7AD;--raya:rgba(243,239,232,.2);position:relative;overflow:hidden;border:0;border-radius:14px;padding:0;margin-bottom:10px;background:var(--pap);color:var(--tin);scroll-margin-top:84px}
+.res.entregado{--pap:#121110;--tin2:#928C82}
+/* base.css trae un .listo (tarjeta de fidelidad): en las comandas no aplica */
+.res.listo{margin-top:0;text-align:left;font-size:inherit;line-height:inherit}
+.res.listo b{margin-bottom:0}
+.res.rechazado,.res.cancelado{--pap:transparent;--tin:#BDB7AD;--tin2:#928C82;outline:1.5px dashed rgba(243,239,232,.24);outline-offset:-1.5px}
+.band{padding:8px 14px 7px;background:var(--rojo);color:var(--tinta);font:900 16px/1 var(--disp);letter-spacing:.07em;text-transform:uppercase}
+.res .cabeza{display:flex;align-items:flex-start;gap:14px;padding:14px 14px 13px}
+.res .h{flex:none;min-width:86px}
+.res .h b{display:block;font:900 43px/.86 var(--disp);letter-spacing:-.005em;color:var(--tin)}
+.res .h span{display:block;margin-top:7px;font-size:14px;font-weight:700;color:var(--tin)}
+.res.rechazado .h b,.res.cancelado .h b{text-decoration:line-through;text-decoration-thickness:3px}
+.quien{flex:1;min-width:0;padding-top:1px}
+.res h3{margin:0 0 2px;font-size:18px;line-height:1.2;font-weight:600;color:var(--tin);overflow-wrap:anywhere}
+.res p{margin:0;font-size:14px;color:var(--tin2);line-height:1.45}
+.chip{float:right;margin:3px 0 4px 8px;padding:0;border:0;font-size:11px;font-weight:700;letter-spacing:.06em;white-space:nowrap;background:none}
+.e-aceptado{color:var(--ok)}.e-aceptado::before{content:"✓ "}
+.e-listo{color:var(--azul)}
+.e-entregado{padding:5px 10px;margin-top:0;background:#F3EFE8;color:var(--tinta)}
+.e-rechazado,.e-cancelado{color:var(--mal)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tag{font-size:11px;line-height:15px;font-weight:700;padding:4px 9px;background:#F3EFE8;color:var(--tinta);letter-spacing:.06em}
+.tag.tel{background:var(--rojo)}
+.res.rechazado .tag,.res.cancelado .tag{background:var(--s3);color:var(--txt-hi)}
+.contacto{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:13.5px;color:var(--tin2);min-width:0}
+.contacto .tel{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 11px;border-radius:99px;background:rgba(243,239,232,.1);color:var(--tin);font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums}
+.contacto .tel svg{width:15px;height:15px;color:var(--ok)}
+.contacto span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res.rechazado .contacto .tel,.res.cancelado .contacto .tel{background:var(--s2)}
+.cuerpo{padding:13px 14px 14px;border-top:2px dashed var(--raya)}
+.cuerpo .dir{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;font-size:15px;color:var(--tin);line-height:1.4}
+.cuerpo .dir svg{flex:none;width:17px;height:17px;margin-top:2px;color:var(--tin2)}
+.cuerpo .dir a{color:var(--tin);font-weight:600;white-space:nowrap}
+.items{list-style:none;margin:0;padding:0;font-size:15.5px;line-height:1.35;color:var(--tin)}
+.items>li{display:grid;grid-template-columns:38px 1fr auto;gap:0 8px;padding:5px 0}
+.items>li>b{font:700 21px/1 var(--num);letter-spacing:.01em}
+.items>li>b small{font:600 13px/1 var(--body);margin-left:2px;color:var(--tin2)}
+.items>li>em{font-style:normal;font-size:14px;color:var(--tin2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.items i{font-style:normal;color:var(--tin2)}
+.items ul{list-style:none;margin:3px 0 0;padding:0;font-size:13.5px;color:var(--tin2)}
+.items ul li::before{content:"– "}
+.items>li.sub{grid-template-columns:1fr auto;padding:3px 0;font-size:14px;color:var(--tin2)}
+.items>li.sub1{margin-top:6px;padding-top:8px;border-top:1px solid var(--raya)}
+.res .coment{margin-top:10px;color:var(--tin);font-style:italic}
+.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:12px;padding-top:11px;border-top:1px solid var(--raya)}
+.total span{font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--tin2)}
+.total b{margin-left:auto;font:900 30px/.9 var(--disp);letter-spacing:.01em;color:var(--tin)}
+.total em{flex:1 0 100%;font-style:normal;font-size:14px;color:var(--tin2)}
+.cuerpo .imp{margin-top:9px;font-size:13px;color:var(--tin2)}
+.acc{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:12px 14px 14px;border-top:2px dashed var(--raya)}
+.acc::before,.acc::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--bg)}
+.acc::before{left:-8px}.acc::after{right:-8px}
+.res.rechazado .acc::before,.res.rechazado .acc::after,.res.cancelado .acc::before,.res.cancelado .acc::after{display:none}
+.acc .lbl{flex:1 0 100%;font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--tin2)}
+.acc .salto{flex:1 0 100%;height:0}
+.acc .btn{width:auto;flex:1 1 0;min-width:0;min-height:46px;padding:10px 6px;border-radius:13px;font-size:12.5px;letter-spacing:.06em;white-space:nowrap}
+.acc .btn[data-m]:not([data-m="0"]){gap:4px;font:700 24px/1 var(--num);letter-spacing:.02em;min-height:52px}
+.acc .btn[data-m] small{font:600 10.5px/1 var(--body);letter-spacing:.08em;margin-top:7px}
+.acc .btn.sec,.acc .btn.sec:hover{background:none;border:1.5px solid rgba(243,239,232,.36);color:var(--tin)}
+.acc .btn.oro,.acc .btn.oro:hover{background:#F3EFE8;border-color:#F3EFE8;color:var(--tinta)}
+/* fila de abajo del resguardo: rechazar, deshacer y los botones de imprimir, más discretos */
+.acc .btn.q,.acc .btn.q:hover{flex:1 1 auto;min-height:40px;padding:8px 11px;border:0;border-radius:11px;background:rgba(243,239,232,.08);color:var(--tin);font-size:11.5px;letter-spacing:.045em}
+.acc .btn[data-a="rechazar"]{color:var(--mal)}
+.res.rechazado .acc .btn.q,.res.cancelado .acc .btn.q{background:var(--s2);color:var(--txt-hi)}
+#lista .vacio{background:none;border:1.5px dashed rgba(243,239,232,.24);border-radius:14px}
+/* mientras carga */
+.esq{display:grid;gap:10px;padding-top:6px}
+.esq i{display:block;border-radius:14px;background:var(--s1)}
+.esq i:nth-child(1){height:150px}.esq i:nth-child(2){height:150px}.esq i:nth-child(3){height:60px}.esq i:nth-child(4){height:220px}
+#panel:not([hidden]) ~ .esq{display:none}
+@media (hover:hover){
+  .mes-acc button:hover,.mes-acc .cal:hover{background:var(--s2)}
+  .contacto .tel:hover{background:rgba(243,239,232,.18)}
+  .acc .btn.sec:not(:disabled):hover,.est .resg .btn.sec:not(:disabled):hover{background:rgba(243,239,232,.08);border-color:var(--txt-hi)}
+  .acc .btn.q:not(:disabled):hover{background:rgba(243,239,232,.16)}
+  .acc .btn.oro:not(:disabled):hover{background:#fff;border-color:#fff}
+  .cola:hover{background:var(--rojo-hi)}
+}
+@media (min-width:1024px){
+  .estados{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+  .titdia{font-size:76px}
+  #lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:0 24px;align-items:start}
+  #lista .vacio{grid-column:1/-1}
+}
+/* ---------- pedido por teléfono ---------- */
+.nuevo{margin:0 0 16px;min-height:58px;font-size:14px;letter-spacing:.08em}
+.nuevo svg{width:21px;height:21px}
+.hoja{position:fixed;inset:0;z-index:80;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:0!important;padding:0 0 calc(110px + env(safe-area-inset-bottom))}
+.hoja[hidden]{display:none}
+.hoja [hidden]{display:none!important}
+.hoja .in{max-width:760px;margin:0 auto;padding:0 16px}
+.hoja .top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;margin:0 -16px 6px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--bg);border-bottom:1px solid var(--linea)}
+.hoja .top h2{flex:1;margin:0;font:900 30px/.95 var(--disp);letter-spacing:.01em;text-transform:uppercase;color:var(--txt-hi)}
+.hoja .top button{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--s2);color:var(--txt-hi);font-size:22px;line-height:1;cursor:pointer}
+.hoja h3{margin:22px 0 10px;font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--txt)}
+.hoja .fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hoja .campo{margin-bottom:10px;min-width:0}
+.hoja .campo input,.hoja .campo textarea{padding:13px 14px;font-size:16px;min-width:0}
+.hoja .campo textarea{min-height:64px;resize:vertical}
+.hoja div.seg{margin-bottom:10px}
+.hoja div.seg button{height:46px;font-size:13px}
+.hoja .ayuda{margin:-4px 2px 10px;font-size:13.5px;color:var(--muted)}
+.hoja .ayuda.ok{color:var(--ok)}
+.sug{list-style:none;margin:-6px 0 10px;padding:4px;border-radius:14px;background:var(--s2)}
+.sug:empty{display:none}
+.sug button{display:block;width:100%;padding:11px 12px;border:0;border-radius:10px;background:none;color:var(--txt-hi);font-size:15px;text-align:left;cursor:pointer}
+.sug button small{color:var(--muted)}
+.sug button:hover,.sug button:focus{background:var(--s3)}
+.hoja .buscar{width:100%;margin-bottom:8px;font-size:16px}
+.cats{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 8px;padding:2px 16px 4px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;height:36px;padding:0 13px;border:0;border-radius:99px;background:var(--s1);color:var(--txt);font-size:12.5px;font-weight:600;letter-spacing:.04em;white-space:nowrap;cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--txt-hi);color:var(--tinta)}
+.prs{border-radius:14px;background:var(--s1);overflow:hidden}
+.pr{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:9px 12px;border:0;border-top:1px solid var(--linea);background:none;color:var(--txt-hi);font-size:15px;text-align:left;cursor:pointer}
+.pr:first-child{border-top:0}
+.pr i{flex:none;min-width:34px;font:700 19px/1 var(--num);font-style:normal;color:var(--rojo)}
+.pr span{flex:1;min-width:0;line-height:1.3}
+.pr span small{display:block;font-size:12px;color:var(--mal)}
+.pr b{flex:none;font-weight:500;color:var(--txt);font-variant-numeric:tabular-nums}
+.pr em{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--s3);font:700 17px/1 var(--num);font-style:normal}
+.pr em.n{background:var(--rojo);color:var(--tinta)}
+.pr:disabled{opacity:.45;cursor:default}
+.prs .nada{margin:0;padding:16px 14px;font-size:14px;color:var(--muted)}
+.cesta{list-style:none;margin:0;padding:4px 14px;border-radius:14px;background:#1C1A18}
+.cesta li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed rgba(243,239,232,.2);font-size:15px;color:var(--txt-hi)}
+.cesta li:first-child{border-top:0}
+.cesta li span{flex:1;min-width:0;line-height:1.3}
+.cesta li span i{font-style:normal;color:var(--txt)}
+.cesta li b{flex:none;font-weight:500;font-variant-numeric:tabular-nums}
+.cesta .uds{flex:none;display:flex;align-items:center;gap:2px}
+.cesta .uds button{width:38px;height:38px;border:0;border-radius:50%;background:var(--s3);color:var(--txt-hi);font-size:19px;line-height:1;cursor:pointer}
+.cesta .uds output{min-width:28px;text-align:center;font:700 20px/1 var(--num)}
+.cesta .vacia{display:block;padding:12px 0;color:var(--muted);font-size:14px}
+.minis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.minis button{height:52px;border:0;border-radius:12px;background:var(--s1);color:var(--txt-hi);font:700 22px/1 var(--num);cursor:pointer}
+.minis button small{font:600 10px/1 var(--body);letter-spacing:.08em;margin-left:3px}
+.minis button[aria-pressed=true]{background:var(--txt-hi);color:var(--tinta)}
+.casilla{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:12px 14px;border-radius:14px;background:var(--s1);font-size:14.5px;color:var(--txt-hi);cursor:pointer}
+.casilla input{width:20px;height:20px;accent-color:var(--rojo)}
+.casilla[hidden]{display:none}
+.pie{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(10,10,10,.94);border-top:1px solid var(--linea);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pie .in{display:flex;align-items:center;gap:14px;padding:0}
+.pie .cuenta{flex:1;min-width:0;font-size:12.5px;line-height:1.35;color:var(--txt)}
+.pie .cuenta b{display:block;font:900 30px/.95 var(--disp);color:var(--txt-hi)}
+.pie .cuenta .mal{color:var(--ambar)}
+.pie .btn{width:auto;flex:none;min-width:190px}
+/* con la ficha abierta el aviso sale por encima de ella y del pie */
+body.con-hoja #toast{z-index:90;bottom:calc(96px + env(safe-area-inset-bottom))}
+@media (min-width:1024px){.hoja .top h2{font-size:38px}body.con-hoja #toast{left:50%}}
+@media (max-width:380px){.pie .btn{min-width:150px}}
+/* ticket de 80 mm: al imprimir desde aquí solo sale el ticket, en negro sobre blanco */
+#ticket{display:none}
+@media print{
+  @page{margin:0}
+  html,body{background:#fff!important;color:#000!important;min-height:0;padding:0!important;overflow:visible!important}
+  body>*:not(#ticket){display:none!important}
+  #ticket{display:block;width:72mm;margin:0 auto;padding:2mm 1mm 8mm;color:#000;font:13px/1.35 Arial,Helvetica,sans-serif}
+  #ticket h1{margin:2px 0;text-align:center;font:700 24px/1.1 Arial,Helvetica,sans-serif;color:#000;text-transform:none}
+  #ticket h2{margin:2px 0;font:700 24px/1.1 Arial,Helvetica,sans-serif;color:#000}
+  #ticket p{margin:3px 0}#ticket p.c{text-align:center}
+  #ticket hr{border:0;border-top:1px dashed #000;margin:5px 0}
+  #ticket table{width:100%;border-collapse:collapse}
+  #ticket td{padding:2px 0;vertical-align:top}
+  #ticket td:last-child{text-align:right;white-space:nowrap;padding-left:6px}
+  #ticket table.tot td{font:700 22px Arial,Helvetica,sans-serif}
+}
+</style>
 </head>
 <body>
-<main>
-  <span class="kana">チュウモン · PEDIDOS PARA LLEVAR Y A DOMICILIO</span>
-  <div class="daybar">
-    <button class="btn" type="button" id="prev" aria-label="Día anterior">‹</button>
-    <div class="day" id="day">…</div>
-    <button class="btn" type="button" id="next" aria-label="Día siguiente">›</button>
-    <button class="btn ink" type="button" id="hoy">HOY</button>
-    <input type="date" id="pick" aria-label="Elegir día">
-  </div>
-  <div id="alert"></div>
-  <div class="kpis" id="kpis"></div>
-  <div class="row" style="margin-bottom:6px">
-    <button class="btn" type="button" id="pausa">…</button>
-    <a class="btn" href="/admin/impresora/">🖨 INSTALAR IMPRESORA</a>
-    <span class="muted" id="estadoWeb" style="font-weight:700"></span>
-  </div>
-  <div id="list"><p class="empty">Cargando…</p></div>
+<main class="wrap">
+  <section id="panel" hidden>
+    <div class="estados">
+      <div class="tk est">
+        <div class="cabeza">
+          <div class="etq2">PEDIDOS ONLINE</div>
+          <div class="gr" id="estado"></div>
+          <p class="nota" id="estadoWeb"></p>
+        </div>
+        <div class="resg"><button type="button" class="btn" id="pausa"></button></div>
+      </div>
+      <div class="tk est">
+        <div class="cabeza">
+          <div class="etq2">IMPRESORA DEL LOCAL</div>
+          <div class="gr" id="impEst"></div>
+          <p class="nota" id="impTxt"></p>
+        </div>
+        <div class="resg"><a class="btn sec" href="/admin/impresora/">INSTALAR · AYUDA</a></div>
+      </div>
+    </div>
+
+    <div class="mes">
+      <b id="mes"></b>
+      <div class="mes-acc">
+        <button type="button" id="hoy" class="hoy">HOY</button>
+        <button type="button" id="prev" aria-label="Día anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+        <button type="button" id="next" aria-label="Día siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+        <label class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.2"/><path d="M3.5 10.2h17M8 3v3.6M16 3v3.6"/></svg><input type="date" id="pick" aria-label="Elegir día"></label>
+      </div>
+    </div>
+    <div class="dia-info">
+      <h2 class="titdia" id="day"></h2>
+      <div class="resumen" id="resumen"></div>
+    </div>
+    <button type="button" class="btn oro nuevo" id="telAbrir"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>NUEVO PEDIDO POR TELÉFONO</button>
+    <div id="avisos"></div>
+    <div id="lista"></div>
+  </section>
+  <div class="esq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </main>
+<section class="hoja" id="tel" hidden aria-labelledby="telTit">
+  <div class="in">
+    <div class="top"><h2 id="telTit">Pedido por teléfono</h2><button type="button" id="telCerrar" aria-label="Cerrar">✕</button></div>
+    <div class="seg" id="tTipo"><button type="button" data-v="recoger" aria-pressed="true">RECOGE EN EL LOCAL</button><button type="button" data-v="domicilio" aria-pressed="false">A DOMICILIO</button></div>
+
+    <h3>CLIENTE</h3>
+    <div class="fila">
+      <div class="campo"><label for="tTel">TELÉFONO</label><input id="tTel" type="tel" inputmode="tel" autocomplete="off" placeholder="600 000 000"></div>
+      <div class="campo"><label for="tNom">NOMBRE</label><input id="tNom" type="text" autocomplete="off" placeholder="Nombre"></div>
+    </div>
+    <p class="ayuda" id="tCli" hidden></p>
+    <div id="tDom" hidden>
+      <div class="campo"><label for="tDir">DIRECCIÓN</label><input id="tDir" type="text" autocomplete="off" placeholder="Calle y número"></div>
+      <ul class="sug" id="tSug"></ul>
+      <div class="campo"><label for="tNotas">PISO, PUERTA, URBANIZACIÓN…</label><input id="tNotas" type="text" autocomplete="off" placeholder="Opcional"></div>
+    </div>
+
+    <h3>PLATOS</h3>
+    <input class="buscar" id="tBus" type="search" placeholder="Número o nombre del plato" autocomplete="off" enterkeyhint="search" aria-label="Buscar plato por número o nombre">
+    <div class="cats" id="tCats"></div>
+    <div class="prs" id="tPrs"><p class="nada">Cargando la carta…</p></div>
+
+    <h3>EL PEDIDO</h3>
+    <ul class="cesta" id="tCesta"></ul>
+
+    <h3>¿PARA CUÁNDO?</h3>
+    <div class="seg" id="tCuando"><button type="button" data-v="ya" aria-pressed="true">LO ANTES POSIBLE</button><button type="button" data-v="hora" aria-pressed="false">A UNA HORA</button></div>
+    <div class="minis" id="tMin"></div>
+    <div class="campo" id="tHoraC" hidden><label for="tHora">HORA</label><input id="tHora" type="time" step="300"></div>
+
+    <h3>PAGO</h3>
+    <div class="seg" id="tPago"><button type="button" data-v="efectivo" aria-pressed="true">EFECTIVO</button><button type="button" data-v="tarjeta" aria-pressed="false">TARJETA</button></div>
+    <div class="campo" id="tCambioC"><label for="tCambio">PAGA CON (€)</label><input id="tCambio" type="text" inputmode="decimal" autocomplete="off" placeholder="Opcional, para llevar cambio"></div>
+    <label class="casilla" id="tDtoC"><input type="checkbox" id="tDto" checked><span id="tDtoTxt">Descuento por recoger</span></label>
+    <label class="casilla" id="tEnvC" hidden><input type="checkbox" id="tEnv" checked><span id="tEnvTxt">Cobrar el envío</span></label>
+
+    <h3>NOTA PARA COCINA</h3>
+    <div class="campo"><textarea id="tCom" placeholder="Sin wasabi, alergias, que llamen al llegar…"></textarea></div>
+  </div>
+  <div class="pie"><div class="in"><div class="cuenta" id="tCuenta"></div><button type="button" class="btn" id="tCrear">CREAR PEDIDO</button></div></div>
+</section>
 <div id="ticket" aria-hidden="true"></div>
 <script>
 (function () {
-  HK.header('pedidos');
+  HK.header('pedidos', 'Pedidos');
   var esc = HK.esc, $ = function (id) { return document.getElementById(id); };
   var state = { fecha: new URLSearchParams(location.search).get('d') || null, data: null, pend: null };
-  var TXT = { pendiente: 'PENDIENTE', aceptado: 'EN COCINA', listo: 'LISTO', entregado: 'ENTREGADO', rechazado: 'RECHAZADO', cancelado: 'CANCELADO POR EL CLIENTE' };
+  // ?manual=1 (pestaña «Manual» desde otra sección): abre la ficha en cuanto han cargado los pedidos
+  var abrirManual = new URLSearchParams(location.search).has('manual');
+  var TXT = { pendiente: 'NUEVO · SIN ACEPTAR', aceptado: 'EN COCINA', listo: 'LISTO', entregado: 'ENTREGADO', rechazado: 'RECHAZADO', cancelado: 'CANCELADO POR EL CLIENTE' };
   var eur = function (c) { return (c / 100).toFixed(2).replace('.', ',') + ' €'; };
   function addDays(f, n) { var d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function fechaDe(fe) { var p = fe.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
   function horaDe(creado) { var d = new Date(String(creado).replace(' ', 'T') + 'Z'); return isNaN(d) ? '' : d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }); }
+  var ICO_TEL = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
+  var ICO_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.6a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></svg>';
 
-  // Pitido cuando entra un pedido nuevo (el navegador solo lo deja sonar si ya se ha tocado la página)
+  // Pitido cuando entra un pedido nuevo. El navegador solo deja sonar si ya se ha tocado la página: el audio se prepara al primer toque.
   var ctx;
+  function audio() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) {} }
+  document.addEventListener('pointerdown', audio, { once: true });
+  document.addEventListener('keydown', audio, { once: true });
   function pitido() {
     try {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      audio();
       [0, .22, .44].forEach(function (t) { var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(.25, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + t + .18); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .2); });
     } catch (e) {}
   }
 
   function load(f) {
     return HK.api('/api/admin/pedidos' + (f ? '?fecha=' + f : '')).then(function (j) {
-      if (!j.ok) { $('list').innerHTML = '<p class="empty">' + esc(j.error) + '</p>'; return; }
+      $('panel').hidden = false;
+      if (!j.ok) { if (!state.data) $('lista').innerHTML = '<div class="vacio">' + esc(j.error || 'No se han podido cargar los pedidos.') + '</div>'; HK.toast(j.error || 'No se han podido cargar los pedidos', true); return; }
       state.data = j; state.fecha = j.fecha;
       history.replaceState(null, '', j.fecha === j.hoy ? location.pathname : '?d=' + j.fecha);
-      if (j.fecha === j.hoy) { if (state.pend != null && j.resumen.pendientes > state.pend) pitido(); state.pend = j.resumen.pendientes; }
+      if (j.fecha === j.hoy) {
+        if (state.pend != null && j.resumen.pendientes > state.pend) { pitido(); HK.toast('Nuevo pedido'); if (navigator.vibrate) navigator.vibrate([100, 60, 100]); }
+        state.pend = j.resumen.pendientes;
+        document.title = (j.resumen.pendientes ? '(' + j.resumen.pendientes + ') ' : '') + 'Pedidos · Panel HOKUSAI';
+      }
       render();
+      if (abrirManual) { abrirManual = false; telAbrir(); }
     }).catch(function () {});
   }
 
   function render() {
     var j = state.data, r = j.resumen, imp = j.impresora;
-    var rel = j.fecha === j.hoy ? 'Hoy · ' : j.fecha === addDays(j.hoy, 1) ? 'Mañana · ' : j.fecha === addDays(j.hoy, -1) ? 'Ayer · ' : '';
-    $('day').textContent = rel + j.fechaTxt; $('pick').value = j.fecha;
-    var a = '';
-    if (!imp.configurada) a = '<div class="alert">🖨 Impresora de tickets sin configurar: falta la clave IMPRESORA_KEY en Cloudflare. <a href="/admin/impresora/">Cómo se instala</a></div>';
-    else if (imp.segundos == null) a = '<div class="alert">🖨 La impresora de tickets todavía no se ha conectado nunca. <a href="/admin/impresora/">Instalar el programa en el TPV</a></div>';
-    else if (imp.segundos > 150) a = '<div class="alert">🖨 La impresora no responde desde hace ' + (imp.segundos > 7200 ? Math.round(imp.segundos / 3600) + ' h' : Math.max(3, Math.round(imp.segundos / 60)) + ' min') + (imp.cola ? ' y hay <b>' + imp.cola + ' ticket' + (imp.cola > 1 ? 's' : '') + ' sin salir</b>' : '') + '. Abre «Hokusai impresora» en el TPV. <a href="/admin/impresora/">Ayuda</a></div>';
-    else a = '<div class="alert ok">🖨 Impresora conectada' + (imp.cola ? ' · saliendo ' + imp.cola + ' ticket' + (imp.cola > 1 ? 's' : '') : '') + '</div>';
-    $('alert').innerHTML = a;
-    $('kpis').innerHTML =
-      '<div class="kpi hl"><b>' + r.pedidos + '</b><span>Pedidos</span></div>' +
-      '<div class="kpi"><b>' + eur(r.importe) + '</b><span>Importe</span></div>' +
-      '<div class="kpi"><b>' + r.domicilio + ' · ' + r.recoger + '</b><span>Domicilio · Recoger</span></div>' +
-      '<div class="kpi"' + (r.pendientes ? ' style="background:var(--orange)"' : '') + '><b>' + r.pendientes + '</b><span>Por aceptar</span></div>';
-    $('pausa').textContent = j.pausa ? '▶ VOLVER A COGER PEDIDOS' : '⏸ PAUSAR PEDIDOS HOY';
-    $('pausa').className = 'btn ' + (j.pausa ? 'red' : '');
-    $('estadoWeb').textContent = j.pausa ? 'La web NO coge pedidos (pausa de hoy)' : j.abierta ? 'La web está cogiendo pedidos' : 'La web no coge pedidos ahora (fuera de horario)';
+    // día
+    var mes = fechaDe(j.fecha).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+    $('mes').textContent = mes.charAt(0).toUpperCase() + mes.slice(1);
+    $('hoy').classList.toggle('ya', j.fecha === j.hoy);
+    $('pick').value = j.fecha;
+    var rel = j.fecha === j.hoy ? 'HOY' : j.fecha === addDays(j.hoy, 1) ? 'MAÑANA' : j.fecha === addDays(j.hoy, -1) ? 'AYER' : '';
+    var dsem = fechaDe(j.fecha).toLocaleDateString('es-ES', { weekday: 'long' });
+    $('day').innerHTML = (rel ? '<em>' + rel + '</em>' : '') + '<span>' + dsem + ' ' + (+j.fecha.slice(8)) + '</span>';
+    $('day').setAttribute('aria-label', (rel ? rel + ' · ' : '') + j.fechaTxt);
+    $('resumen').innerHTML = '<b>' + r.pedidos + (r.pedidos === 1 ? ' pedido' : ' pedidos') + '</b> · ' + eur(r.importe) + ' · ' + r.domicilio + ' a domicilio · ' + r.recoger + ' para recoger';
+    // pedidos online
+    $('estado').textContent = j.pausa ? 'EN PAUSA HOY' : j.abierta ? 'COGIENDO PEDIDOS' : 'FUERA DE HORARIO';
+    $('estado').className = 'gr ' + (j.pausa ? 'off' : j.abierta ? 'on' : 'medio');
+    $('estadoWeb').textContent = j.pausa ? 'La web NO coge pedidos: están pausados por hoy. Mañana vuelve a cogerlos sola.' : j.abierta ? 'La web está cogiendo pedidos para llevar y a domicilio.' : 'La web no coge pedidos ahora (fuera de horario).';
+    $('pausa').textContent = j.pausa ? 'VOLVER A COGER PEDIDOS' : 'PAUSAR PEDIDOS HOY';
+    $('pausa').className = 'btn' + (j.pausa ? '' : ' sec');
+    // impresora
+    var viva = imp.configurada && imp.segundos != null && imp.segundos <= 150, cola = imp.cola ? imp.cola + ' ticket' + (imp.cola > 1 ? 's' : '') : '';
+    $('impEst').textContent = !imp.configurada ? 'SIN CONFIGURAR' : imp.segundos == null ? 'SIN INSTALAR' : viva ? 'CONECTADA' : 'NO RESPONDE';
+    $('impEst').className = 'gr ' + (viva ? 'on' : imp.configurada && imp.segundos == null ? 'medio' : 'off');
+    $('impTxt').innerHTML = !imp.configurada ? 'Falta la clave <b>IMPRESORA_KEY</b> en Cloudflare. Hasta entonces los tickets no salen solos.'
+      : imp.segundos == null ? 'La impresora de tickets todavía no se ha conectado nunca. Pulsa INSTALAR · AYUDA para poner el programa en el TPV.'
+      : viva ? 'Cada pedido sale solo por la impresora' + (cola ? ' · saliendo <b>' + cola + '</b>' : '') + '.'
+      : 'No responde desde hace ' + (imp.segundos > 7200 ? Math.round(imp.segundos / 3600) + ' h' : Math.max(3, Math.round(imp.segundos / 60)) + ' min') + (cola ? ' y hay <b>' + cola + ' sin salir</b>' : '') + '. Abre «Hokusai impresora» en el TPV.';
+    // por aceptar
+    $('avisos').innerHTML = r.pendientes ? '<button type="button" class="cola" id="irPend"><b>' + r.pendientes + '</b> ' + (r.pendientes === 1 ? 'pedido por aceptar' : 'pedidos por aceptar') + '</button>' : '';
 
-    if (!j.pedidos.length) { $('list').innerHTML = '<p class="empty">No hay pedidos este día.</p>'; return; }
-    $('list').innerHTML = j.pedidos.map(function (x) {
-      var dom = x.tipo === 'domicilio', acts = '';
-      if (x.estado === 'pendiente') acts = (x.hora ? btn(x.id, 'aceptar', '✅ ACEPTAR PARA LAS ' + x.hora, 'green', 0) : (j.tiempos[x.tipo] || []).map(function (m) { return btn(x.id, 'aceptar', '✅ ' + m + ' MIN', 'green', m); }).join('')) + btn(x.id, 'rechazar', '❌ RECHAZAR', '');
-      else if (x.estado === 'aceptado') acts = btn(x.id, 'listo', dom ? '🛵 SALE A REPARTO' : '🥡 LISTO PARA RECOGER', 'ink') + btn(x.id, 'deshacer', '↩ DESHACER', 'sm');
-      else if (x.estado === 'listo') acts = btn(x.id, 'entregado', '✔ ENTREGADO', 'ink') + btn(x.id, 'deshacer', '↩ DESHACER', 'sm');
-      else if (x.estado === 'entregado' || x.estado === 'rechazado') acts = btn(x.id, 'deshacer', '↩ DESHACER', 'sm');
-      var cuando = x.hora_lista ? (dom ? 'Llega ' : 'Recoge ') + x.hora_lista : x.hora ? 'Para las ' + x.hora : 'Lo antes posible';
-      var pago = x.pago === 'tarjeta' ? '💳 Tarjeta' + (dom ? ' (datáfono)' : '') : '💶 Efectivo' + (x.cambio && x.cambio > x.total ? ' · paga con ' + eur(x.cambio) + ' → cambio ' + eur(x.cambio - x.total) : '');
-      return '<article class="res ped ' + x.estado + '">' +
-        '<div class="who"><b>#' + x.id + ' · ' + esc(x.nombre) + '</b><span class="tag ' + x.estado + '">' + (x.estado === 'listo' && dom ? 'EN REPARTO' : TXT[x.estado]) + '</span></div>' +
-        '<div class="flags"><span class="flag' + (dom ? ' dom' : '') + '">' + (dom ? '🛵 A DOMICILIO' : '🥡 RECOGER') + '</span><span class="flag hora">🕐 ' + esc(cuando) + '</span><span class="flag soft">Entró ' + horaDe(x.creado) + '</span><span class="flag soft">' + (x.impreso ? '🖨 Ticket impreso' : '🖨 Ticket en cola') + '</span></div>' +
-        '<div class="meta"><a href="tel:' + esc(x.tel) + '">📞 ' + esc(x.tel) + '</a>' + (x.email ? '<span>📧 ' + esc(x.email) + '</span>' : '') +
-          (dom ? '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + (x.lat ? x.lat + ',' + x.lng : encodeURIComponent(x.direccion + ', ' + (x.lugar || 'Salou'))) + '">📍 ' + esc(x.direccion) + (x.notas_dir ? ' · ' + esc(x.notas_dir) : '') + ' · ' + esc(x.lugar || 'Salou') + '</a>' : '') + '</div>' +
-        '<ul class="lineas">' + x.items.map(function (l) { return '<li><b>' + l.uds + ' ×</b> ' + (l.num ? '<i>' + esc(l.num) + '.</i> ' : '') + esc(l.nombre) + '<span>' + eur(l.precio * l.uds) + '</span></li>' + (l.det || []).map(function (d) { return '<li class="det">↳ ' + d.uds + ' × ' + (d.num ? '<i>' + esc(d.num) + '.</i> ' : '') + esc(d.nombre) + '</li>'; }).join(''); }).join('') +
-          (x.descuento ? '<li class="sub">Descuento por recoger<span>−' + eur(x.descuento) + '</span></li>' : '') +
-          (dom ? '<li class="sub">Envío<span>' + (x.envio ? eur(x.envio) : 'Gratis') + '</span></li>' : '') + '<li class="total">TOTAL<span>' + eur(x.total) + '</span></li></ul>' +
-        '<div class="meta"><span>' + pago + '</span>' + (x.gestionado_por ? '<span class="muted">Lo llevó: ' + esc(x.gestionado_por) + '</span>' : '') + '</div>' +
-        (x.comentarios ? '<div class="note">📝 ' + esc(x.comentarios) + '</div>' : '') +
-        '<div class="row">' + acts + btn(x.id, 'reimprimir', '🖨 A LA IMPRESORA', 'sm') + '<button class="btn sm" type="button" data-print="' + x.id + '">IMPRIMIR DESDE AQUÍ</button></div>' +
-      '</article>';
-    }).join('');
+    if (!j.pedidos.length) { $('lista').innerHTML = '<div class="vacio">No hay pedidos este día.</div>'; return; }
+    $('lista').innerHTML = j.pedidos.map(function (x) { return tarjeta(x, j); }).join('');
   }
-  function btn(id, a, t, c, m) { return '<button class="btn ' + c + '" type="button" data-id="' + id + '" data-a="' + a + '"' + (m != null ? ' data-m="' + m + '"' : '') + '>' + t + '</button>'; }
+
+  function tarjeta(x, j) {
+    var dom = x.tipo === 'domicilio', pend = x.estado === 'pendiente', fuera = x.estado === 'rechazado' || x.estado === 'cancelado', acts = '';
+    if (pend) acts = x.hora ? btn(x.id, 'aceptar', 'ACEPTAR PARA LAS ' + esc(x.hora), '', 0)
+      : '<span class="lbl">ACEPTAR Y TENERLO EN</span>' + (j.tiempos[x.tipo] || []).map(function (m) { return btn(x.id, 'aceptar', m + ' <small>MIN</small>', '', m, ' aria-label="Aceptar, ' + m + ' minutos"'); }).join('');
+    if (pend) acts += '<i class="salto"></i>' + btn(x.id, 'rechazar', 'RECHAZAR', 'sec q');
+    else if (x.estado === 'aceptado') acts = btn(x.id, 'listo', dom ? 'SALE A REPARTO' : 'LISTO PARA RECOGER', 'oro') + '<i class="salto"></i>' + btn(x.id, 'deshacer', 'DESHACER', 'sec q');
+    else if (x.estado === 'listo') acts = btn(x.id, 'entregado', 'ENTREGADO', 'oro') + '<i class="salto"></i>' + btn(x.id, 'deshacer', 'DESHACER', 'sec q');
+    else if (x.estado === 'entregado' || x.estado === 'rechazado') acts = btn(x.id, 'deshacer', 'DESHACER', 'sec q');
+    var estTxt = x.estado === 'listo' && dom ? 'EN REPARTO' : TXT[x.estado];
+    var cuando = x.hora_lista ? (dom ? 'Llega a las ' : 'Recoge a las ') + x.hora_lista : x.hora ? 'Para las ' + x.hora : 'Lo antes posible';
+    var pago = x.pago === 'tarjeta' ? 'Tarjeta' + (dom ? ' (datáfono)' : '') : 'Efectivo' + (x.cambio && x.cambio > x.total ? ' · paga con ' + eur(x.cambio) + ' → cambio ' + eur(x.cambio - x.total) : '');
+    var lugar = esc(x.direccion) + (x.notas_dir ? ' · ' + esc(x.notas_dir) : '') + ' · ' + esc(x.lugar || 'Salou');
+    var mapa = 'https://www.google.com/maps/search/?api=1&query=' + (x.lat ? x.lat + ',' + x.lng : encodeURIComponent(x.direccion + ', ' + (x.lugar || 'Salou')));
+    var subs = (x.descuento ? '<li class="sub"><span>Descuento por recoger</span><em>−' + eur(x.descuento) + '</em></li>' : '') + (dom ? '<li class="sub"><span>Envío</span><em>' + (x.envio ? eur(x.envio) : 'Gratis') + '</em></li>' : '');
+    return '<article class="res ' + x.estado + '" id="ped-' + x.id + '">' +
+      (pend ? '<div class="band">' + TXT.pendiente + '</div>' : '') +
+      '<div class="cabeza"><div class="h"><b>' + esc(x.hora_lista || x.hora || 'YA') + '</b><span>Nº ' + x.id + '</span></div>' +
+        '<div class="quien">' + (pend ? '' : '<span class="chip e-' + x.estado + '">' + estTxt + '</span>') +
+        '<h3>' + esc(x.nombre) + '</h3>' +
+        '<p>' + esc(cuando) + ' · entró a las ' + horaDe(x.creado) + '</p>' +
+        '<div class="tags">' + (x.telefonico ? '<span class="tag tel">📞 POR TELÉFONO</span>' : '') + '<span class="tag">' + (dom ? 'A DOMICILIO' : 'RECOGE EN EL LOCAL') + '</span></div>' +
+        '<div class="contacto"><a class="tel" href="tel:' + esc(x.tel) + '">' + ICO_TEL + esc(x.tel) + '</a>' + (x.email ? '<span>' + esc(x.email) + '</span>' : '') + '</div>' +
+      '</div></div>' +
+      '<div class="cuerpo">' +
+        (dom ? '<p class="dir">' + ICO_PIN + '<span>' + lugar + ' · <a target="_blank" rel="noopener" href="' + mapa + '">mapa</a></span></p>' : '') +
+        '<ul class="items">' + x.items.map(function (l) {
+          return '<li><b>' + l.uds + '<small>×</small></b><span>' + (l.num ? '<i>' + esc(l.num) + '.</i> ' : '') + esc(l.nombre) +
+            ((l.det || []).length ? '<ul>' + l.det.map(function (d) { return '<li>' + d.uds + ' × ' + (d.num ? esc(d.num) + '. ' : '') + esc(d.nombre) + '</li>'; }).join('') + '</ul>' : '') +
+            '</span><em>' + eur(l.precio * l.uds) + '</em></li>';
+        }).join('') + subs.replace('<li class="sub">', '<li class="sub sub1">') + '</ul>' +
+        (x.comentarios ? '<p class="coment">«' + esc(x.comentarios) + '»</p>' : '') +
+        '<div class="total"><span>TOTAL</span><b>' + eur(x.total) + '</b><em>' + pago + (x.gestionado_por ? ' · lo llevó: ' + esc(x.gestionado_por) : '') + '</em></div>' +
+        '<p class="imp">' + (x.impreso ? 'Ticket impreso en el local' : 'Ticket en cola para la impresora') + '</p>' +
+      '</div>' +
+      '<div class="acc">' + acts + btn(x.id, 'reimprimir', 'A LA IMPRESORA', 'sec q') + '<button class="btn sec q" type="button" data-print="' + x.id + '">IMPRIMIR AQUÍ</button></div>' +
+    '</article>';
+  }
+  function btn(id, a, t, c, m, extra) { return '<button class="btn ' + c + '" type="button" data-id="' + id + '" data-a="' + a + '"' + (m != null ? ' data-m="' + m + '"' : '') + (extra || '') + '>' + t + '</button>'; }
 
   // Ticket para imprimir desde este aparato (por si el programa del TPV no está abierto)
   function ticket(x) {
     var dom = x.tipo === 'domicilio', anulado = x.estado === 'cancelado' || x.estado === 'rechazado';
-    return (anulado ? '<h1>** ANULADO **</h1>' : '') + '<p class="c"><b>HOKUSAI SUSHI</b></p><h1>' + (dom ? 'A DOMICILIO' : 'PARA RECOGER') + '</h1><h1>PEDIDO #' + x.id + '</h1><hr>' +
+    return (anulado ? '<h1>** ANULADO **</h1>' : '') + '<p class="c"><b>HOKUSAI SUSHI</b></p><h1>' + (dom ? 'A DOMICILIO' : 'PARA RECOGER') + '</h1><h1>PEDIDO #' + x.id + '</h1>' + (x.telefonico ? '<p class="c"><b>POR TELÉFONO</b></p>' : '') + '<hr>' +
       '<h2>' + (dom ? 'ENTREGA ' : 'RECOGIDA ') + esc(x.hora_lista || x.hora || 'YA') + '</h2>' + (x.hora_lista || x.hora ? '' : '<p><b>Lo antes posible</b></p>') + '<p>Pedido hecho: ' + horaDe(x.creado) + '</p><hr>' +
       '<p><b>' + esc(x.nombre) + '</b><br>Tel: ' + esc(x.tel) + (dom ? '<br><b>' + esc(x.direccion) + (x.notas_dir ? '<br>' + esc(x.notas_dir) : '') + '<br>' + esc(x.lugar || 'Salou') + '</b>' : '') + '</p><hr>' +
       '<table>' + x.items.map(function (l) { return '<tr><td><b>' + l.uds + ' x ' + (l.num ? esc(l.num) + '. ' : '') + esc(l.nombre) + '</b></td><td>' + eur(l.precio * l.uds).replace(' €', '') + '</td></tr>' + (l.det || []).map(function (d) { return '<tr><td>&nbsp;&nbsp;' + d.uds + ' x ' + (d.num ? esc(d.num) + '. ' : '') + esc(d.nombre) + '</td><td></td></tr>'; }).join(''); }).join('') + '</table><hr>' +
@@ -120,23 +431,163 @@
       (x.comentarios ? '<hr><p><b>NOTA: ' + esc(x.comentarios) + '</b></p>' : '');
   }
 
-  document.addEventListener('click', function (e) {
+  $('lista').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.print) { var x = state.data.pedidos.filter(function (p) { return p.id === +b.dataset.print; })[0]; if (x) { $('ticket').innerHTML = ticket(x); window.print(); } return; }
     if (b.dataset.a) {
       b.disabled = true;
       HK.api('/api/admin/pedidos', { id: +b.dataset.id, accion: b.dataset.a, min: b.dataset.m ? +b.dataset.m : 0 }).then(function (j) {
-        HK.toast(j.ok ? j.msg : j.error); load(state.fecha);
+        HK.toast(j.ok ? j.msg : j.error, !j.ok); load(state.fecha);
       }).catch(function () { b.disabled = false; });
     }
   });
+  $('avisos').addEventListener('click', function () { var r = document.querySelector('#lista .res.pendiente'); if (r) r.scrollIntoView({ block: 'start' }); });
+
+  // ── Pedido por teléfono ──
+  // Buscador: un número busca por número de la carta (exacto primero, luego los que empiezan igual);
+  // las palabras, en el nombre sin importar tildes ni mayúsculas.
+  var norm = function (s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+  function buscarCarta(lista, q) {
+    q = norm(q).trim().replace(/^(n\s*[º°o.]?|#)\s*(?=\d)/, ''); if (!q) return lista;
+    if (/^\d+[a-z]?$/.test(q)) return lista.filter(function (x) { return norm(x.num) === q; }).concat(lista.filter(function (x) { return norm(x.num) !== q && norm(x.num).indexOf(q) === 0; }));
+    var w = q.split(/\s+/);
+    return lista.filter(function (x) { var t = norm(x.num + ' ' + x.nombre + ' ' + x.cat); return w.every(function (p) { return t.indexOf(p) >= 0; }); });
+  }
+  var T = null, C = null;
+  function seg(id, v) { $(id).querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); }); }
+  function telAbrir() {
+    T = { tipo: 'recoger', cesta: [], cat: C && C.categorias.length ? C.categorias[0].label : null, cuando: 'ya', min: 20, pago: 'efectivo', dir: null, sug: [] };
+    ['tTel', 'tNom', 'tDir', 'tNotas', 'tBus', 'tHora', 'tCambio', 'tCom'].forEach(function (id) { $(id).value = ''; });
+    $('tDto').checked = true; $('tEnv').checked = true; $('tSug').innerHTML = ''; $('tCli').hidden = true;
+    $('tel').hidden = false; document.body.style.overflow = 'hidden'; document.body.classList.add('con-hoja'); $('tel').scrollTop = 0;
+    telPintar(); setTimeout(function () { $('tTel').focus(); }, 60);
+    HK.api('/api/admin/pedido-telefono').then(function (j) { if (!j.ok) return HK.toast(j.error, true); C = j; if (!T.cat && j.categorias.length) T.cat = j.categorias[0].label; telPintar(); }).catch(function () {});
+  }
+  function telCerrar() { $('tel').hidden = true; document.body.style.overflow = ''; document.body.classList.remove('con-hoja'); }
+  function cuentas() {
+    var R = (C && C.reglas) || { minimo: 1500, envio: 250, envioGratis: 2500, descRecoger: 10 };
+    var sub = T.cesta.reduce(function (s, l) { return s + l.precio * l.uds; }, 0);
+    var dto = T.tipo === 'recoger' && $('tDto').checked && R.descRecoger > 0 ? Math.round(sub * R.descRecoger / 100) : 0;
+    var env = T.tipo === 'domicilio' && $('tEnv').checked && !(R.envioGratis > 0 && sub >= R.envioGratis) ? R.envio : 0;
+    return { R: R, sub: sub, dto: dto, env: env, total: sub - dto + env };
+  }
+  function telPintar() {
+    seg('tTipo', T.tipo); seg('tCuando', T.cuando); seg('tPago', T.pago);
+    $('tDom').hidden = T.tipo !== 'domicilio';
+    $('tMin').hidden = T.cuando !== 'ya'; $('tHoraC').hidden = T.cuando !== 'hora';
+    var mins = (state.data && state.data.tiempos && state.data.tiempos[T.tipo]) || [15, 20, 30, 45];
+    if (mins.indexOf(T.min) < 0) T.min = mins[Math.min(1, mins.length - 1)];
+    $('tMin').style.gridTemplateColumns = 'repeat(' + mins.length + ',1fr)';
+    $('tMin').innerHTML = mins.map(function (m) { return '<button type="button" data-m="' + m + '" aria-pressed="' + (T.min === m) + '">' + m + '<small>MIN</small></button>'; }).join('');
+    $('tCambioC').hidden = T.pago !== 'efectivo';
+    telProds(); telCesta();
+  }
+  function telProds() {
+    if (!C) return;
+    var q = $('tBus').value.trim();
+    $('tCats').innerHTML = C.categorias.map(function (c) { return '<button type="button" data-c="' + esc(c.label) + '" aria-pressed="' + (!q && T.cat === c.label) + '">' + esc(c.label.toUpperCase()) + '</button>'; }).join('');
+    var l = q ? buscarCarta(C.carta, q) : C.carta.filter(function (x) { return x.cat === T.cat; });
+    var corto = q && l.length > 40; if (corto) l = l.slice(0, 40);
+    $('tPrs').innerHTML = l.length ? l.map(function (x) {
+      var en = T.cesta.filter(function (c) { return c.id === x.id; })[0];
+      return '<button type="button" class="pr" data-p="' + esc(x.id) + '"' + (x.agotado ? ' disabled' : '') + '><i>' + esc(x.num) + '</i><span>' + esc(x.nombre) + (x.agotado ? '<small>AGOTADO HOY</small>' : '') + '</span><b>' + eur(x.precio) + '</b><em' + (en ? ' class="n"' : '') + '>' + (en ? en.uds : '+') + '</em></button>';
+    }).join('') + (corto ? '<p class="nada">Hay más: escribe más letras o el número.</p>' : '') : '<p class="nada">' + (q ? 'Nada con «' + esc(q) + '». Prueba con el número o con otra palabra.' : 'Elige una sección o busca.') + '</p>';
+  }
+  function telCesta() {
+    var c = cuentas(), dom = T.tipo === 'domicilio';
+    $('tCesta').innerHTML = T.cesta.length ? T.cesta.map(function (l, i) {
+      return '<li><span>' + (l.num ? '<i>' + esc(l.num) + '.</i> ' : '') + esc(l.nombre) + '</span><div class="uds"><button type="button" data-q="' + i + '" data-d="-1" aria-label="Quitar uno">−</button><output>' + l.uds + '</output><button type="button" data-q="' + i + '" data-d="1" aria-label="Añadir uno">+</button></div><b>' + eur(l.precio * l.uds) + '</b></li>';
+    }).join('') : '<li><span class="vacia">Todavía no hay platos: búscalos arriba por número o nombre.</span></li>';
+    $('tDtoC').hidden = dom || !c.R.descRecoger; $('tDtoTxt').textContent = c.R.descRecoger + ' % de descuento por recoger' + (c.dto ? ' (−' + eur(c.dto) + ')' : '');
+    $('tEnvC').hidden = !dom || (c.R.envioGratis > 0 && c.sub >= c.R.envioGratis); $('tEnvTxt').textContent = 'Cobrar el envío (' + eur(c.R.envio) + ')';
+    var det = [eur(c.sub) + ' en platos'];
+    if (c.dto) det.push('−' + eur(c.dto) + ' dto.');
+    if (dom) det.push(c.env ? '+' + eur(c.env) + ' envío' : 'envío gratis');
+    var bajo = dom && c.sub && c.sub < c.R.minimo ? '<br><span class="mal">Por debajo del mínimo de la web (' + eur(c.R.minimo) + ')</span>' : '';
+    $('tCuenta').innerHTML = '<b>' + eur(c.total) + '</b>' + (T.cesta.length ? det.join(' · ') : 'Añade platos') + bajo;
+    $('tCrear').disabled = !T.cesta.length;
+  }
+  function telMas(id, d) {
+    var x = C.carta.filter(function (c) { return c.id === id; })[0]; if (!x) return;
+    var l = T.cesta.filter(function (c) { return c.id === id; })[0];
+    if (l) l.uds = Math.max(0, Math.min(30, l.uds + d)); else if (d > 0) T.cesta.push({ id: x.id, num: x.num, nombre: x.nombre, precio: x.precio, uds: 1 });
+    T.cesta = T.cesta.filter(function (c) { return c.uds > 0; });
+    telProds(); telCesta();
+  }
+  $('telAbrir').onclick = telAbrir;
+  // Pestaña «Manual» del menú: aquí abre la ficha sin recargar; desde otra sección llega con ?manual=1
+  document.addEventListener('click', function (e) { if (e.target.closest('nav.tabs a[data-t="manual"]')) { e.preventDefault(); telAbrir(); } });
+  if (abrirManual) history.replaceState(null, '', location.pathname + (state.fecha ? '?d=' + state.fecha : ''));
+  $('telCerrar').onclick = function () { if (T && T.cesta.length && !confirm('¿Cerrar sin crear el pedido? Se pierde lo apuntado.')) return; telCerrar(); };
+  $('tTipo').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; T.tipo = b.dataset.v; T.min = T.tipo === 'domicilio' ? 30 : 20; telPintar(); };
+  $('tCuando').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; T.cuando = b.dataset.v; telPintar(); if (T.cuando === 'hora') $('tHora').focus(); };
+  $('tPago').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; T.pago = b.dataset.v; telPintar(); };
+  $('tMin').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; T.min = +b.dataset.m; telPintar(); };
+  $('tCats').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; T.cat = b.dataset.c; $('tBus').value = ''; telProds(); };
+  $('tBus').oninput = telProds;
+  $('tBus').onkeydown = function (e) { if (e.key !== 'Enter') return; e.preventDefault(); var b = $('tPrs').querySelector('.pr:not(:disabled)'); if (b) { telMas(b.dataset.p, 1); this.select(); } };
+  $('tPrs').onclick = function (e) { var b = e.target.closest('.pr'); if (b && !b.disabled) telMas(b.dataset.p, 1); };
+  $('tCesta').onclick = function (e) { var b = e.target.closest('button[data-q]'); if (!b) return; var l = T.cesta[+b.dataset.q]; if (l) telMas(l.id, +b.dataset.d); };
+  $('tDto').onchange = $('tEnv').onchange = telCesta;
+  // cliente que ya ha pedido: al escribir el teléfono se rellenan su nombre y su última dirección
+  var tCliT;
+  $('tTel').oninput = function () {
+    clearTimeout(tCliT); var v = this.value.replace(/\D/g, '');
+    if (v.length < 9) { $('tCli').hidden = true; return; }
+    tCliT = setTimeout(function () {
+      HK.api('/api/admin/pedido-telefono?tel=' + encodeURIComponent($('tTel').value)).then(function (j) {
+        var c = j.cliente; $('tCli').hidden = false;
+        if (!c) { $('tCli').className = 'ayuda'; $('tCli').textContent = 'Cliente nuevo: no hay pedidos con este teléfono.'; return; }
+        if (!$('tNom').value.trim()) $('tNom').value = c.nombre || '';
+        if (c.direccion && !$('tDir').value.trim()) { $('tDir').value = c.direccion; $('tNotas').value = c.notas_dir || ''; T.dir = { texto: c.direccion, lat: c.lat, lng: c.lng }; }
+        $('tCli').className = 'ayuda ok';
+        $('tCli').textContent = '✓ Ya ha pedido antes' + (c.entregados ? ' · ' + c.entregados + (c.entregados === 1 ? ' pedido entregado' : ' pedidos entregados') : '') + (c.direccion ? ' · última dirección: ' + c.direccion : '');
+      }).catch(function () {});
+    }, 350);
+  };
+  // dirección: sugerencias del callejero, pero se puede dejar escrita a mano
+  var tDirT;
+  $('tDir').oninput = function () {
+    T.dir = null; clearTimeout(tDirT); var q = this.value.trim();
+    if (q.length < 3) { $('tSug').innerHTML = ''; return; }
+    tDirT = setTimeout(function () {
+      fetch('/api/pedidos/direccion?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (j) {
+        T.sug = (j.resultados || []).filter(function (x) { return x.tipo !== 'calle'; });
+        $('tSug').innerHTML = T.sug.map(function (x, i) { return '<li><button type="button" data-s="' + i + '">' + esc(x.texto) + ' <small>· ' + esc(x.lugar || 'Salou') + '</small></button></li>'; }).join('');
+      }).catch(function () { $('tSug').innerHTML = ''; });
+    }, 300);
+  };
+  $('tSug').onclick = function (e) { var b = e.target.closest('button[data-s]'); if (!b) return; var x = T.sug[+b.dataset.s]; T.dir = x; $('tDir').value = x.texto; $('tSug').innerHTML = ''; $('tNotas').focus(); };
+  $('tCrear').onclick = function () {
+    var dom = T.tipo === 'domicilio', b = this;
+    if ($('tTel').value.replace(/\D/g, '').length < 9) { HK.toast('Falta el teléfono del cliente', true); return $('tTel').focus(); }
+    if ($('tNom').value.trim().length < 2) { HK.toast('Falta el nombre del cliente', true); return $('tNom').focus(); }
+    if (dom && $('tDir').value.trim().length < 4) { HK.toast('Falta la dirección', true); return $('tDir').focus(); }
+    if (T.cuando === 'hora' && !$('tHora').value) { HK.toast('Pon la hora o elige «Lo antes posible»', true); return $('tHora').focus(); }
+    var d = { tipo: T.tipo, telefono: $('tTel').value, nombre: $('tNom').value, items: T.cesta.map(function (l) { return { id: l.id, uds: l.uds }; }),
+      minutos: T.min, hora: T.cuando === 'hora' ? $('tHora').value : null, pago: T.pago, cambio: T.pago === 'efectivo' ? $('tCambio').value : null,
+      comentarios: $('tCom').value, descuento: $('tDto').checked, sin_envio: !$('tEnv').checked };
+    if (dom) { d.direccion = $('tDir').value; d.notas_dir = $('tNotas').value; if (T.dir && T.dir.texto === $('tDir').value && T.dir.lat != null) { d.lat = T.dir.lat; d.lng = T.dir.lng; } }
+    b.disabled = true; b.textContent = 'CREANDO…';
+    HK.api('/api/admin/pedido-telefono', d).then(function (j) {
+      b.disabled = false; b.textContent = 'CREAR PEDIDO';
+      if (!j.ok) return HK.toast(j.error, true);
+      telCerrar(); state.pend = null;
+      return load(null).then(function () {
+        HK.toast('Pedido #' + j.id + ' creado · ' + eur(j.total) + ' · sale por la impresora');
+        var el = $('ped-' + j.id); if (el) el.scrollIntoView({ block: 'start' });
+      });
+    }).catch(function () { b.disabled = false; b.textContent = 'CREAR PEDIDO'; });
+  };
+
   $('pausa').onclick = function () {
-    var p = !state.data.pausa;
-    HK.api('/api/admin/pedidos', { pausa: p }).then(function (j) { if (j.ok) { HK.toast(p ? 'Pedidos pausados por hoy' : 'Volvemos a coger pedidos'); load(state.fecha); } else HK.toast(j.error); }).catch(function () {});
+    var p = !state.data.pausa, b = this; b.disabled = true;
+    HK.api('/api/admin/pedidos', { pausa: p }).then(function (j) { b.disabled = false; if (j.ok) { HK.toast(p ? 'Pedidos pausados por hoy' : 'Volvemos a coger pedidos'); load(state.fecha); } else HK.toast(j.error, true); }).catch(function () { b.disabled = false; });
   };
   $('prev').onclick = function () { load(addDays(state.fecha, -1)); };
   $('next').onclick = function () { load(addDays(state.fecha, 1)); };
   $('hoy').onclick = function () { load(null); };
+  $('pick').addEventListener('click', function () { try { this.showPicker(); } catch (e) {} });
   $('pick').onchange = function () { if (this.value) load(this.value); };
   load(state.fecha);
   setInterval(function () { if (!document.hidden) load(state.fecha); }, 10000); // se refresca solo cada 10 s

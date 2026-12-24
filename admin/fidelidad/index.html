@@ -2,88 +2,292 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#141414">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Tarjetas · Panel HOKUSAI</title>
 <link rel="icon" href="/assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+JP:wght@700;900&display=swap">
-<link rel="stylesheet" href="/admin/admin.css?v=2">
-<script src="/admin/admin.js?v=2"></script>
+<link rel="apple-touch-icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Saira+Extra+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/admin/base.css?v=1">
+<link rel="stylesheet" href="/admin/panel.css?v=1">
+<script src="/admin/admin.js?v=4"></script>
+<style>
+.wrap{max-width:760px}
+.cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:1024px){.cifras{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* buscar */
+.barra{display:flex;gap:8px;margin-bottom:26px}
+.barra input{flex:1;min-width:0}
+.barra .btn{width:auto;min-height:48px;padding:0 16px;font-size:12px;letter-spacing:.06em}
+/* socios: cada uno es una comanda con sus puntos en grande y los botones en el resguardo */
+.lista{display:flex;flex-direction:column;gap:10px}
+.soc{position:relative;overflow:hidden;border:0;border-radius:14px;background:var(--tk);padding:0}
+.soc.sel{box-shadow:inset 0 0 0 2px var(--rojo)}
+.soc-top{display:flex;align-items:flex-start;gap:14px;padding:15px 14px 13px}
+.quien{flex:1;min-width:0}
+.soc h3{margin:0 0 4px;font-size:18px;line-height:1.2;font-weight:600;color:var(--txt-hi);overflow-wrap:anywhere}
+.soc p{margin:0;font-size:13.5px;line-height:1.45;color:var(--txt);overflow-wrap:anywhere}
+.soc p + p{color:var(--muted)}
+.pts{flex:none;text-align:right}
+.pts b{display:block;font:900 40px/.86 var(--disp);letter-spacing:-.005em;color:var(--txt-hi)}
+.pts small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--muted);margin-top:7px}
+.soc .resg{display:grid;gap:8px;padding:12px 14px 14px}
+.soc .tipos{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
+.tbtn{min-height:48px;padding:10px 8px;border-radius:13px}
+.tbtn.oro,.tbtn.oro:hover{background:#F3EFE8;border-color:#F3EFE8;color:var(--tinta)}
+.acc .btn,.acc .btn:hover{min-height:42px;padding:8px;border-radius:12px;font-size:12px;letter-spacing:.06em;background:none;border:1.5px solid rgba(243,239,232,.3);color:var(--txt-hi)}
+/* hojas: ficha y sumar/canjear */
+#ficha,#sellar{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.66);display:flex;align-items:flex-end;justify-content:center}
+.hoja{width:100%;max-width:560px;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:var(--s1);border:0;border-radius:18px 18px 0 0;padding:10px 18px max(22px,env(safe-area-inset-bottom))}
+.hoja::before{content:"";display:block;width:38px;height:4px;border-radius:9px;background:rgba(243,239,232,.22);margin:0 auto 16px}
+@media(min-width:620px){#ficha,#sellar{align-items:center;padding:24px}.hoja{border-radius:18px;padding:26px}.hoja::before{display:none}}
+.fcab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.fcab .etq{font-size:11.5px;letter-spacing:.12em;margin-bottom:6px}
+.hoja h2{margin:0;font:900 36px/1 var(--disp);text-transform:uppercase;color:var(--txt-hi);overflow-wrap:anywhere}
+.x{display:grid;place-items:center;flex:none;width:38px;height:38px;border:0;border-radius:50%;background:var(--s2);color:var(--txt-hi);font-size:22px;line-height:1;cursor:pointer}
+.datos{display:grid;grid-template-columns:auto 1fr;gap:0;font-size:14.5px;margin:0 0 20px;padding:4px 16px;border-radius:14px;background:var(--s2)}
+.datos dt,.datos dd{padding:11px 0;border-bottom:1.5px dashed var(--raya)}
+.datos dt:nth-last-of-type(1),.datos dd:last-child{border-bottom:0}
+.datos dt{font-size:11.5px;font-weight:600;letter-spacing:.08em;color:var(--muted);padding:13px 16px 11px 0}
+.datos dd{margin:0;color:var(--txt-hi);word-break:break-word;text-align:right}
+.datos dd a{color:var(--txt-hi)}
+.datos dd b{font:900 26px/1 var(--disp);letter-spacing:.005em}
+.hist-tit,.sub-t{display:flex;justify-content:space-between;align-items:baseline;font:900 21px/1 var(--disp);letter-spacing:.03em;text-transform:uppercase;color:var(--txt-hi);margin:24px 2px 10px}
+.hist-tit span + span{font:500 13.5px/1 var(--body);letter-spacing:0;text-transform:none;color:var(--muted)}
+.hist{list-style:none;margin:0 0 6px;padding:2px 16px;font-size:14.5px;border-radius:14px;background:var(--s2)}
+.hist li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1.5px dashed var(--raya)}
+.hist li:last-child{border-bottom:0}
+.hist .p-mas{color:var(--ok)}.hist .p-menos{color:var(--mal)}
+.hist li span small{display:block;font-size:12.5px;color:var(--muted)}
+.hist time{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.aj{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.aj input{grid-column:1/-1;height:48px;background:var(--s2);border:1px solid transparent;border-radius:13px;color:var(--txt-hi);padding:0 14px;min-width:0;outline:none}
+.aj input:focus{border-color:var(--linea2)}
+.aj .btn{min-height:46px;padding:10px 8px;font-size:12.5px;background:var(--s3);border-color:var(--s3)}
+.saldo{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:2px dashed var(--raya);padding:2px 2px 16px}
+.saldo small{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--txt);padding-bottom:6px}
+.saldo b{font:900 64px/.82 var(--disp);letter-spacing:-.005em;color:var(--rojo-hi)}
+.imp{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}
+.imp .euro{position:relative}
+.imp input{width:100%;height:64px;background:var(--s2);border:1px solid transparent;border-radius:14px;color:var(--txt-hi);padding:0 44px 0 18px;font:900 36px/1 var(--disp);outline:none}
+.imp input:focus{border-color:var(--txt-hi)}
+.imp .euro::after{content:"€";position:absolute;right:18px;top:50%;transform:translateY(-50%);font:700 26px/1 var(--num);color:var(--muted)}
+.imp .btn{width:auto;min-height:64px;padding:0 24px;border-radius:14px}
+.gana{font-size:14px;color:var(--txt);margin:10px 2px 0;min-height:20px}
+.gana b{color:var(--txt-hi)}
+.prem{display:grid;gap:8px}
+.prem button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;text-align:left;width:100%;background:var(--s2);border:1.5px solid transparent;border-radius:14px;color:var(--txt-hi);padding:13px 16px;cursor:pointer;transition:border-color .2s,background .2s}
+.prem button b{font-size:15.5px;font-weight:600}
+.prem button small{grid-column:1;font-size:13px;color:var(--muted)}
+.prem button em{grid-column:2;grid-row:1/span 2;font:900 30px/1 var(--disp);font-style:normal;color:var(--rojo-hi);white-space:nowrap}
+.prem button.ok{border-color:var(--rojo)}
+.prem button.ok small{color:var(--txt)}
+.prem button:disabled{opacity:.45;cursor:not-allowed}
+.hoja .nota{font-size:13.5px}
+.esq{display:grid;gap:10px;padding-top:2px}
+.esq i{display:block;border-radius:14px;background:var(--s1)}
+.esq i:nth-child(1){height:120px}.esq i:nth-child(2){height:48px}.esq i:nth-child(3){height:170px}.esq i:nth-child(4){height:170px}
+#panel:not([hidden]) + .esq{display:none}
+@media (hover:hover){.acc .btn:not(:disabled):hover{background:rgba(243,239,232,.08);border-color:var(--txt-hi)}.tbtn.oro:not(:disabled):hover{background:#fff;border-color:#fff}.prem button:not(:disabled):hover{border-color:var(--rojo)}.x:hover{background:var(--s3)}.aj .btn:not(:disabled):hover{background:#35312D;border-color:#35312D}}
+@media (min-width:620px){
+  .soc .resg{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 20px}
+  .soc .tipos{grid-template-columns:170px 140px}
+  .acc .btn,.acc .btn:hover{min-height:48px;padding:0 22px}
+}
+</style>
 </head>
 <body>
-<main>
-  <span class="kana">ポイントカード · TARJETAS</span>
-  <h1 class="h">Socios</h1>
-  <div class="kpis" id="kpis"></div>
-  <form class="search" id="sf" role="search">
-    <input type="search" id="q" placeholder="Nombre, teléfono, email o HK-XXXXXX" aria-label="Buscar socio">
-    <button class="btn ink" type="submit">BUSCAR</button>
-  </form>
-  <div class="clist" id="list"><p class="empty">Cargando…</p></div>
+<main class="wrap">
+  <section id="panel" hidden>
+    <div class="cifras">
+      <div><b id="s-socios">–</b><small>SOCIOS</small><em id="s-promos"></em></div>
+      <div><b id="s-puntos">–</b><small>PUNTOS SIN GASTAR</small><em>entre todos los socios</em></div>
+    </div>
+    <form class="barra" id="sf" role="search">
+      <input id="q" type="search" placeholder="Nombre, teléfono, email o HK-XXXXXX" autocomplete="off" aria-label="Buscar socio">
+      <button class="btn sec" type="submit">BUSCAR</button>
+    </form>
+    <div class="turno">SOCIOS<span>1.000 puntos por cada 10 € completos de la cuenta.</span></div>
+    <div id="lista" class="lista"></div>
+  </section>
+  <div class="esq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </main>
 
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="cn"><div class="box" id="box"></div></div>
+<!-- Ficha del cliente -->
+<div id="ficha" hidden>
+  <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="f-nombre">
+    <div class="fcab"><div><div class="etq">Ficha del cliente</div><h2 id="f-nombre"></h2></div><button type="button" class="x" id="f-cerrar" aria-label="Cerrar">×</button></div>
+    <dl class="datos" id="f-datos"></dl>
+    <div class="hist-tit"><span>Ajuste manual de puntos</span></div>
+    <div class="aj">
+      <input id="aj-puntos" type="text" inputmode="numeric" placeholder="Puntos (p. ej. 500)" aria-label="Puntos">
+      <input id="aj-nota" type="text" maxlength="80" placeholder="Motivo (opcional)" aria-label="Motivo">
+      <button type="button" class="btn sec" id="aj-mas">SUMAR</button>
+      <button type="button" class="btn sec" id="aj-menos">RESTAR</button>
+    </div>
+    <div class="hist-tit"><span>Movimientos</span><span id="f-nmov"></span></div>
+    <ul class="hist" id="f-hist"></ul>
+  </div>
+</div>
+
+<!-- Sumar compra / canjear premio -->
+<div id="sellar" hidden>
+  <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="s-nombre">
+    <div class="fcab"><div><div class="etq">Tarjeta de puntos</div><h2 id="s-nombre"></h2></div><button type="button" class="x" id="s-cerrar" aria-label="Cerrar">×</button></div>
+    <div class="saldo"><small>PUNTOS</small><b id="s-saldo">0</b></div>
+    <div class="sub-t">Sumar compra</div>
+    <form class="imp" id="imp-form" novalidate>
+      <div class="euro"><input id="imp" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Importe de la cuenta en euros"></div>
+      <button class="btn" type="submit" id="imp-btn">SUMAR</button>
+    </form>
+    <p class="gana" id="gana"></p>
+    <div class="sub-t">Canjear premio</div>
+    <div class="prem" id="s-premios"></div>
+  </div>
+</div>
 
 <script>
 (function () {
-  HK.header('fidelidad');
-  var esc = HK.esc, fmt = HK.fmt, $ = function (id) { return document.getElementById(id); }, actual = null;
+  HK.header('fidelidad', 'Tarjetas');
+  var esc = HK.esc, fmt = HK.fmt, $ = function (id) { return document.getElementById(id); };
+  var datos = [], qBusca = '', seleccionado = null;
 
+  function num(n) { var x = Math.round(Number(n) || 0); return (x < 0 ? '−' : '') + fmt(Math.abs(x)); }
+  function euros(n) { return (Math.round(Number(n) * 100) / 100).toFixed(2).replace('.', ',') + ' €'; }
+  function leerImporte(v) { var x = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(x) ? x : 0; }
+  // Igual que el servidor: 1.000 puntos por cada 10 € completos
+  function puntosDe(e) { return e > 0 ? Math.floor(e / 10) * 1000 : 0; }
+  function fecha(s) { if (!s) return '–'; var d = new Date(String(s).replace(' ', 'T') + 'Z'); if (isNaN(d)) return esc(s); return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); }
+
+  // ---------- lista de socios ----------
   function buscar() {
-    HK.api('/api/admin/clientes?q=' + encodeURIComponent($('q').value.trim())).then(function (j) {
-      if (!j.ok) return;
-      $('kpis').innerHTML = '<div class="kpi hl"><b>' + fmt(j.total) + '</b><span>Socios</span></div>' +
-        '<div class="kpi"><b>' + fmt(j.puntosVivos) + '</b><span>Puntos sin gastar</span></div>' +
-        '<div class="kpi"><b>' + fmt(j.conPromos) + '</b><span>Aceptan promociones</span></div>';
-      $('list').innerHTML = j.clientes.length ? j.clientes.map(function (c) {
-        return '<button class="cli" type="button" data-id="' + c.id + '"><span><b>' + esc(c.nombre) + '</b><br><small class="muted">' + esc(c.codigo) + ' · ' + esc(c.telefono) + ' · ' + esc(c.rango.jp) + ' ' + esc(c.rango.nombre) + '</small></span><span class="pts">' + fmt(c.puntos) + '</span></button>';
-      }).join('') : '<p class="empty">No hay socios que coincidan.</p>';
+    return HK.api('/api/admin/clientes?q=' + encodeURIComponent(qBusca)).then(function (j) {
+      if (!j.ok) return HK.toast(j.error || 'No se pudo cargar', true);
+      $('panel').hidden = false;
+      $('s-socios').textContent = fmt(j.total);
+      $('s-promos').textContent = fmt(j.conPromos) + (j.conPromos === 1 ? ' acepta promociones' : ' aceptan promociones');
+      $('s-puntos').textContent = fmt(j.puntosVivos);
+      datos = j.clientes;
+      pintar();
     }).catch(function () {});
   }
+  function pintar() {
+    if (!datos.length) { $('lista').innerHTML = '<div class="vacio">' + (qBusca ? 'Nadie coincide con «' + esc(qBusca) + '».' : 'Todavía no hay socios.') + '</div>'; return; }
+    $('lista').innerHTML = datos.map(function (c) {
+      return '<div class="soc' + (seleccionado === c.id ? ' sel' : '') + '" data-id="' + c.id + '">' +
+        '<div class="soc-top"><div class="quien"><h3>' + esc(c.nombre) + '</h3>' +
+        '<p>' + esc(c.telefono) + ' · ' + esc(c.codigo) + '</p><p>Rango ' + esc(c.rango.nombre) + (c.rango.sub ? ' · ' + esc(c.rango.sub) : '') + '</p></div>' +
+        '<div class="pts"><b>' + fmt(c.puntos) + '</b><small>PUNTOS</small></div></div>' +
+        '<div class="resg"><div class="tipos"><button class="btn tbtn" type="button" data-a="sumar">+ PUNTOS</button><button class="btn tbtn oro" type="button" data-a="canjear"' + (c.puntos > 0 ? '' : ' disabled') + '>CANJEAR</button></div>' +
+        '<div class="acc"><button class="btn sec" type="button" data-a="ficha">FICHA</button></div></div>' +
+      '</div>';
+    }).join('');
+  }
+  $('lista').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-a]'); if (!b) return;
+    var id = Number(b.closest('.soc').dataset.id);
+    if (b.dataset.a === 'ficha') abrirFicha(id); else abrirPuntos(id, b.dataset.a === 'sumar');
+  });
+  var tb;
+  $('q').addEventListener('input', function () { clearTimeout(tb); tb = setTimeout(function () { qBusca = $('q').value.trim(); buscar(); }, 250); });
+  $('sf').onsubmit = function (e) { e.preventDefault(); clearTimeout(tb); qBusca = $('q').value.trim(); buscar(); };
 
-  function abrir(id) {
-    HK.api('/api/admin/clientes?id=' + id).then(function (j) {
-      if (!j.ok) return HK.toast(j.error);
-      actual = j; var c = j.cliente;
-      $('box').innerHTML =
-        '<div class="row" style="justify-content:space-between"><span class="kana">' + esc(c.rango.jp) + ' · ' + esc(c.rango.nombre.toUpperCase()) + '</span><button class="btn sm" type="button" id="cerrar">CERRAR ✕</button></div>' +
-        '<h2 id="cn">' + esc(c.nombre) + '</h2>' +
-        '<p style="margin:6px 0 12px">' + esc(c.codigo) + ' · <a href="tel:' + esc(c.telefono) + '">' + esc(c.telefono) + '</a> · ' + esc(c.email) + (c.promos ? ' · ✉️ promos' : '') + '</p>' +
-        '<div class="kpis"><div class="kpi hl"><b>' + fmt(c.puntos) + '</b><span>Puntos</span></div><div class="kpi"><b>' + fmt(c.total) + '</b><span>Ganados en total</span></div></div>' +
-        '<div class="panel" style="box-shadow:4px 4px 0 var(--ink);margin-bottom:14px"><h3>Sumar compra</h3><p class="sub">1.000 puntos por cada 10 € completos.</p>' +
-          '<form class="row" id="fs"><input type="text" inputmode="decimal" id="imp" placeholder="Importe €  (ej. 45,90)" style="flex:1"><button class="btn green" type="submit">➕ SUMAR</button></form></div>' +
-        '<div class="panel" style="box-shadow:4px 4px 0 var(--ink);margin-bottom:14px"><h3>Canjear premio</h3><div class="row" style="margin-top:8px">' +
-          j.premios.map(function (p) { return '<button class="btn ' + (c.puntos >= p.puntos ? 'yellow' : '') + '" type="button" data-premio="' + p.id + '"' + (c.puntos >= p.puntos ? '' : ' disabled') + '>🎁 ' + esc(p.nombre) + ' · ' + fmt(p.puntos) + '</button>'; }).join('') +
-        '</div></div>' +
-        '<details style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:700">Ajuste manual de puntos</summary>' +
-          '<form class="row" id="fa" style="margin-top:8px"><input type="number" id="ap" placeholder="+500 o -500" style="width:130px"><input type="text" id="am" placeholder="Motivo" style="flex:1"><button class="btn" type="submit">GUARDAR</button></form></details>' +
-        '<h3 style="font:400 22px Anton,sans-serif;margin:16px 0 4px">MOVIMIENTOS</h3>' +
-        (j.movimientos.length ? j.movimientos.map(function (m) {
-          return '<div class="mv"><span>' + esc(m.concepto) + (m.importe ? ' · ' + Number(m.importe).toFixed(2).replace('.', ',') + ' €' : '') + '<br><small class="muted">' + esc(m.creado) + ' · ' + esc(m.staff || '') + '</small></span><b class="' + (m.puntos >= 0 ? 'pos' : 'neg') + '">' + (m.puntos >= 0 ? '+' : '') + fmt(m.puntos) + '</b></div>';
-        }).join('') : '<p class="muted">Sin movimientos.</p>');
-      $('sheet').classList.add('on');
-      $('cerrar').onclick = cerrar;
-      $('fs').onsubmit = function (e) { e.preventDefault(); accion({ accion: 'sumar', importe: $('imp').value }); };
-      $('fa').onsubmit = function (e) { e.preventDefault(); accion({ accion: 'ajustar', puntos: $('ap').value, motivo: $('am').value }); };
-    }).catch(function () {});
-  }
+  // Acción sobre la tarjeta: sumar (por importe), canjear (premio) o ajustar (corrección)
   function accion(d) {
-    d.id = actual.cliente.id;
-    HK.api('/api/admin/clientes', d).then(function (j) {
-      if (!j.ok) return HK.toast(j.error);
-      HK.toast(j.mensaje); abrir(d.id); buscar();
+    seleccionado = d.id;
+    return HK.api('/api/admin/clientes', d).then(function (j) {
+      if (!j.ok) { HK.toast(j.error || 'No se pudo guardar', true); return false; }
+      HK.toast(j.mensaje); if (navigator.vibrate) navigator.vibrate(60);
+      buscar(); return true;
+    }).catch(function () { return false; });
+  }
+
+  // ---------- sumar compra / canjear ----------
+  var actual = null;
+  function verGana() {
+    var e = leerImporte($('imp').value), p = puntosDe(e);
+    $('gana').innerHTML = !e ? 'Escribe el total de la cuenta.' : p ? 'Suma <b>' + fmt(p) + ' puntos</b> por ' + euros(e) + '.' : 'Con menos de 10 € no se suman puntos.';
+    $('imp-btn').disabled = !p;
+  }
+  function abrirPuntos(id, enfocar) {
+    HK.api('/api/admin/clientes?id=' + id).then(function (j) {
+      if (!j.ok) return HK.toast(j.error || 'No se pudo abrir', true);
+      var c = j.cliente; actual = c;
+      $('s-nombre').textContent = c.nombre; $('s-saldo').textContent = fmt(c.puntos);
+      $('imp').value = ''; verGana();
+      $('s-premios').innerHTML = j.premios.map(function (p) {
+        var ok = c.puntos >= p.puntos;
+        return '<button type="button" data-p="' + esc(p.id) + '" data-n="' + esc(p.nombre) + '" data-pt="' + p.puntos + '"' + (ok ? ' class="ok"' : ' disabled') + '><b>' + esc(p.nombre) + '</b><em>' + fmt(p.puntos) + '</em>' +
+          '<small>' + (ok ? esc(p.nota || 'Pulsa para canjear') : 'Le faltan ' + fmt(p.puntos - c.puntos) + ' puntos') + '</small></button>';
+      }).join('');
+      $('sellar').hidden = false;
+      if (enfocar) setTimeout(function () { $('imp').focus(); }, 60);
     }).catch(function () {});
   }
-  function cerrar() { $('sheet').classList.remove('on'); actual = null; }
+  function cerrarPuntos() { $('sellar').hidden = true; actual = null; }
+  $('s-cerrar').onclick = cerrarPuntos;
+  $('sellar').addEventListener('click', function (e) { if (e.target === $('sellar')) cerrarPuntos(); });
+  $('imp').addEventListener('input', verGana);
+  $('imp-form').addEventListener('submit', function (e) {
+    e.preventDefault(); if (!actual || !puntosDe(leerImporte($('imp').value))) return;
+    $('imp-btn').disabled = true;
+    accion({ id: actual.id, accion: 'sumar', importe: $('imp').value }).then(function (ok) { if (ok) cerrarPuntos(); else verGana(); });
+  });
+  $('s-premios').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-p]'); if (!b || b.disabled || !actual) return;
+    if (!confirm('¿Canjear «' + b.dataset.n + '» de ' + actual.nombre + ' por ' + fmt(b.dataset.pt) + ' puntos?')) return;
+    b.disabled = true;
+    accion({ id: actual.id, accion: 'canjear', premio: b.dataset.p }).then(function (ok) { if (ok) cerrarPuntos(); else b.disabled = false; });
+  });
 
-  $('sf').onsubmit = function (e) { e.preventDefault(); buscar(); };
-  $('list').onclick = function (e) { var b = e.target.closest('[data-id]'); if (b) abrir(b.dataset.id); };
-  $('box').addEventListener('click', function (e) { var b = e.target.closest('[data-premio]'); if (b && !b.disabled) accion({ accion: 'canjear', premio: b.dataset.premio }); });
-  $('sheet').onclick = function (e) { if (e.target === this) cerrar(); };
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrar(); });
+  // ---------- ficha del cliente ----------
+  var fichaId = null;
+  function abrirFicha(id) {
+    HK.api('/api/admin/clientes?id=' + id).then(function (j) {
+      if (!j.ok) return HK.toast(j.error || 'No se pudo abrir', true);
+      var c = j.cliente, mov = j.movimientos || [];
+      fichaId = c.id;
+      $('f-nombre').textContent = c.nombre;
+      var fila = function (k, v) { return '<dt>' + k + '</dt><dd>' + v + '</dd>'; };
+      $('f-datos').innerHTML =
+        fila('PUNTOS', '<b>' + fmt(c.puntos) + '</b>') +
+        fila('GANADOS', fmt(c.total) + ' en total') +
+        fila('RANGO', esc(c.rango.nombre) + (c.rango.sub ? ' · ' + esc(c.rango.sub) : '')) +
+        fila('TELÉFONO', '<a href="tel:' + esc(c.telefono) + '">' + esc(c.telefono) + '</a>') +
+        fila('EMAIL', c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '–') +
+        fila('CÓDIGO', esc(c.codigo)) +
+        fila('ALTA', fecha(c.creada)) +
+        fila('PROMOS', c.promos ? 'Sí' : 'No');
+      $('aj-puntos').value = ''; $('aj-nota').value = '';
+      $('f-nmov').textContent = mov.length ? String(mov.length) : '';
+      $('f-hist').innerHTML = mov.length ? mov.map(function (m) {
+        var det = [m.importe ? 'Cuenta de ' + euros(m.importe) : '', m.staff || ''].filter(Boolean).join(' · ');
+        return '<li><span class="' + (m.puntos >= 0 ? 'p-mas' : 'p-menos') + '">' + (m.puntos >= 0 ? '+' : '') + num(m.puntos) + ' puntos<small>' + esc(m.concepto) + (det ? ' · ' + esc(det) : '') + '</small></span><time>' + fecha(m.creado) + '</time></li>';
+      }).join('') : '<li><span style="color:var(--muted)">Sin movimientos.</span></li>';
+      $('ficha').hidden = false;
+    }).catch(function () {});
+  }
+  function cerrarFicha() { $('ficha').hidden = true; fichaId = null; }
+  $('f-cerrar').onclick = cerrarFicha;
+  $('ficha').addEventListener('click', function (e) { if (e.target === $('ficha')) cerrarFicha(); });
+  function ajustar(signo) {
+    var n = Math.abs(parseInt(String($('aj-puntos').value).replace(/\D/g, ''), 10)) || 0, id = fichaId;
+    if (!n) { HK.toast('Escribe cuántos puntos sumar o restar.', true); $('aj-puntos').focus(); return; }
+    if (!confirm((signo > 0 ? '¿Sumar ' : '¿Restar ') + fmt(n) + ' puntos a ' + $('f-nombre').textContent + '?')) return;
+    accion({ id: id, accion: 'ajustar', puntos: signo * n, motivo: $('aj-nota').value }).then(function (ok) { if (ok) abrirFicha(id); });
+  }
+  $('aj-mas').onclick = function () { ajustar(1); };
+  $('aj-menos').onclick = function () { ajustar(-1); };
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!$('ficha').hidden) cerrarFicha(); else if (!$('sellar').hidden) cerrarPuntos();
+  });
   buscar();
 })();
 </script>

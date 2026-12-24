@@ -181,6 +181,8 @@ export function horario(now, pausa) {
 // ── Textos ─────────────────────────────────────────────────
 const ESTADO_TG = { pendiente: '⏳ Pendiente', aceptado: '✅ ACEPTADO', listo: '🥡 LISTO PARA RECOGER', entregado: '✔️ ENTREGADO', rechazado: '❌ RECHAZADO', cancelado: '🚫 CANCELADO POR EL CLIENTE' };
 export const esDom = p => p.tipo === 'domicilio';
+// Pedido apuntado por el personal cuando el cliente llama (panel → Pedidos → «Pedido por teléfono»): su token empieza por «tel-»
+export const porTelefono = p => String(p.token || '').startsWith('tel-');
 const pagoTxt = p => p.pago === 'tarjeta' ? 'Tarjeta' + (esDom(p) ? ' (llevar datáfono)' : '')
   : 'Efectivo' + (p.cambio && p.cambio > p.total ? ` · paga con ${eur(p.cambio)} → cambio ${eur(p.cambio - p.total)}` : '');
 // «2 × 161. Uramaki salmón y aguacate»: el número de carta con punto, para no confundirlo con la cantidad
@@ -195,7 +197,7 @@ export function textoPedido(p) {
   const dom = esDom(p);
   const mapa = dom && p.lat ? `https://www.google.com/maps/search/?api=1&amp;query=${p.lat},${p.lng}` : '';
   const estado = p.estado === 'listo' && dom ? '🛵 EN REPARTO' : ESTADO_TG[p.estado] || p.estado;
-  return `${dom ? '🛵' : '🥡'} <b>Pedido #${p.id} · ${dom ? 'A DOMICILIO' : 'PARA RECOGER'}</b>\n\n` +
+  return (porTelefono(p) ? '📞 <b>POR TELÉFONO</b> · lo apuntó el local\n' : '') + `${dom ? '🛵' : '🥡'} <b>Pedido #${p.id} · ${dom ? 'A DOMICILIO' : 'PARA RECOGER'}</b>\n\n` +
     `👤 <b>Nombre:</b> ${esc(p.nombre)}\n` +
     `📞 <b>Teléfono:</b> ${esc(telefonoTxt(p.telefono))}\n` +
     (p.email ? `📧 <b>Email:</b> ${esc(p.email)}\n` : '') +
@@ -323,6 +325,7 @@ export function ticketLineas(p, ancho = 48) {
   texto('HOKUSAI SUSHI', { c: 1, n: 1 });
   texto(dom ? 'A DOMICILIO' : 'PARA RECOGER', { c: 1, g: 1, n: 1 });
   texto(`PEDIDO #${p.id}`, { c: 1, g: 1, n: 1 });
+  if (porTelefono(p)) texto('POR TELEFONO', { c: 1, n: 1 });
   L.push('-');
   const cuando = p.hora_lista || p.hora;
   texto((dom ? 'ENTREGA ' : 'RECOGIDA ') + (cuando || 'YA'), { g: 1, n: 1 });

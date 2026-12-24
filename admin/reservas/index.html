@@ -2,137 +2,324 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#141414">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Reservas · Panel HOKUSAI</title>
 <link rel="icon" href="/assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+JP:wght@700;900&display=swap">
-<link rel="stylesheet" href="/admin/admin.css?v=2">
-<script src="/admin/admin.js?v=2"></script>
+<link rel="apple-touch-icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Saira+Extra+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/admin/base.css?v=1">
+<link rel="stylesheet" href="/admin/panel.css?v=1">
+<script src="/admin/admin.js?v=4"></script>
+<style>
+.wrap{max-width:760px}
+/* mes, botones de día y tira de la semana */
+.mes{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+.mes b{font-size:15px;font-weight:600;color:var(--txt-hi)}
+.mes-acc{display:flex;align-items:center;gap:6px}
+.mes-acc button,.mes-acc .cal{position:relative;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:var(--s1);color:var(--txt-hi);cursor:pointer;transition:background .2s,transform .2s var(--sal)}
+.mes-acc button:active,.mes-acc .cal:active{transform:scale(.92)}
+.mes-acc svg{width:19px;height:19px}
+.mes-acc .hoy{width:auto;padding:0 15px;border-radius:99px;font-size:12.5px;font-weight:600;letter-spacing:.06em;color:var(--rojo-hi)}
+.mes-acc .hoy.ya{color:var(--muted)}
+.cal input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;color-scheme:dark;border:0;padding:0}
+.cal:focus-within{outline:2px solid var(--rojo);outline-offset:3px}
+.cal2{margin-bottom:14px}
+.dia-info{margin:6px 0 16px}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.semana button{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 0 14px;border:0;border-radius:14px;background:none;color:var(--txt);cursor:pointer;transition:background .25s var(--sal),color .2s,transform .2s var(--sal)}
+.semana button:active{transform:scale(.94)}
+.semana small{font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--muted)}
+.semana b{font:600 25px/1 var(--num);letter-spacing:.01em;color:var(--txt-hi)}
+.semana .pasado b{color:var(--muted)}
+.semana .es-hoy b,.semana .es-hoy small{color:var(--rojo-hi)}
+.semana i{position:absolute;bottom:6px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--txt-hi)}
+.semana button[aria-pressed="true"]{background:var(--rojo)}
+.semana button[aria-pressed="true"] b,.semana button[aria-pressed="true"] small{color:var(--tinta)}
+.semana button[aria-pressed="true"] i{background:var(--tinta)}
+/* el día, en grande */
+.titdia{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 12px;margin:0;font:900 clamp(46px,14.6vw,58px)/.9 var(--disp);text-transform:uppercase;letter-spacing:.005em;color:var(--txt-hi)}
+.titdia em{font:900 19px/1 var(--disp);font-style:normal;letter-spacing:.06em;background:var(--rojo);color:var(--tinta);padding:6px 9px 4px;border-radius:7px;margin-bottom:.13em}
+.resumen{margin-top:9px;font-size:15px;color:var(--txt)}
+.resumen b{color:var(--txt-hi);font-weight:600}
+/* por confirmar: barra roja (este día) y otros días */
+.cola{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;padding:11px 12px 11px 16px;border-radius:14px;background:var(--rojo);color:var(--tinta);font-size:15.5px;font-weight:600;line-height:1.3}
+.cola .n{flex:1 1 auto;display:flex;align-items:center;gap:10px;min-height:34px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cola .n b{font:700 33px/.8 var(--num);letter-spacing:.01em}
+.cola [data-ir]{border:0;border-radius:99px;background:rgba(10,10,10,.16);color:var(--tinta);font:600 13px/1 var(--body);padding:9px 12px;cursor:pointer;white-space:nowrap}
+.cola [data-ir] b{font-weight:700;margin-left:6px}
+.cola.otros{background:var(--s1);color:var(--txt-hi);font-size:14px;font-weight:500}
+.cola.otros span{flex:1 1 auto}
+.cola.otros [data-ir]{background:var(--rojo)}
+/* horas de reserva */
+.cier{border:0;background:var(--s1);border-radius:14px;margin-bottom:22px}
+.cier summary{list-style:none;cursor:pointer;padding:15px 14px 15px 16px;display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--txt-hi)}
+.cier summary::-webkit-details-marker{display:none}
+.cier summary b{flex:1;font-weight:600}
+.cier summary span{font-size:13.5px;color:var(--muted)}
+.cier summary span.hay{color:var(--mal)}
+.cier summary::after{content:"";width:18px;height:18px;flex:none;transition:transform .3s var(--sal);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23928C82' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/18px no-repeat}
+.cier[open] summary::after{transform:rotate(180deg)}
+.cier .in{padding:0 14px 14px}
+.cier .nota{font-size:13.5px;margin:0 0 4px;line-height:1.5}
+.cier .tt{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--muted);margin:16px 0 8px}
+.cier .tt button,.cier .todo button{background:var(--s2);border:0;border-radius:99px;color:var(--txt-hi);padding:8px 12px;font-size:11.5px;font-weight:600;letter-spacing:.05em;cursor:pointer}
+.hrs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hrs button{background:var(--s2);border:0;border-radius:12px;color:var(--txt-hi);padding:11px 0;font:600 19px/1 var(--num);letter-spacing:.02em;cursor:pointer;transition:background .2s,color .2s}
+.hrs button.off{background:var(--mal-t);color:var(--mal);text-decoration:line-through}
+.hrs button:disabled,.cier button:disabled{opacity:.45}
+.cier .todo{display:flex;gap:8px;margin-top:14px}.cier .todo button{flex:1;padding:13px 8px;border-radius:12px}
+/* turnos */
+.turno{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 10px;font:900 25px/1 var(--disp);letter-spacing:.02em;text-transform:uppercase;color:var(--txt-hi)}
+.turno span{font:500 14px/1 var(--body);letter-spacing:0;text-transform:none;color:var(--txt)}
+.tur{margin-bottom:24px}
+/* cada reserva es una comanda: papel oscuro, hora grande y resguardo con los botones */
+.res{--pap:#1C1A18;--tin:#F3EFE8;--tin2:#BDB7AD;--raya:rgba(243,239,232,.2);position:relative;overflow:hidden;border:0;border-radius:14px;padding:0;margin-bottom:10px;background:var(--pap);color:var(--tin)}
+.res.llego{--pap:#121110;--tin2:#928C82}
+.res.cancelada,.res.no_vino,.res.rechazada{--pap:transparent;--tin:#BDB7AD;--tin2:#928C82;--raya:rgba(243,239,232,.2);opacity:1;outline:1.5px dashed rgba(243,239,232,.24);outline-offset:-1.5px}
+.band{padding:8px 14px 7px;background:var(--rojo);color:var(--tinta);font:900 16px/1 var(--disp);letter-spacing:.07em;text-transform:uppercase}
+.cabeza{display:flex;align-items:flex-start;gap:14px;padding:14px 14px 13px}
+.res .h{flex:none;width:86px;min-width:0;font:inherit;color:inherit}
+.res .h b{display:block;font:900 43px/.86 var(--disp);letter-spacing:-.005em;color:var(--tin)}
+.res .h span{display:block;margin-top:7px;font-size:14px;font-weight:700;color:var(--tin)}
+.res.cancelada .h b,.res.no_vino .h b,.res.rechazada .h b{text-decoration:line-through;text-decoration-thickness:3px}
+.quien{flex:1;min-width:0;padding-top:1px}
+.res h3{margin:0 0 2px;font-size:18px;line-height:1.2;font-weight:600;color:var(--tin);overflow-wrap:anywhere}
+.res p{margin:0;font-size:14px;color:var(--tin2);line-height:1.45}
+.chip{float:right;margin:3px 0 4px 8px;padding:0;border:0;font-size:11px;font-weight:700;letter-spacing:.06em;white-space:nowrap;background:none}
+.e-confirmada{color:var(--ok)}.e-confirmada::before{content:"✓ "}
+.e-llego{padding:5px 10px;margin-top:0;background:#F3EFE8;color:var(--tinta)}
+.e-cancelada,.e-rechazada{color:var(--mal)}.e-no_vino{color:var(--tin)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tag{font-size:11px;font-weight:700;padding:4px 9px;background:#F3EFE8;color:var(--tinta);letter-spacing:.06em}
+.res.cancelada .tag,.res.no_vino .tag,.res.rechazada .tag{background:var(--s3);color:var(--txt-hi)}
+.tag.cli,.res.cancelada .tag.cli{background:var(--rojo);color:var(--tinta)}
+.res .coment{margin-top:8px;padding:0;border-radius:0;background:none;color:var(--tin);font-style:italic}
+.contacto{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:13.5px;color:var(--tin2);min-width:0}
+.contacto .tel{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 11px;border-radius:99px;background:rgba(243,239,232,.1);color:var(--tin);font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums}
+.res.cancelada .contacto .tel,.res.no_vino .contacto .tel,.res.rechazada .contacto .tel{background:var(--s2)}
+.contacto .tel svg{width:15px;height:15px;color:var(--ok)}
+.contacto span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc{position:relative;display:flex;gap:8px;margin:0;padding:12px 14px 14px;border-top:2px dashed var(--raya)}
+.acc::before,.acc::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--bg)}
+.acc::before{left:-8px}.acc::after{right:-8px}
+.res.cancelada .acc::before,.res.cancelada .acc::after,.res.no_vino .acc::before,.res.no_vino .acc::after,.res.rechazada .acc::before,.res.rechazada .acc::after{display:none}
+.acc .btn{width:auto;flex:1 1 0;min-width:0;min-height:46px;padding:10px 6px;border-radius:13px;font-size:12.5px;letter-spacing:.06em}
+.acc .btn.sec,.acc .btn.sec:hover{background:none;border:1.5px solid rgba(243,239,232,.36);color:var(--tin)}
+.acc .btn.oro,.acc .btn.oro:hover{background:#F3EFE8;border-color:#F3EFE8;color:var(--tinta)}
+.acc .btn[data-a="cancelar"]{color:var(--mal)}
+.res.cancelada .acc .btn.sec,.res.no_vino .acc .btn.sec,.res.rechazada .acc .btn.sec{border-color:rgba(243,239,232,.4);color:var(--txt-hi)}
+.acc .btn[data-a="confirmar"]:not(.sec){flex-grow:1.7}
+.acc .btn[data-a="llego"]{flex-grow:1.3}
+#lista .vacio{background:none;border:1.5px dashed rgba(243,239,232,.24);border-radius:14px}
+/* mientras carga */
+.esq{display:grid;gap:10px;padding-top:6px}
+.esq i{display:block;border-radius:20px;background:var(--s1);}
+.esq i:nth-child(1){height:86px}.esq i:nth-child(2){height:54px;animation-delay:.12s}.esq i:nth-child(3){height:150px;animation-delay:.24s}.esq i:nth-child(4){height:150px;animation-delay:.36s}
+#panel:not([hidden]) ~ .esq{display:none}
+@media (hover:hover){
+  .mes-acc button:hover,.mes-acc .cal:hover{background:var(--s2)}
+  .semana button:not([aria-pressed="true"]):hover{background:var(--s1)}
+  .hrs button:not(.off):hover,.cier .tt button:hover,.cier .todo button:not(:disabled):hover{background:var(--s3)}
+  .contacto .tel:hover{background:rgba(243,239,232,.18)}
+  .res.cancelada .contacto .tel:hover,.res.no_vino .contacto .tel:hover{background:var(--s3)}
+  .cola [data-ir]:hover{background:rgba(10,10,10,.28)}
+  .cola.otros [data-ir]:hover{background:var(--rojo-hi)}
+  .acc .btn.sec:not(:disabled):hover{background:rgba(243,239,232,.08);border-color:var(--tin)}
+  .acc .btn.oro:not(:disabled):hover{background:#fff;border-color:#fff}
+  .res.cancelada .acc .btn.sec:not(:disabled):hover,.res.no_vino .acc .btn.sec:not(:disabled):hover{background:var(--s2);border-color:var(--txt-hi)}
+}
+@media (min-width:1024px){
+  .cal2{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);grid-template-areas:"mes info" "sem info";gap:0 44px;align-items:start;margin-bottom:18px}
+  .cal2 .mes{grid-area:mes}.cal2 .semana{grid-area:sem}
+  .cal2 .dia-info{grid-area:info;margin:0;padding-top:2px}
+  .titdia{font-size:76px}
+  #lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:0 24px;align-items:start}
+  #lista .vacio{grid-column:1/-1}
+  .res:has(.btn.sec:only-child) .acc .btn{flex:0 1 170px}
+}
+@media (prefers-reduced-motion:reduce){.esq i,#lista.entra .res{animation:none}}
+/* día cerrado (martes) */
+.cerrado{margin-bottom:10px;padding:13px 16px;border-radius:14px;background:var(--mal-t);color:#FBD3D6;font-size:14.5px;font-weight:500}
+</style>
 </head>
 <body>
-<main>
-  <span class="kana">ヨヤク · RESERVAS</span>
-  <div class="daybar">
-    <button class="btn" type="button" id="prev" aria-label="Día anterior">‹</button>
-    <div class="day" id="day">…</div>
-    <button class="btn" type="button" id="next" aria-label="Día siguiente">›</button>
-    <button class="btn ink" type="button" id="hoy">HOY</button>
-    <input type="date" id="pick" aria-label="Elegir día">
-  </div>
-  <div id="alert"></div>
-  <div class="kpis" id="kpis"></div>
-  <div id="list"><p class="empty">Cargando…</p></div>
-
-  <details class="hrs" id="hrsBox">
-    <summary>HORAS DE RESERVA · <span id="hrsTxt"></span></summary>
-    <p class="muted" style="margin:8px 0">Toca una hora para cerrarla o abrirla. Las horas cerradas no se pueden reservar desde la web.</p>
-    <div id="turns"></div>
-    <div class="row" style="margin-top:12px">
-      <button class="btn sm" type="button" data-all="1">CERRAR TODO EL DÍA</button>
-      <button class="btn sm" type="button" data-all="0">ABRIR TODO</button>
+<main class="wrap">
+  <section id="panel" hidden>
+    <div class="cal2">
+      <div class="mes">
+        <b id="mes"></b>
+        <div class="mes-acc">
+          <button type="button" id="hoy" class="hoy">HOY</button>
+          <button type="button" id="ant" aria-label="Día anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+          <button type="button" id="sig" aria-label="Día siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+          <label class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.2"/><path d="M3.5 10.2h17M8 3v3.6M16 3v3.6"/></svg><input type="date" id="fecha" aria-label="Día"></label>
+        </div>
+      </div>
+      <div class="dia-info">
+        <h2 class="titdia" id="titdia"></h2>
+        <div class="resumen" id="resumen"></div>
+      </div>
+      <div class="semana" id="semana"></div>
     </div>
-  </details>
+    <div id="avisos"></div>
+    <details class="cier" id="cier"><summary><b>Horas de reserva</b><span id="cier-res"></span></summary><div class="in" id="cier-in"></div></details>
+    <div id="lista"></div>
+  </section>
+  <div class="esq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </main>
 <script>
-(function () {
-  HK.header('reservas');
-  var esc = HK.esc, state = { fecha: new URLSearchParams(location.search).get('d') || null, data: null };
-  var TXT = { pendiente: 'PENDIENTE', confirmada: 'CONFIRMADA', rechazada: 'RECHAZADA', cancelada: 'CANCELADA POR EL CLIENTE', llego: 'HA LLEGADO', no_vino: 'NO VINO' };
-  var $ = function (id) { return document.getElementById(id); };
-  function addDays(f, n) { var d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+(function(){
+  HK.header('reservas', 'Reservas');
+  var $ = function(id){ return document.getElementById(id); }, esc = HK.esc;
+  var ESTADO = { pendiente: 'PENDIENTE', confirmada: 'CONFIRMADA', rechazada: 'RECHAZADA', cancelada: 'CANCELADA', llego: 'HA LLEGADO', no_vino: 'NO VINO' };
+  var HECHO = { confirmar: 'Confirmada', cancelar: 'Rechazada', llego: 'Ha llegado', no_vino: 'No vino', deshacer: 'Deshecho' };
+  var fechaSel = new URLSearchParams(location.search).get('d') || null, D = null, conocidas = null, pintada = null, orden = 0;
+  var INACTIVA = ['cancelada', 'rechazada', 'no_vino'];
 
-  function load(f) {
-    HK.api('/api/admin/reservas' + (f ? '?fecha=' + f : '')).then(function (j) {
-      if (!j.ok) { $('list').innerHTML = '<p class="empty">' + esc(j.error) + '</p>'; return; }
-      state.data = j; state.fecha = j.fecha;
+  function fechaDe(fe){ var p = fe.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
+  function largo(fe){ return fechaDe(fe).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }); }
+  function corto(fe){ return fechaDe(fe).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', ''); }
+  function mover(fe, n){ var d = fechaDe(fe); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+
+  function cargar(){
+    return HK.api('/api/admin/reservas' + (fechaSel ? '?fecha=' + fechaSel : '')).then(function(j){
+      if (!j.ok) { HK.toast(j.error || 'No se pudo cargar', true); return; }
+      D = j; fechaSel = j.fecha; $('panel').hidden = false;
       history.replaceState(null, '', j.fecha === j.hoy ? location.pathname : '?d=' + j.fecha);
-      render();
-    }).catch(function () {});
+      // aviso de reservas nuevas mientras el panel está abierto
+      var ids = j.reservas.map(function(r){ return r.id; });
+      if (conocidas && conocidas.fecha === fechaSel) { var nuevas = ids.filter(function(id){ return conocidas.ids.indexOf(id) < 0; }); if (nuevas.length) { HK.toast('Nueva reserva (' + nuevas.length + ')'); if (navigator.vibrate) navigator.vibrate([80,60,80]); } }
+      conocidas = { fecha: fechaSel, ids: ids };
+      pintar(); pintarCierres();
+    });
   }
 
-  function render() {
-    var j = state.data, r = j.resumen;
-    var rel = j.fecha === j.hoy ? 'Hoy · ' : j.fecha === addDays(j.hoy, 1) ? 'Mañana · ' : '';
-    $('day').textContent = rel + j.fechaTxt; $('pick').value = j.fecha;
-    $('alert').innerHTML = (j.martes ? '<div class="alert">Ese día el restaurante está cerrado.</div>' : '') +
-      (j.otrasPendientes.length ? '<div class="alert">Pendientes de confirmar en otros días: ' + j.otrasPendientes.map(function (o) { return '<a href="?d=' + o.fecha + '" data-go="' + o.fecha + '">' + esc(o.fechaTxt) + ' (' + o.n + ')</a>'; }).join(' · ') + '</div>' : '');
-    $('kpis').innerHTML =
-      '<div class="kpi hl"><b>' + r.personas + '</b><span>Personas</span></div>' +
-      '<div class="kpi"><b>' + r.mediodia + '</b><span>Mediodía</span></div>' +
-      '<div class="kpi"><b>' + r.noche + '</b><span>Noche</span></div>' +
-      '<div class="kpi"' + (r.pendientes ? ' style="background:var(--orange)"' : '') + '><b>' + r.pendientes + '</b><span>Por confirmar</span></div>';
-
-    if (!j.reservas.length) $('list').innerHTML = '<p class="empty">No hay reservas este día.</p>';
-    else {
-      var html = '', hora = '';
-      j.reservas.forEach(function (x) {
-        if (x.hora !== hora) {
-          hora = x.hora;
-          var pax = j.reservas.filter(function (y) { return y.hora === hora && ['pendiente', 'confirmada', 'llego'].indexOf(y.estado) >= 0; }).reduce(function (s, y) { return s + y.total; }, 0);
-          html += '<div class="slot">' + hora + ' <small>' + pax + ' personas</small></div>';
-        }
-        var flags = [x.cumple && '🎂 CUMPLEAÑOS', x.trona && '🪑 TRONA', x.carrito && '👶 CARRITO'].filter(Boolean);
-        var acts = '';
-        if (x.estado === 'pendiente') acts = btn(x.id, 'confirmar', '✅ CONFIRMAR', 'green') + btn(x.id, 'cancelar', '❌ RECHAZAR', '');
-        else if (x.estado === 'confirmada') acts = btn(x.id, 'llego', '🍣 HA LLEGADO', 'ink') + btn(x.id, 'no_vino', '👻 NO VINO', '') + btn(x.id, 'deshacer', '↩ DESHACER', 'sm');
-        else if (['llego', 'no_vino', 'rechazada'].indexOf(x.estado) >= 0) acts = btn(x.id, 'deshacer', '↩ DESHACER', 'sm');
-        html += '<article class="res ' + x.estado + '">' +
-          '<div class="who"><b>' + esc(x.nombre) + '</b><span class="tag ' + x.estado + '">' + TXT[x.estado] + '</span></div>' +
-          '<div class="meta"><span>👥 ' + esc(x.personas) + '</span><a href="tel:' + esc(x.tel) + '">📞 ' + esc(x.tel) + '</a>' + (x.email ? '<span>📧 ' + esc(x.email) + '</span>' : '') + '</div>' +
-          (flags.length ? '<div class="flags">' + flags.map(function (f) { return '<span class="flag">' + f + '</span>'; }).join('') + '</div>' : '') +
-          (x.comentarios ? '<div class="note">📝 ' + esc(x.comentarios) + '</div>' : '') +
-          (acts ? '<div class="row">' + acts + '</div>' : '') +
-        '</article>';
-      });
-      $('list').innerHTML = html;
-    }
-    renderHoras();
+  // pendientes de todos los días (los de este día vienen aparte)
+  function pendientes(){
+    var l = (D.otrasPendientes || []).slice();
+    if (D.resumen.pendientes) l.push({ fecha: D.fecha, n: D.resumen.pendientes });
+    return l;
   }
-  function btn(id, a, t, c) { return '<button class="btn ' + c + '" type="button" data-id="' + id + '" data-a="' + a + '">' + t + '</button>'; }
 
-  function renderHoras() {
-    var j = state.data, cer = j.cerradas;
-    var turns = [['MEDIODÍA', j.horas.filter(function (h) { return h < '17:00'; })], ['NOCHE', j.horas.filter(function (h) { return h >= '17:00'; })]];
-    $('hrsTxt').textContent = cer.length === 0 ? 'Todas abiertas' : cer.length === j.horas.length ? 'Día cerrado' : cer.length + ' horas cerradas';
-    $('turns').innerHTML = turns.map(function (t) {
-      var allOff = t[1].every(function (h) { return cer.indexOf(h) >= 0; });
-      return '<div style="margin-top:12px"><div class="row"><b style="font:400 18px Anton,sans-serif">' + t[0] + '</b>' +
-        '<button class="btn sm" type="button" data-turn="' + t[1].join(',') + '" data-close="' + (allOff ? 0 : 1) + '">' + (allOff ? 'ABRIR TURNO' : 'CERRAR TURNO') + '</button></div>' +
-        '<div class="hours">' + t[1].map(function (h) { return '<button type="button" data-h="' + h + '" class="' + (cer.indexOf(h) >= 0 ? 'off' : '') + '" aria-pressed="' + (cer.indexOf(h) >= 0) + '">' + h + '</button>'; }).join('') + '</div></div>';
+  // Tira de la semana (lunes a domingo) del día elegido; el punto marca días con reservas por confirmar
+  function pintarSemana(){
+    var d = fechaDe(fechaSel), lunes = mover(fechaSel, -((d.getDay() + 6) % 7)), mapa = {}, hoy = D.hoy;
+    pendientes().forEach(function(x){ mapa[x.fecha] = x.n; });
+    var mes = d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+    $('mes').textContent = mes.charAt(0).toUpperCase() + mes.slice(1);
+    $('hoy').classList.toggle('ya', fechaSel === hoy);
+    $('semana').innerHTML = ['L','M','X','J','V','S','D'].map(function(l, i){
+      var f = mover(lunes, i), n = mapa[f] || 0;
+      return '<button type="button" data-ir="' + f + '" class="' + (f === hoy ? 'es-hoy' : f < hoy ? 'pasado' : '') + '" aria-pressed="' + (f === fechaSel) + '" aria-label="' + esc(largo(f)) + (n ? ' · ' + n + ' por confirmar' : '') + '"><small>' + l + '</small><b>' + (+f.slice(8)) + '</b>' + (n ? '<i></i>' : '') + '</button>';
     }).join('');
   }
 
-  function cierre(horas, cerrar) {
-    HK.api('/api/admin/cierres', { fecha: state.fecha, horas: horas, cerrar: cerrar }).then(function (j) {
-      if (!j.ok) return HK.toast(j.error);
-      state.data.cerradas = j.cerradas; renderHoras(); HK.toast(cerrar ? 'Cerrado' : 'Abierto');
-    }).catch(function () {});
+  function pintar(){
+    var hoy = D.hoy, datos = D.reservas;
+    $('fecha').value = fechaSel;
+    pintarSemana();
+    HK.pendientes(pendientes().reduce(function(s, x){ return s + x.n; }, 0));
+    var dsem = fechaDe(fechaSel).toLocaleDateString('es-ES', { weekday: 'long' });
+    var rel = fechaSel === hoy ? 'HOY' : fechaSel === mover(hoy, 1) ? 'MAÑANA' : '';
+    $('titdia').innerHTML = (rel ? '<em>' + rel + '</em>' : '') + '<span>' + dsem + ' ' + (+fechaSel.slice(8)) + '</span>';
+    $('titdia').setAttribute('aria-label', (rel ? rel + ' · ' : '') + largo(fechaSel));
+    var activas = datos.filter(function(r){ return INACTIVA.indexOf(r.estado) < 0; });
+    var pers = function(lst){ return lst.reduce(function(s, r){ return s + r.total; }, 0); };
+    $('resumen').innerHTML = '<b>' + activas.length + '</b> ' + (activas.length === 1 ? 'reserva' : 'reservas') + ' · <b>' + pers(activas) + '</b> personas';
+    var nPend = D.resumen.pendientes, otras = D.otrasPendientes || [];
+    var chips = otras.map(function(p){ return '<button type="button" data-ir="' + p.fecha + '" aria-label="' + esc(largo(p.fecha)) + ' (' + p.n + ')">' + esc(corto(p.fecha)) + '<b>' + p.n + '</b></button>'; }).join('');
+    $('avisos').innerHTML = (D.martes ? '<div class="cerrado">Ese día el restaurante está cerrado.</div>' : '') +
+      (nPend ? '<div class="cola"><button type="button" class="n" data-primera><b>' + nPend + '</b> por confirmar</button>' + chips + '</div>'
+      : otras.length ? '<div class="cola otros"><span>Pendientes de confirmar en otros días: </span>' + chips + '</div>' : '');
+    $('lista').classList.toggle('entra', pintada !== fechaSel); pintada = fechaSel;
+    if (!datos.length) { $('lista').innerHTML = '<div class="vacio">No hay reservas este día.</div>'; return; }
+    orden = 0;
+    var grupos = [['MEDIODÍA', datos.filter(function(r){ return r.hora < '17:00'; })], ['NOCHE', datos.filter(function(r){ return r.hora >= '17:00'; })]];
+    $('lista').innerHTML = grupos.filter(function(g){ return g[1].length; }).map(function(g){
+      var act = g[1].filter(function(r){ return INACTIVA.indexOf(r.estado) < 0; });
+      return '<section class="tur"><div class="turno">' + g[0] + '<span>' + pers(act) + ' personas</span></div>' + g[1].map(tarjeta).join('') + '</section>';
+    }).join('');
   }
 
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('button,a[data-go]'); if (!b) return;
-    if (b.dataset.go) { e.preventDefault(); load(b.dataset.go); return; }
-    if (b.dataset.a) {
-      b.disabled = true;
-      HK.api('/api/admin/reservas', { id: +b.dataset.id, accion: b.dataset.a }).then(function (j) {
-        if (!j.ok) { b.disabled = false; return HK.toast(j.error); }
-        HK.toast('Hecho · ' + TXT[j.estado]); load(state.fecha);
-      }).catch(function () {});
-    }
-    if (b.dataset.h) cierre([b.dataset.h], !b.classList.contains('off'));
-    if (b.dataset.turn) cierre(b.dataset.turn.split(','), b.dataset.close === '1');
-    if (b.dataset.all) cierre(state.data.horas, b.dataset.all === '1');
+  var TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 3.5h3.1l1.6 4.2-2.1 1.5a12.4 12.4 0 0 0 6.6 6.6l1.5-2.1 4.2 1.6v3.1a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 3.6 5.7a2 2 0 0 1 2-2.2z"/></svg>';
+  function tarjeta(r){
+    var p = [r.adultos + (r.adultos === 1 ? ' adulto' : ' adultos')]; if (r.ninos) p.push(r.ninos + (r.ninos === 1 ? ' niño' : ' niños')); if (r.bebes) p.push(r.bebes + (r.bebes === 1 ? ' bebé' : ' bebés'));
+    var tags = (r.estado === 'cancelada' ? '<span class="tag cli">CANCELADA POR EL CLIENTE</span>' : '') + (r.cumple ? '<span class="tag">CUMPLEAÑOS</span>' : '') + (r.trona ? '<span class="tag">TRONA</span>' : '') + (r.carrito ? '<span class="tag">CARRITO</span>' : '');
+    var b = function(a, txt, cls){ return '<button type="button" class="btn ' + (cls || 'sec') + '" data-id="' + r.id + '" data-a="' + a + '">' + txt + '</button>'; };
+    var acc = r.estado === 'pendiente' ? b('confirmar', 'CONFIRMAR', ' ') + b('cancelar', 'RECHAZAR')
+      : r.estado === 'confirmada' ? b('llego', 'HA LLEGADO', 'oro') + b('no_vino', 'NO VINO') + b('deshacer', 'DESHACER')
+      : r.estado === 'cancelada' ? '' : b('deshacer', 'DESHACER');
+    return '<article class="res ' + r.estado + '" style="--i:' + (orden++) + '">' + (r.estado === 'pendiente' ? '<div class="band">POR CONFIRMAR</div>' : '') +
+      '<div class="cabeza"><div class="h"><b>' + esc(r.hora) + '</b><span>' + r.total + ' pers.</span></div>' +
+      '<div class="quien">' + (r.estado === 'pendiente' ? '' : '<span class="chip e-' + r.estado + '">' + ESTADO[r.estado] + '</span>') +
+      '<h3>' + esc(r.nombre) + '</h3><p>' + p.join(', ') + '</p>' +
+      (tags ? '<div class="tags">' + tags + '</div>' : '') +
+      (r.comentarios ? '<p class="coment">«' + esc(r.comentarios) + '»</p>' : '') +
+      '<div class="contacto"><a class="tel" href="tel:' + esc(r.telefono) + '">' + TEL + esc(r.tel || r.telefono) + '</a>' + (r.email ? '<span>' + esc(r.email) + '</span>' : '') + '</div>' +
+      '</div></div>' + (acc ? '<div class="acc">' + acc + '</div>' : '') + '</article>';
+  }
+
+  $('lista').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-a]'); if (!b) return;
+    var r = D.reservas.find(function(x){ return x.id === +b.dataset.id; }), a = b.dataset.a;
+    if (a === 'cancelar' && !confirm('¿Rechazar la reserva de ' + r.nombre + '?' + (r.email ? ' Se le enviará un email.' : ''))) return;
+    b.disabled = true;
+    HK.api('/api/admin/reservas', { id: r.id, accion: a }).then(function(j){
+      if (!j.ok) { b.disabled = false; return HK.toast(j.error, true); }
+      HK.toast(HECHO[a] + ' · ' + r.nombre); cargar();
+    }).catch(function(){ b.disabled = false; });
   });
-  $('prev').onclick = function () { load(addDays(state.fecha, -1)); };
-  $('next').onclick = function () { load(addDays(state.fecha, 1)); };
-  $('hoy').onclick = function () { load(null); };
-  $('pick').onchange = function () { if (this.value) load(this.value); };
-  load(state.fecha);
-  setInterval(function () { if (!document.hidden) load(state.fecha); }, 60000); // se refresca solo cada minuto
+
+  // ---------- cerrar / abrir horas de reserva del día ----------
+  var diaCierre = null;
+  function pintarCierres(){
+    var cer = D.cerradas || [], HORAS = { mediodia: D.horas.filter(function(h){ return h < '17:00'; }), noche: D.horas.filter(function(h){ return h >= '17:00'; }) };
+    if (diaCierre !== fechaSel) { diaCierre = fechaSel; $('cier').open = cer.length > 0; }
+    var total = D.horas.length, n = cer.length;
+    $('cier-res').className = n ? 'hay' : '';
+    $('cier-res').textContent = !n ? 'Todas abiertas' : n === total ? 'Día cerrado' : n + (n === 1 ? ' cerrada' : ' cerradas');
+    var turno = function(t, nom){
+      var hs = HORAS[t]; if (!hs.length) return '';
+      var todas = hs.every(function(h){ return cer.indexOf(h) >= 0; });
+      return '<div class="tt">' + nom + '<button type="button" data-hs="' + hs.join(',') + '" data-c="' + (todas ? 0 : 1) + '">' + (todas ? 'ABRIR TURNO' : 'CERRAR TURNO') + '</button></div>' +
+        '<div class="hrs">' + hs.map(function(h){ var off = cer.indexOf(h) >= 0; return '<button type="button" class="' + (off ? 'off' : '') + '" data-hs="' + h + '" data-c="' + (off ? 0 : 1) + '" aria-pressed="' + off + '">' + h + '</button>'; }).join('') + '</div>';
+    };
+    $('cier-in').innerHTML = '<p class="nota">Toca una hora para cerrarla o volver a abrirla. Las horas cerradas no se pueden reservar en la web.</p>' +
+      turno('mediodia', 'MEDIODÍA') + turno('noche', 'NOCHE') +
+      '<div class="todo"><button type="button" data-hs="' + D.horas.join(',') + '" data-c="1"' + (n === total ? ' disabled' : '') + '>CERRAR TODO EL DÍA</button><button type="button" data-hs="' + D.horas.join(',') + '" data-c="0"' + (!n ? ' disabled' : '') + '>ABRIR TODO</button></div>';
+  }
+  $('cier-in').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-hs]'); if (!b || b.disabled) return;
+    var horas = b.dataset.hs.split(','), cerrar = b.dataset.c === '1';
+    b.disabled = true;
+    HK.api('/api/admin/cierres', { fecha: fechaSel, horas: horas, cerrar: cerrar }).then(function(j){
+      if (!j.ok) { b.disabled = false; return HK.toast(j.error, true); }
+      D.cerradas = j.cerradas; pintarCierres();
+      HK.toast(horas.length === 1 ? horas[0] + (cerrar ? ' cerrada' : ' abierta') : (cerrar ? 'Horas cerradas' : 'Horas abiertas'));
+    }).catch(function(){ b.disabled = false; });
+  });
+
+  var irA = function(e){ var b = e.target.closest('[data-ir]'); if (b) { fechaSel = b.dataset.ir; cargar(); } };
+  $('avisos').addEventListener('click', irA);
+  $('avisos').addEventListener('click', function(e){
+    if (!e.target.closest('[data-primera]')) return;
+    var t = document.querySelector('.res.pendiente');
+    if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  });
+  $('semana').addEventListener('click', irA);
+  $('fecha').addEventListener('click', function(){ try { this.showPicker(); } catch(e){} });
+  $('fecha').addEventListener('change', function(){ if ($('fecha').value) { fechaSel = $('fecha').value; cargar(); } });
+  $('ant').onclick = function(){ fechaSel = mover(fechaSel, -1); cargar(); };
+  $('sig').onclick = function(){ fechaSel = mover(fechaSel, 1); cargar(); };
+  $('hoy').onclick = function(){ fechaSel = null; cargar(); };
+  setInterval(function(){ if (!document.hidden && !$('panel').hidden) cargar().catch(function(){}); }, 30000);
+  cargar().catch(function(){});
 })();
 </script>
 </body>

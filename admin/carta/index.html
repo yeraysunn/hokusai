@@ -2,55 +2,87 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#141414">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Carta · Panel HOKUSAI</title>
 <link rel="icon" href="/assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+JP:wght@700;900&display=swap">
-<link rel="stylesheet" href="/admin/admin.css?v=2">
-<script src="/admin/admin.js?v=2"></script>
+<link rel="apple-touch-icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Saira+Extra+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/admin/base.css?v=1">
+<link rel="stylesheet" href="/admin/panel.css?v=1">
+<script src="/admin/admin.js?v=4"></script>
 <style>
-.ctabs{display:inline-flex;margin:6px 0 12px}
-.cats{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
-.cats button{flex:none;min-height:36px;padding:0 12px;border:2px solid var(--ink);border-radius:999px;background:var(--card);font:400 14px Anton,sans-serif;letter-spacing:.04em;cursor:pointer}
-.cats button[aria-pressed=true]{background:var(--ink);color:var(--yellow)}
-.dish{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;padding:12px 14px;margin-bottom:8px;background:var(--card);border:3px solid var(--ink);border-radius:8px}
-.dish.agot{background:#ffe1e4}.dish.ocu{opacity:.5;border-style:dashed}
-.dish .num{font:400 20px Anton,sans-serif;color:var(--red);min-width:34px}
-.dish .nm{font:400 19px/1.15 Anton,sans-serif;text-transform:uppercase}
-.dish .ds{font-size:13px;color:var(--muted);margin-top:2px}
-.dish .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
-.badge{padding:2px 8px;border:2px solid var(--ink);border-radius:999px;font:400 12px Anton,sans-serif;letter-spacing:.05em}
-.badge.r{background:var(--red);color:var(--paper)}.badge.k{background:var(--ink);color:var(--paper)}.badge.y{background:var(--yellow)}
-.dish .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.edit{grid-column:1/-1;display:grid;gap:8px;margin-top:8px;padding:12px;border:2px dashed var(--ink);border-radius:6px;background:#fff}
-.edit label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;letter-spacing:.08em}
-.edit input,.edit textarea{width:100%}
-.edit textarea{min-height:64px;padding:10px 12px;border:2.5px solid var(--ink);border-radius:6px;font:500 15px 'DM Sans',sans-serif;resize:vertical}
+.wrap{max-width:760px}
+.intro{font-size:14px;line-height:1.55;color:var(--muted);margin:2px 2px 16px}
+.intro a{color:var(--txt-hi);text-underline-offset:3px}
+.buscar{width:100%;margin-bottom:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 4px;padding:0 16px 4px;scroll-padding:0 16px;touch-action:pan-x pan-y}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:36px;padding:0 14px;border:0;background:var(--s1);color:var(--txt);font-size:13.5px;font-weight:500;letter-spacing:0;cursor:pointer}
+.resumen{font-size:13.5px;color:var(--muted);margin:10px 2px 0}
+.resumen b{color:var(--txt-hi);font-weight:600}
+.resumen b.hay{color:var(--rojo-hi)}
+.grupo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:900 25px/1 var(--disp);letter-spacing:.02em;color:var(--txt-hi);margin:28px 4px 10px}
+.grupo span{font:500 14px/1 var(--body);letter-spacing:0;color:var(--muted)}
+/* cada grupo es una comanda: una sola pieza oscura con una raya de corte entre plato y plato */
+.it{border:0;border-top:1px dashed var(--raya);border-radius:0;background:var(--tk);padding:15px 16px;margin:0}
+.grupo + .it{border-top:0;border-radius:14px 14px 0 0}
+.it:has(+ .grupo),.it:last-child{border-radius:0 0 14px 14px}
+.grupo + .it:has(+ .grupo),.grupo + .it:last-child{border-radius:14px}
+.it.oculto .nom{opacity:.5}
+.it.ago .nom b{text-decoration:line-through;text-decoration-color:var(--rojo);text-decoration-thickness:2px}
+.fila{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.nom{flex:1 1 200px;min-width:0}
+.nom b{color:var(--txt-hi);font-size:16.5px;font-weight:600}
+.nom .num{display:inline-block;min-width:30px;margin-right:6px;font:700 18px/1 var(--num);font-style:normal;color:var(--rojo)}
+.nom small{display:block;font-size:13px;line-height:1.45;color:var(--muted);margin-top:3px}
+.nom .pr{color:var(--txt-hi);font:900 21px/1 var(--disp);letter-spacing:.01em;margin-left:10px;white-space:nowrap}
+.chip{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:4px 9px;border:0;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.c-ago{background:var(--rojo);color:var(--tinta)}.c-ocu{background:var(--gris-t);color:var(--txt)}.c-mod{background:var(--azul-t);color:var(--azul)}
+.acc{display:flex;gap:6px}
+.acc button{height:36px;padding:0 12px;border:1px solid var(--linea2);border-radius:10px;background:none;color:var(--txt-hi);font-size:11.5px;font-weight:600;letter-spacing:.05em;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.acc button.on{background:var(--rojo);border-color:var(--rojo);color:var(--tinta)}
+.acc button:disabled{opacity:.5}
+.ed{margin-top:15px;padding-top:15px;border-top:2px dashed var(--raya);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ed label{display:flex;flex-direction:column;gap:6px;font-size:11.5px;font-weight:600;letter-spacing:.08em;color:var(--txt);min-width:0}
+.ed label.ancho{grid-column:1/-1}
+.ed input,.ed textarea{height:46px;background:#121110;border:1px solid var(--linea);border-radius:12px;color:var(--txt-hi);padding:0 13px;outline:none;min-width:0;font-weight:400;letter-spacing:0}
+.ed textarea{height:auto;min-height:70px;padding:11px 13px;font:400 15px/1.45 var(--body);resize:vertical}
+.ed input:focus,.ed textarea:focus{border-color:var(--txt-hi)}
+.ed input::placeholder,.ed textarea::placeholder{color:#6F6A62}
+.ed .nota{grid-column:1/-1;margin:0;font-size:12.5px}
+.ed .bts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.ed .bts .btn{width:auto;flex:1 1 140px;min-height:46px;padding:10px 12px;font-size:12.5px}
+.ed .bts .btn.sec{background:var(--s3);border-color:var(--s3)}
+@media (max-width:520px){.acc{width:100%}.acc button{flex:1;padding:0 6px}.ed{grid-template-columns:1fr}}
+@media (hover:hover){.chips button:not([aria-pressed="true"]):hover,.acc button:not(.on):hover{background:var(--s3);color:var(--txt-hi)}}
+@media (min-width:1024px){.chips{flex-wrap:wrap;margin:0 0 4px;padding:0}}
 </style>
 </head>
 <body>
-<main>
-  <span class="kana">メニュー · CARTA</span>
-  <h1 class="h">La carta</h1>
-  <p class="muted" style="margin:-6px 0 12px">Los cambios salen en hokusaisalou.com/carta en menos de un minuto. «Agotado hoy» se quita solo mañana.</p>
-  <div class="ctabs seg" role="group" aria-label="Tipo">
-    <button type="button" data-t="p" aria-pressed="true">PLATOS</button><button type="button" data-t="b" aria-pressed="false">BEBIDAS</button>
-  </div>
-  <form class="search" id="sf" role="search" onsubmit="return false"><input type="search" id="q" placeholder="Buscar plato o número" aria-label="Buscar"></form>
-  <div class="cats" id="cats"></div>
-  <div class="kpis" id="kpis" style="margin:4px 0 12px"></div>
-  <div id="list"><p class="empty">Cargando la carta…</p></div>
+<main class="wrap">
+  <div id="cargando" class="cargando">Cargando la carta…</div>
+  <section id="panel" hidden>
+    <p class="intro">Los cambios salen en <a href="/carta" target="_blank" rel="noopener">hokusaisalou.com/carta</a> en menos de un minuto. «Agotado hoy» se quita solo mañana.</p>
+    <div class="seg" role="group" aria-label="Tipo"><button type="button" data-t="p" aria-pressed="true">PLATOS</button><button type="button" data-t="b" aria-pressed="false">BEBIDAS</button></div>
+    <input type="search" id="q" class="buscar" placeholder="Buscar por número o nombre: 12, gyoza…" aria-label="Buscar plato por número o nombre" autocomplete="off">
+    <div class="chips" id="cats"></div>
+    <div class="resumen" id="resumen"></div>
+    <div id="list"></div>
+  </section>
 </main>
 <script type="module">
 import * as D from '/carta-data.js';
 import * as B from '/bebidas-data.js';
 const esc = HK.esc, $ = id => document.getElementById(id);
-HK.header('carta');
+HK.header('carta', 'Carta');
 const E = v => v.toFixed(2).replace('.', ',') + ' €';
+const norm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 const st = { t: 'p', cat: 'todo', q: '', ov: {}, abierto: null };
 
 // Lista plana de todo lo editable
@@ -62,70 +94,85 @@ const BEBIDAS = [
 
 function cats() {
   const list = st.t === 'p' ? D.CATS.map(c => [c.id, c.label]) : [...new Set(BEBIDAS.map(b => b.cat))].map(c => [c, c]);
-  $('cats').innerHTML = [['todo', 'TODO'], ['cambios', '✎ CON CAMBIOS'], ...list].map(([id, l]) => `<button type="button" data-c="${esc(id)}" aria-pressed="${st.cat === id}">${esc(l.toUpperCase())}</button>`).join('');
+  $('cats').innerHTML = [['todo', 'Todo'], ['cambios', 'Con cambios'], ...list].map(([id, l]) => `<button type="button" data-c="${esc(id)}" aria-pressed="${st.cat === id}">${esc(l)}</button>`).join('');
 }
 function render() {
   const all = st.t === 'p' ? PLATOS : BEBIDAS;
-  const q = st.q.toLowerCase();
+  // Un número busca el plato con ese número (primero el exacto, luego los que empiezan igual); las palabras, en número, nombre y descripción sin importar tildes
+  const q = norm(st.q).replace(/^(n\s*[º°o.]?|#)\s*(?=\d)/, ''), qn = /^\d+[a-z]?$/.test(q), qw = q.split(/\s+/);
   const rows = all.filter(x => {
     const o = st.ov[x.clave];
     if (st.cat === 'cambios') { if (!o) return false; } else if (st.cat !== 'todo' && x.cat !== st.cat) return false;
-    return !q || (x.n + ' ' + x.d + ' ' + x.num + ' ' + (o && o.nombre || '')).toLowerCase().includes(q);
+    if (!q) return true;
+    if (qn) return norm(x.num).startsWith(q);
+    const t = norm(x.num + ' ' + x.n + ' ' + x.d + ' ' + (o && o.nombre || '') + ' ' + (o && o.descripcion || ''));
+    return qw.every(w => t.includes(w));
   });
-  const ag = Object.values(st.ov).filter(o => o.agotado).length, oc = Object.values(st.ov).filter(o => o.oculto).length;
-  $('kpis').innerHTML = `<div class="kpi${ag ? ' hl' : ''}"><b>${ag}</b><span>Agotados hoy</span></div><div class="kpi"><b>${oc}</b><span>Ocultos</span></div><div class="kpi"><b>${Object.keys(st.ov).length}</b><span>Con cambios</span></div>`;
-  $('list').innerHTML = rows.length ? rows.map(x => {
-    const o = st.ov[x.clave] || {};
-    const cambiado = o.nombre || o.descripcion || o.precio;
-    return `<article class="dish${o.agotado ? ' agot' : ''}${o.oculto ? ' ocu' : ''}" data-k="${esc(x.clave)}">
-      <span class="num">${esc(x.num)}</span>
-      <div><div class="nm">${esc(o.nombre || x.n)}</div>
-        <div class="ds">${esc(o.descripcion || x.d)}${(o.precio || x.precio) ? ' · <b>' + esc(o.precio || x.precio) + '</b>' : (st.t === 'p' ? ' · incluido en el buffet' : '')}</div>
-        <div class="badges">${st.cat === 'todo' || st.cat === 'cambios' ? `<span class="badge">${esc(x.catLabel)}</span>` : ''}${o.agotado ? '<span class="badge r">AGOTADO HOY</span>' : ''}${o.oculto ? '<span class="badge k">OCULTO</span>' : ''}${cambiado ? '<span class="badge y">EDITADO</span>' : ''}</div></div>
-      <div class="acts">
-        <button class="btn sm ${o.agotado ? 'green' : 'red'}" type="button" data-a="agotado">${o.agotado ? '✓ HAY DE NUEVO' : '✕ AGOTADO HOY'}</button>
-        <button class="btn sm" type="button" data-a="oculto">${o.oculto ? '👁 MOSTRAR' : '🙈 OCULTAR'}</button>
-        <button class="btn sm" type="button" data-a="editar">✎ EDITAR</button>
-      </div>
-      ${st.abierto === x.clave ? `<form class="edit" data-k="${esc(x.clave)}">
-        <label>NOMBRE<input type="text" name="nombre" value="${esc(o.nombre || '')}" placeholder="${esc(x.n)}"></label>
-        <label>DESCRIPCIÓN<textarea name="descripcion" placeholder="${esc(x.d || 'Sin descripción')}">${esc(o.descripcion || '')}</textarea></label>
-        <label>${st.t === 'p' && !x.precio ? 'PRECIO APARTE (€) · vacío = incluido en el buffet' : 'PRECIO (€)'}<input type="text" inputmode="decimal" name="precio" value="${esc(o.precio || '')}" placeholder="${esc(x.precio || 'Ej.: 3,50')}"></label>
-        <p class="muted" style="margin:0;font-size:12px">Deja un campo vacío para usar el original.</p>
-        <div class="row"><button class="btn red" type="submit">GUARDAR</button><button class="btn" type="button" data-a="cerrar">VOLVER</button>${st.ov[x.clave] ? '<button class="btn sm" type="button" data-a="restablecer">↺ RESTABLECER ORIGINAL</button>' : ''}</div>
-      </form>` : ''}
-    </article>`;
-  }).join('') : '<p class="empty">No hay nada que coincida.</p>';
+  if (qn) rows.sort((a, b) => (norm(b.num) === q) - (norm(a.num) === q));
+  const ov = Object.values(st.ov), ag = ov.filter(o => o.agotado).length, oc = ov.filter(o => o.oculto).length;
+  $('resumen').innerHTML = `Agotados hoy: <b${ag ? ' class="hay"' : ''}>${ag}</b> · Ocultos: <b>${oc}</b> · Con cambios: <b>${ov.length}</b>`;
+  // Agrupados por sección, en el orden en que salen (con un número, la sección del plato exacto va primero)
+  const grupos = [];
+  rows.forEach(x => { let g = grupos.find(g => g.cat === x.cat); if (!g) grupos.push(g = { cat: x.cat, label: x.catLabel, its: [] }); g.its.push(x); });
+  $('list').innerHTML = grupos.length ? grupos.map(g => `<div class="grupo">${esc(g.label.toUpperCase())}<span>${g.its.length}</span></div>` + g.its.map(fila).join('')).join('')
+    : '<div class="vacio">No hay nada que coincida.</div>';
 }
-function guardar(clave, datos) {
+function fila(x) {
+  const o = st.ov[x.clave] || {}, ab = st.abierto === x.clave, k = esc(x.clave);
+  const cambiado = o.nombre || o.descripcion || o.precio, pr = o.precio || x.precio, ds = o.descripcion || x.d;
+  return `<div class="it${o.oculto ? ' oculto' : ''}${o.agotado ? ' ago' : ''}" data-k="${k}"><div class="fila"><div class="nom">${x.num ? `<i class="num">${esc(x.num)}</i>` : ''}<b>${esc(o.nombre || x.n)}</b>` +
+    (pr ? `<span class="pr">${esc(pr)}</span>` : '') +
+    (o.agotado ? '<span class="chip c-ago">AGOTADO HOY</span>' : '') + (o.oculto ? '<span class="chip c-ocu">OCULTO</span>' : '') + (cambiado ? '<span class="chip c-mod">EDITADO</span>' : '') +
+    ((ds || (!pr && st.t === 'p')) ? `<small>${esc(ds)}${!pr && st.t === 'p' ? (ds ? ' · ' : '') + 'Incluido en el buffet' : ''}</small>` : '') + '</div>' +
+    `<div class="acc"><button type="button" data-a="agotado" class="${o.agotado ? 'on' : ''}">${o.agotado ? 'HAY DE NUEVO' : 'AGOTADO HOY'}</button>` +
+    `<button type="button" data-a="oculto" class="${o.oculto ? 'on' : ''}">${o.oculto ? 'MOSTRAR' : 'OCULTAR'}</button>` +
+    `<button type="button" data-a="editar">${ab ? 'CERRAR' : 'EDITAR'}</button></div></div>` +
+    (ab ? `<form class="ed" data-k="${k}">
+      <label class="ancho">NOMBRE<input type="text" name="nombre" maxlength="80" value="${esc(o.nombre || '')}" placeholder="${esc(x.n)}"></label>
+      <label class="ancho">DESCRIPCIÓN<textarea name="descripcion" maxlength="300" placeholder="${esc(x.d || 'Sin descripción')}">${esc(o.descripcion || '')}</textarea></label>
+      <label class="ancho">${st.t === 'p' && !x.precio ? 'PRECIO APARTE (€) · vacío = incluido en el buffet' : 'PRECIO (€)'}<input type="text" inputmode="decimal" name="precio" value="${esc(o.precio || '')}" placeholder="${esc(x.precio || 'Ej.: 3,50')}"></label>
+      <p class="nota">Deja un campo vacío para usar el original.</p>
+      <div class="bts"><button class="btn" type="submit">GUARDAR</button>${st.ov[x.clave] ? '<button class="btn sec" type="button" data-a="restablecer">VOLVER AL ORIGINAL</button>' : ''}</div>
+    </form>` : '') + '</div>';
+}
+function guardar(clave, datos, aviso) {
   return HK.api('/api/admin/carta', { clave, ...datos }).then(j => {
-    if (!j.ok) return HK.toast(j.error);
+    if (!j.ok) { HK.toast(j.error || 'No se pudo guardar', true); render(); return; }
     if (datos.restablecer) delete st.ov[clave];
     else { const c = j.cambio; if (c.oculto || c.agotado || c.nombre || c.descripcion || c.precio) st.ov[clave] = c; else delete st.ov[clave]; }
-    HK.toast('Guardado'); render();
+    HK.toast(aviso || 'Guardado'); render();
   }).catch(() => {});
 }
+const nombreDe = k => { const x = PLATOS.concat(BEBIDAS).find(x => x.clave === k), o = st.ov[k] || {}; return o.nombre || (x ? x.n : ''); };
 
-document.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.t) { st.t = b.dataset.t; st.cat = 'todo'; st.abierto = null; document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); cats(); render(); return; }
-  if (b.dataset.c) { st.cat = b.dataset.c; cats(); render(); return; }
-  const k = b.closest('[data-k]') && b.closest('[data-k]').dataset.k; if (!k) return;
-  const o = st.ov[k] || {};
-  if (b.dataset.a === 'agotado') guardar(k, { agotado: !o.agotado });
-  if (b.dataset.a === 'oculto') guardar(k, { oculto: !o.oculto });
-  if (b.dataset.a === 'editar') { st.abierto = st.abierto === k ? null : k; render(); }
-  if (b.dataset.a === 'cerrar') { st.abierto = null; render(); }
-  if (b.dataset.a === 'restablecer') { st.abierto = null; guardar(k, { restablecer: true }); }
+document.querySelector('.seg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-t]'); if (!b) return;
+  st.t = b.dataset.t; st.cat = 'todo'; st.abierto = null;
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  cats(); render();
 });
-document.addEventListener('submit', e => {
-  const f = e.target.closest('form.edit'); if (!f) return;
+$('cats').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) { st.cat = b.dataset.c; cats(); render(); } });
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const k = b.closest('[data-k]').dataset.k, o = st.ov[k] || {}, n = nombreDe(k);
+  if (b.dataset.a === 'editar') { st.abierto = st.abierto === k ? null : k; render(); return; }
+  b.disabled = true;
+  if (b.dataset.a === 'agotado') guardar(k, { agotado: !o.agotado }, (o.agotado ? 'Hay de nuevo: ' : 'Agotado hoy: ') + n);
+  if (b.dataset.a === 'oculto') guardar(k, { oculto: !o.oculto }, (o.oculto ? 'Visible: ' : 'Oculto: ') + n);
+  if (b.dataset.a === 'restablecer') { st.abierto = null; guardar(k, { restablecer: true }, 'Vuelve a estar como en la carta original.'); }
+});
+$('list').addEventListener('submit', e => {
+  const f = e.target.closest('form.ed'); if (!f) return;
   e.preventDefault(); st.abierto = null;
+  f.querySelector('button[type=submit]').disabled = true;
   guardar(f.dataset.k, { nombre: f.nombre.value, descripcion: f.descripcion.value, precio: f.precio.value });
 });
 $('q').addEventListener('input', e => { st.q = e.target.value.trim(); render(); });
 
-HK.api('/api/admin/carta').then(j => { if (j.ok) { st.ov = j.cambios; cats(); render(); } }).catch(() => {});
+HK.api('/api/admin/carta').then(j => {
+  if (!j.ok) { $('cargando').textContent = j.error || 'No se pudo cargar la carta.'; return; }
+  st.ov = j.cambios; $('cargando').hidden = true; $('panel').hidden = false; cats(); render();
+}).catch(() => {});
 </script>
 </body>
 </html>
