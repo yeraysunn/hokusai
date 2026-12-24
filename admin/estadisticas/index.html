@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+JP:wght@700;900&display=swap">
-<link rel="stylesheet" href="/admin/admin.css?v=2">
+<link rel="stylesheet" href="/admin/admin.css?v=3">
 <script src="/admin/admin.js?v=2"></script>
 </head>
 <body>
@@ -25,6 +25,11 @@
   <div class="kpis" id="kpis"></div>
   <div class="panel"><h3>Visitas por día</h3><p class="sub">Personas distintas que entran cada día. Pasa el dedo o el ratón por una barra para ver el detalle.</p>
     <div class="bars" id="bars"></div><p class="sub" id="barTxt" style="margin-top:8px;min-height:1.3em"></p></div>
+  <div class="panel" style="margin-top:16px"><h3>Últimas visitas</h3><p class="sub">Cada persona que entra: día y hora, de dónde viene, qué páginas mira y qué botones pulsa.</p>
+    <div class="movs" id="movs"><p class="muted">Cargando…</p></div>
+    <button type="button" class="btn" id="movMas" style="width:100%;margin-top:12px" hidden>VER MÁS</button></div>
+  <div class="panel" style="margin-top:16px"><h3>A qué hora entran</h3><p class="sub">Páginas vistas según la hora del día, sumando todo el periodo.</p>
+    <div class="bars" id="horas"></div><div class="bars-ejes"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div><p class="sub" id="horaTxt" style="margin-top:8px;min-height:1.3em"></p></div>
   <div class="grid2">
     <div class="panel"><h3>De dónde vienen</h3><p class="sub">Entradas a la web según su origen.</p><div class="blist" id="origen"></div></div>
     <div class="panel"><h3>Qué hacen</h3><p class="sub">Clics en llamar, WhatsApp, cómo llegar, reservar…</p><div class="blist" id="eventos"></div></div>
@@ -36,8 +41,24 @@
 (function () {
   HK.header('estadisticas');
   var esc = HK.esc, fmt = HK.fmt, $ = function (id) { return document.getElementById(id); };
-  var EV = { llamar: 'Pulsan «Llamar»', whatsapp: 'Abren WhatsApp', como_llegar: 'Piden «Cómo llegar»', reservar: 'Van a reservar', reserva_enviada: 'Reservas enviadas', instagram: 'Van a Instagram', tiktok: 'Van a TikTok', carta: 'Ven la carta', tarjeta: 'Van a la tarjeta', pedir: 'Van a pedir online', pedido_carrito: 'Abren el carrito', pedido_enviado: 'Pedidos enviados' };
-  var PG = { '/': 'Portada', '/Hokusai Home': 'Portada', '/index.html': 'Portada', '/reservar': 'Reservar', '/Reservar': 'Reservar', '/carta': 'Carta', '/Carta': 'Carta', '/legal': 'Legal', '/Legal': 'Legal', '/fidelidad/': 'Tarjeta' };
+  var EV = { llamar: 'Pulsan «Llamar»', whatsapp: 'Abren WhatsApp', como_llegar: 'Piden «Cómo llegar»', reservar: 'Van a reservar', reserva_enviada: 'Reservas enviadas', instagram: 'Van a Instagram', tiktok: 'Van a TikTok', carta: 'Ven la carta', tarjeta: 'Van a la tarjeta', pedir: 'Van a pedir online', pedido_box: 'Abren un BOX', pedido_carrito: 'Abren el carrito', pedido_enviado: 'Pedidos enviados' };
+  var PG = { '/': 'Portada', '/Hokusai Home': 'Portada', '/index.html': 'Portada', '/reservar': 'Reservar', '/Reservar': 'Reservar', '/carta': 'Carta', '/Carta': 'Carta', '/legal': 'Legal', '/Legal': 'Legal', '/fidelidad/': 'Tarjeta', '/pedir/': 'Pedir online', '/pedir': 'Pedir online', '/Promociones': 'Promociones', '/promociones': 'Promociones' };
+  var ACC = { llamar: 'Llamó', whatsapp: 'WhatsApp', como_llegar: 'Cómo llegar', reservar: 'Fue a reservar', reserva_enviada: 'RESERVÓ', instagram: 'Instagram', tiktok: 'TikTok', carta: 'Abrió la carta', tarjeta: 'Tarjeta', pedir: 'Fue a pedir', pedido_box: 'Miró un BOX', pedido_carrito: 'Abrió el carrito', pedido_enviado: 'PIDIÓ' };
+  var DISP = { movil: 'Móvil', ordenador: 'Ordenador', tablet: 'Tablet' };
+  function pag(p) { var x = p; try { x = decodeURIComponent(p); } catch (e) {} return PG[x] || x; }
+  function dia(f) { return new Date(f + 'T12:00:00Z').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); }
+  var movs = [], ver = 25, periodo = 0;
+  function pintaMovs() {
+    $('movs').innerHTML = movs.length ? movs.slice(0, ver).map(function (v) {
+      var det = [DISP[v.dispositivo], v.pais].filter(Boolean).join(' · ');
+      return '<div class="m"><time>' + esc(dia(v.dia)) + '<b>' + esc(v.hora) + '</b>' + (v.hasta !== v.hora ? 'hasta ' + esc(v.hasta) : '') + '</time>' +
+        '<div class="o">' + esc(v.origen || 'Desde la propia web') + (det ? ' <small>· ' + esc(det) + '</small>' : '') + '</div>' +
+        '<div class="pg">' + (v.paginas.length ? esc(v.paginas.map(pag).join(' → ')) : 'Sin páginas vistas') + '</div>' +
+        (v.acciones.length ? '<div class="ac">' + v.acciones.map(function (a) { return '<span class="flag' + (/_enviad[ao]$/.test(a) ? ' fin' : '') + '">' + esc(ACC[a] || a) + '</span>'; }).join('') + '</div>' : '') + '</div>';
+    }).join('') : '<p class="muted">Aún no hay visitas en este periodo.</p>';
+    $('movMas').hidden = movs.length <= ver;
+  }
+  $('movMas').onclick = function () { ver += 25; pintaMovs(); };
   function lista(el, rows, label) {
     var max = rows.reduce(function (m, r) { return Math.max(m, r.n); }, 0) || 1;
     $(el).innerHTML = rows.length ? rows.map(function (r) {
@@ -45,9 +66,15 @@
     }).join('') : '<p class="muted">Aún sin datos.</p>';
   }
   function load(d) {
+    periodo = d;
+    HK.api('/api/admin/visitas?dias=' + d).then(function (j) {
+      if (periodo !== d) return;
+      if (!j.ok) throw new Error();
+      movs = j.visitas; ver = 25; pintaMovs();
+    }).catch(function () { if (periodo === d) { $('movs').innerHTML = '<p class="muted">No se han podido cargar las visitas.</p>'; $('movMas').hidden = true; } });
     document.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.d === String(d))); });
     HK.api('/api/admin/estadisticas?dias=' + d).then(function (j) {
-      if (!j.ok) return;
+      if (!j.ok || periodo !== d) return;
       var k = j.kpis;
       $('kpis').innerHTML = [['VISITANTES', k.visitantes, 1], ['PÁGINAS VISTAS', k.paginas], ['RESERVAS ONLINE', k.reservas, 1], ['CONVERSIÓN', String(k.conversion).replace('.', ',') + ' %'], ['PERSONAS RESERVADAS', k.personas], ['TARJETAS NUEVAS', k.tarjetas], ['NO VINIERON', k.noVinieron], ['CANCELADAS', k.canceladas]]
         .map(function (x) { return '<div class="kpi' + (x[2] ? ' hl' : '') + '"><b>' + (typeof x[1] === 'number' ? fmt(x[1]) : x[1]) + '</b><span>' + x[0] + '</span></div>'; }).join('');
@@ -57,12 +84,16 @@
         return '<div class="' + (s.reservas ? 'r' : '') + '" style="height:' + Math.max(2, Math.round(s.visitantes / max * 100)) + '%" tabindex="0" data-t="' + esc(dd + ' · ' + s.visitantes + ' visitantes · ' + s.paginas + ' páginas · ' + s.reservas + ' reservas') + '"></div>';
       }).join('');
       $('barTxt').textContent = 'Las barras rojas son días con reservas online.';
+      var maxH = Math.max.apply(null, j.horas) || 1;
+      $('horas').innerHTML = j.horas.map(function (n, h) { return '<div style="height:' + Math.max(2, Math.round(n / maxH * 100)) + '%" tabindex="0" data-t="De ' + h + ' a ' + (h + 1) + ' h · ' + fmt(n) + ' páginas"></div>'; }).join('');
+      $('horaTxt').textContent = '';
       lista('origen', j.origenes, function (r) { return r.origen; });
       lista('eventos', j.eventos, function (r) { return EV[r.evento] || r.evento; });
-      lista('paginas', j.paginas, function (r) { return PG[r.pagina] || r.pagina; });
+      lista('paginas', j.paginas, function (r) { return pag(r.pagina); });
     }).catch(function () {});
   }
-  ['mouseover', 'focusin', 'touchstart'].forEach(function (ev) { $('bars').addEventListener(ev, function (e) { if (e.target.dataset && e.target.dataset.t) $('barTxt').textContent = e.target.dataset.t; }, { passive: true }); });
+  ['mouseover', 'focusin', 'touchstart'].forEach(function (ev) { $('bars').addEventListener(ev, function (e) { if (e.target.dataset && e.target.dataset.t) $('barTxt').textContent = e.target.dataset.t; }, { passive: true });
+    $('horas').addEventListener(ev, function (e) { if (e.target.dataset && e.target.dataset.t) $('horaTxt').textContent = e.target.dataset.t; }, { passive: true }); });
   document.querySelector('.seg').onclick = function (e) { var b = e.target.closest('button'); if (b) load(+b.dataset.d); };
   load(7);
 })();
