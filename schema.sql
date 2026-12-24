@@ -71,7 +71,9 @@ CREATE TABLE IF NOT EXISTS visitas (
   pagina   TEXT NOT NULL,
   origen   TEXT NOT NULL,
   evento   TEXT,                 -- NULL = página vista; si no: llamar, whatsapp, como_llegar, reservar, instagram, tarjeta…
-  creado   TEXT NOT NULL DEFAULT (datetime('now'))
+  creado   TEXT NOT NULL DEFAULT (datetime('now')),   -- UTC
+  dispositivo TEXT,              -- movil | tablet | ordenador
+  pais     TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_visitas_dia ON visitas (dia);
 -- Cambios de la carta hechos desde el panel (clave: p:<categoría>:<nº o nombre> · b:<grupo>:<nombre>)

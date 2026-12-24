@@ -45,6 +45,16 @@ h2{font:900 25px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;col
 .rk .barra{grid-column:1/-1;height:6px;background:rgba(243,239,232,.1);border-radius:3px;overflow:hidden}
 .rk .barra i{display:block;height:100%;background:var(--rojo);border-radius:3px}
 .bloque .vacio,.dos .vacio{background:#121110;padding:22px 18px}
+.mov{display:grid;grid-template-columns:82px minmax(0,1fr);gap:3px 14px;padding:14px 0;border-top:1px solid var(--linea);font-size:14.5px;line-height:1.45}
+.mov:first-child{border-top:0;padding-top:0}
+.mov time{grid-row:span 3;font-size:12px;color:var(--muted)}
+.mov time b{display:block;font:900 27px/1.1 var(--disp);color:var(--txt-hi)}
+.mov .o{font-weight:600;color:var(--txt-hi)}.mov .o small{font-size:13px;font-weight:400;color:var(--muted)}
+.mov .pg{overflow-wrap:anywhere;color:var(--txt)}
+.mov .ac{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.mov .ac span{padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;background:rgba(243,239,232,.12);color:var(--txt-hi)}
+.mov .ac span.fin{background:var(--rojo);color:var(--tinta)}
+#movMas{margin-top:10px}#movMas[hidden]{display:none}
 .nota-priv{font-size:12.5px;line-height:1.6;color:var(--muted);margin:18px 2px 0}
 @media (min-width:1024px){.bloque,.dos > div{padding:24px}}
 </style>
@@ -67,6 +77,20 @@ h2{font:900 25px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;col
       <div class="leyenda"><span><i class="r"></i>Días con reservas online</span><span><i></i>Sin reservas</span></div>
     </div>
 
+    <div class="bloque">
+      <h2>Últimas visitas</h2>
+      <p class="sub">Cada persona que entra: día y hora, de dónde viene, qué páginas mira y qué botones pulsa.</p>
+      <div id="movs"><div class="vacio">Cargando…</div></div>
+      <button type="button" class="btn sec" id="movMas" hidden>VER MÁS</button>
+    </div>
+    <div class="bloque">
+      <h2>A qué hora entran</h2>
+      <p class="sub">Páginas vistas según la hora del día, sumando todo el periodo.</p>
+      <div class="graf" id="horas" role="img" aria-label="Páginas vistas por hora del día"></div>
+      <div class="ejes"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>
+      <p class="det" id="horaTxt"></p>
+    </div>
+
     <div class="dos bloque">
       <div><h2>De dónde vienen</h2><p class="sub">Entradas a la web según su origen.</p><div class="rank" id="origen"></div></div>
       <div><h2>Qué hacen</h2><p class="sub">Clics en llamar, WhatsApp, cómo llegar, reservar…</p><div class="rank" id="eventos"></div></div>
@@ -83,9 +107,12 @@ h2{font:900 25px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;col
 (function () {
   HK.header('estadisticas', 'Estadísticas');
   var esc = HK.esc, fmt = HK.fmt, $ = function (id) { return document.getElementById(id); };
-  var EV = { llamar: 'Pulsan «Llamar»', whatsapp: 'Abren WhatsApp', como_llegar: 'Piden «Cómo llegar»', reservar: 'Van a reservar', reserva_enviada: 'Reservas enviadas', instagram: 'Van a Instagram', tiktok: 'Van a TikTok', carta: 'Ven la carta', tarjeta: 'Van a la tarjeta', pedir: 'Van a pedir online', pedido_carrito: 'Abren el carrito', pedido_enviado: 'Pedidos enviados' };
-  var PG = { '/': 'Portada', '/Hokusai Home': 'Portada', '/index.html': 'Portada', '/reservar': 'Reservar', '/Reservar': 'Reservar', '/carta': 'Carta', '/Carta': 'Carta', '/legal': 'Legal', '/Legal': 'Legal', '/fidelidad/': 'Tarjeta' };
-  var dias = 7;
+  var EV = { llamar: 'Pulsan «Llamar»', whatsapp: 'Abren WhatsApp', como_llegar: 'Piden «Cómo llegar»', reservar: 'Van a reservar', reserva_enviada: 'Reservas enviadas', instagram: 'Van a Instagram', tiktok: 'Van a TikTok', carta: 'Ven la carta', tarjeta: 'Van a la tarjeta', pedir: 'Van a pedir online', pedido_box: 'Abren un BOX', pedido_carrito: 'Abren el carrito', pedido_enviado: 'Pedidos enviados' };
+  var PG = { '/': 'Portada', '/Hokusai Home': 'Portada', '/index.html': 'Portada', '/reservar': 'Reservar', '/Reservar': 'Reservar', '/carta': 'Carta', '/Carta': 'Carta', '/legal': 'Legal', '/Legal': 'Legal', '/fidelidad/': 'Tarjeta', '/pedir/': 'Pedir online', '/pedir': 'Pedir online', '/Promociones': 'Promociones', '/promociones': 'Promociones' };
+  var ACC = { llamar: 'Llamó', whatsapp: 'WhatsApp', como_llegar: 'Cómo llegar', reservar: 'Fue a reservar', reserva_enviada: 'RESERVÓ', instagram: 'Instagram', tiktok: 'TikTok', carta: 'Abrió la carta', tarjeta: 'Tarjeta', pedir: 'Fue a pedir', pedido_box: 'Miró un BOX', pedido_carrito: 'Abrió el carrito', pedido_enviado: 'PIDIÓ' };
+  var DISP = { movil: 'Móvil', ordenador: 'Ordenador', tablet: 'Tablet' };
+  function pag(p) { var x = p; try { x = decodeURIComponent(p); } catch (e) {} return PG[x] || x; }
+  var dias = 7, movs = [], ver = 25;
 
   function fechaDe(f) { var p = f.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
   function corto(f) { return fechaDe(f).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', ''); }
@@ -97,10 +124,29 @@ h2{font:900 25px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;col
     }).join('');
   }
 
+  // Últimas visitas: una fila por persona y día
+  function pintaMovs() {
+    $('movs').innerHTML = movs.length ? movs.slice(0, ver).map(function (v) {
+      var det = [DISP[v.dispositivo], v.pais].filter(Boolean).join(' · ');
+      return '<div class="mov"><time>' + esc(corto(v.dia)) + '<b>' + esc(v.hora) + '</b>' + (v.hasta !== v.hora ? 'hasta ' + esc(v.hasta) : '') + '</time>' +
+        '<div class="o">' + esc(v.origen || 'Desde la propia web') + (det ? ' <small>· ' + esc(det) + '</small>' : '') + '</div>' +
+        '<div class="pg">' + (v.paginas.length ? esc(v.paginas.map(pag).join(' → ')) : 'Sin páginas vistas') + '</div>' +
+        (v.acciones.length ? '<div class="ac">' + v.acciones.map(function (a) { return '<span' + (/_enviad[ao]$/.test(a) ? ' class="fin"' : '') + '>' + esc(ACC[a] || a) + '</span>'; }).join('') + '</div>' : '') + '</div>';
+    }).join('') : '<div class="vacio">Aún no hay visitas en este periodo.</div>';
+    $('movMas').hidden = movs.length <= ver;
+  }
+  $('movMas').onclick = function () { ver += 25; pintaMovs(); };
+
   function load(d) {
     dias = d;
+    HK.api('/api/admin/visitas?dias=' + d).then(function (j) {
+      if (dias !== d) return;
+      if (!j.ok) throw new Error();
+      movs = j.visitas; ver = 25; pintaMovs();
+    }).catch(function () { if (dias === d) { $('movs').innerHTML = '<div class="vacio">No se han podido cargar las visitas.</div>'; $('movMas').hidden = true; } });
     document.querySelectorAll('.rango button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.d === String(d))); });
     HK.api('/api/admin/estadisticas?dias=' + d).then(function (j) {
+      if (dias !== d) return;
       if (!j.ok) { HK.toast(j.error || 'No se pudo cargar', true); return; }
       $('cargando').hidden = true; $('panel').hidden = false;
       $('periodo').textContent = 'Del ' + corto(j.desde) + ' al ' + corto(j.hoy);
@@ -124,19 +170,25 @@ h2{font:900 25px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;col
       $('ejes').innerHTML = j.serie.length ? '<span>' + corto(j.serie[0].dia) + '</span><span>' + corto(j.serie[j.serie.length - 1].dia) + '</span>' : '';
       $('det').textContent = 'Toca una barra para ver el día.';
 
+      var maxH = Math.max.apply(null, j.horas) || 1;
+      $('horas').innerHTML = '<span class="max">' + fmt(maxH) + '</span>' + j.horas.map(function (n, h) { return '<div class="col" tabindex="0" data-t="<b>De ' + h + ' a ' + (h + 1) + ' h</b> · ' + fmt(n) + ' páginas"><i style="height:' + (n / maxH * 100) + '%"></i></div>'; }).join('');
+      $('horaTxt').textContent = 'Toca una barra para ver la hora.';
+
       ranking('origen', j.origenes.map(function (r) { return [r.origen, r.n]; }), 'Aún sin datos.');
       ranking('eventos', j.eventos.map(function (r) { return [EV[r.evento] || r.evento, r.n]; }), 'Aún sin clics registrados.');
-      ranking('paginas', j.paginas.map(function (r) { return [PG[r.pagina] || r.pagina, r.n]; }), 'Aún sin datos.');
+      ranking('paginas', j.paginas.map(function (r) { return [pag(r.pagina), r.n]; }), 'Aún sin datos.');
       ranking('reservas', [['Recibidas', k.reservas], ['No vinieron', k.noVinieron], ['Canceladas', k.canceladas]].filter(function (x) { return x[1]; }), 'Sin reservas online en este periodo.');
     }).catch(function () {});
   }
   // Detalle del día al pasar el dedo o el ratón por una barra
   ['mouseover', 'focusin', 'touchstart'].forEach(function (ev) {
-    $('graf').addEventListener(ev, function (e) {
-      var c = e.target.closest && e.target.closest('.col'); if (!c) return;
-      $('graf').querySelectorAll('.col.sel').forEach(function (x) { x.classList.remove('sel'); }); c.classList.add('sel');
-      $('det').innerHTML = c.dataset.t;
-    }, { passive: true });
+    [['graf', 'det'], ['horas', 'horaTxt']].forEach(function (g) {
+      $(g[0]).addEventListener(ev, function (e) {
+        var c = e.target.closest && e.target.closest('.col'); if (!c) return;
+        $(g[0]).querySelectorAll('.col.sel').forEach(function (x) { x.classList.remove('sel'); }); c.classList.add('sel');
+        $(g[1]).innerHTML = c.dataset.t;
+      }, { passive: true });
+    });
   });
   document.querySelector('.rango').onclick = function (e) { var b = e.target.closest('button[data-d]'); if (b) load(+b.dataset.d); };
   load(7);
