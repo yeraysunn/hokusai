@@ -1,6 +1,6 @@
 // POST /api/reservas/crear → guarda la reserva y avisa al grupo de Telegram
 import { json, err, body, clean, digits, validEmail, token, HORAS, ahoraMadrid, sumarDias, tg, textoReserva, botonesReserva } from '../../_lib.js';
-import { cerrado, esNocheNv, NV_ULTIMA, horaTardeExtra, NV_MESAS, NV_SI, NV_NO, NV_OCUPADAS, mesaNv } from '../../_horario.js';
+import { cerrado, esNocheNv, NV_COMPLETO, NV_ULTIMA, horaTardeExtra, NV_MESAS, NV_SI, NV_NO, NV_OCUPADAS, mesaNv } from '../../_horario.js';
 
 export async function onRequestPost({ request, env }) {
   const d = await body(request);
@@ -25,6 +25,7 @@ export async function onRequestPost({ request, env }) {
   if (!d.privacidad) return err('Tienes que aceptar la política de privacidad.');
 
   // Nochevieja (turno de noche): últimas llegadas a las 22:45
+  if (NV_COMPLETO && esNocheNv(fecha, hora)) return err('La noche de Nochevieja ya está completa. Elige otro día.', 409);
   if (esNocheNv(fecha, hora) && hora > NV_ULTIMA) return err(`En Nochevieja las últimas llegadas son a las ${NV_ULTIMA}. Elige otra hora.`);
   // Campanadas: solo quedan las mesas de NV_MESAS; quien se va antes de las 12 reserva como siempre
   let mesa = 0;

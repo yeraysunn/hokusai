@@ -123,7 +123,7 @@ a:hover{color:#D7263D}
       <div style="display:flex;flex-wrap:wrap;gap:8px">
         <span style="background:#F2A33A;color:#141414;border:2px solid #141414;padding:5px 10px;font-weight:700;font-size:13px;letter-spacing:.08em">食べ放題 · BUFFET LIBRE</span>
         <span style="background:#FAF3E3;color:#141414;border:2px solid #141414;padding:5px 10px;font-weight:700;font-size:13px;letter-spacing:.08em">SALOU · COSTA DAURADA</span>
-        <a href="#nochevieja" data-hasta="2026-12-31" style="display:inline-flex;align-items:center;gap:6px;background:#FFE600;color:#141414;border:2px solid #141414;box-shadow:3px 3px 0 #141414;padding:5px 10px;font-weight:700;font-size:13px;letter-spacing:.08em;text-decoration:none">🥂 NOCHEVIEJA · MENÚ 32,95€ →</a>
+        <a href="#nochevieja" data-hasta="2026-12-31" style="display:inline-flex;align-items:center;gap:6px;background:#FFE600;color:#141414;border:2px solid #141414;box-shadow:3px 3px 0 #141414;padding:5px 10px;font-weight:700;font-size:13px;letter-spacing:.08em;text-decoration:none">🥂 NOCHEVIEJA · COMPLETO</a>
       </div>
       <h1 style="margin:0;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(62px,13vw,168px);line-height:.88;letter-spacing:.01em;text-transform:uppercase;text-shadow:5px 5px 0 #141414">¡Sushi sin <span style="color:#F2A33A">límites!</span></h1>
       <p style="margin:0;max-width:540px;font-size:clamp(17px,2vw,20px);line-height:1.5;text-wrap:pretty">Buffet libre de cocina japonesa en un local lleno de anime: murales, figuras a tamaño real y neones. Pide lo que quieras, tantas veces como quieras.</p>
@@ -230,8 +230,8 @@ a:hover{color:#D7263D}
         <li style="border:2px solid #FAF3E3;border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px">🥂 Copas de cava</li>
       </ul>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px">
-        <a href="Reservar.dc.html?fecha=2026-12-31" style="display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 24px;background:#D7263D;color:#FAF3E3;border:3px solid #141414;box-shadow:5px 5px 0 #F5C542;border-radius:6px;font-family:Anton,sans-serif;font-size:22px;letter-spacing:.05em;text-decoration:none;transition:transform .12s,box-shadow .12s" style-hover="transform:translate(-2px,-2px);box-shadow:8px 8px 0 #F5C542;color:#FAF3E3" style-active="transform:translate(3px,3px);box-shadow:1px 1px 0 #F5C542"><i class="ph-bold ph-calendar-check"></i>RESERVAR EL 31</a>
-        <span style="font-size:14px;line-height:1.45">Últimas mesas para las campanadas: solo grupos de hasta 4</span>
+        <span style="display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 24px;background:#FFE600;color:#141414;border:3px solid #141414;box-shadow:5px 5px 0 #D7263D;border-radius:6px;font-family:Anton,sans-serif;font-size:22px;letter-spacing:.05em">COMPLETO</span>
+        <span style="font-size:14px;line-height:1.45">Ya no quedan mesas para la noche del 31. ¡Gracias!</span>
       </div>
     </div>
   </div>
@@ -505,7 +505,7 @@ a:hover{color:#D7263D}
           <div style="flex:1;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:15px">
             <span style="font-weight:700">Miércoles a lunes</span><span>12:30–16:30 · 19:30–23:30</span>
             <span style="font-weight:700">Martes</span><span>Cerrado</span>
-            <span data-hasta="2026-12-09" style="grid-column:1/-1;font-weight:700;background:#FFE600;border:2px solid #141414;padding:6px 10px;margin-top:4px">Hoy martes 8 abrimos sin descanso, de 12:30 a 23:30 seguido (también para reservar). El miércoles 9 cerramos.</span>
+            <span data-hasta="2027-01-07" style="grid-column:1/-1;font-weight:700;background:#FFE600;border:2px solid #141414;padding:6px 10px;margin-top:4px">Semana del 4 de enero: el martes 5 abrimos y el jueves 7 cerramos.</span>
           </div>
         </div>
         <div style="display:flex;gap:12px"><i class="ph-bold ph-car" style="font-size:26px;color:#D7263D"></i><p style="margin:0;line-height:1.5"><strong>En coche:</strong> zona azul en las calles de alrededor (Via Roma, Via Augusta, C. Barcelona). Puedes pagar desde el móvil con la app Aparcar de Salou.</p></div>
@@ -696,7 +696,7 @@ class Component extends DCLogic {
     this.onS = () => { const s = window.scrollY > 480; if (s !== this.state.scrolled) this.setState({ scrolled: s }); };
     window.addEventListener('scroll', this.onS, { passive: true }); this.onS();
     setTimeout(() => { this.reveal(); this.setupVideos(); }, 80);
-    import('./i18n.js?v=4').then(m => { this.i18n = m.watchLang(() => this.state.lang); }).catch(e => console.warn('i18n', e && e.message));
+    import('./i18n.js?v=5').then(m => { this.i18n = m.watchLang(() => this.state.lang); }).catch(e => console.warn('i18n', e && e.message));
   }
   componentDidUpdate(pp, ps) { if (ps && ps.lang !== this.state.lang) { try { localStorage.setItem('hokusai-lang', this.state.lang); } catch (e) {} this.i18n && this.i18n.refresh(); } }
   componentWillUnmount() { this.i18n && this.i18n.stop(); window.removeEventListener('resize', this.onR); window.removeEventListener('hokusai-consent', this.onC); window.removeEventListener('scroll', this.onS); this.io && this.io.disconnect(); this.vio && this.vio.disconnect(); }

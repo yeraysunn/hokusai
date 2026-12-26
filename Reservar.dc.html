@@ -109,7 +109,7 @@ a:hover{color:#D7263D}
           </div>
         </div>
         <p style="margin:0;font-size:14px;display:flex;gap:8px;align-items:center"><i class="ph-bold ph-calendar-check" style="color:#D7263D"></i>Abierto de miércoles a lunes (martes cerrado) · 12:30–16:30 y 19:30–23:30</p>
-        <p data-hasta="2026-12-09" style="margin:0;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center;background:#FFE600;border:2px solid #141414;padding:8px 12px"><i class="ph-bold ph-megaphone" style="color:#D7263D"></i>Esta semana cambiamos el descanso: el martes 8 abrimos sin descanso (12:30–23:30 seguido, se puede reservar también por la tarde) y el miércoles 9 cerramos.</p>
+        <p data-hasta="2027-01-07" style="margin:0;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center;background:#FFE600;border:2px solid #141414;padding:8px 12px"><i class="ph-bold ph-megaphone" style="color:#D7263D"></i>Semana del 4 de enero: el martes 5 abrimos y el jueves 7 cerramos.</p>
       </section>
 
       <section aria-labelledby="p3" style="display:flex;flex-direction:column;gap:16px">
@@ -226,7 +226,7 @@ const LUNCH = slots(12, 30, 16, 15), DINNER = slots(19, 30, 23, 15);
 const SEGUIDO = ['2026-12-08'], TARDE = slots(16, 30, 19, 15);
 const P_LUNCH = [16.95, 11.95], P_NIGHT = [22.95, 13.95];
 // Nochevieja (igual en functions/_horario.js): el 31 por la noche es el menú especial y las últimas llegadas son a las 22:45
-const NV = '2026-12-31', NV_ULT = '22:45', P_NV = [32.95, 15.95];
+const NV = '2026-12-31', NV_ULT = '22:45', P_NV = [32.95, 15.95], NV_COMPLETO = true;
 const eur = n => n.toFixed(2).replace('.', ',') + ' €';
 const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -300,7 +300,7 @@ class Component extends DCLogic {
     const days = [];
     for (let i = 0; i < lead; i++) days.push({ label: '', off: true, vis: 'hidden', bg: 'transparent', fg: '#141414', bd: 'transparent', op: 1 });
     for (let d = 1; d <= dim; d++) {
-      const dt = new Date(y, mth, d); const ymd = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); const past = dt < today || ['2026-12-09'].includes(ymd) || (dt.getDay() === 2 && !['2026-12-08'].includes(ymd)); const isT = +dt === +today; const sel = s.date && +dt === +s.date;
+      const dt = new Date(y, mth, d); const ymd = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); const past = dt < today || ['2026-12-09', '2027-01-07'].includes(ymd) || (dt.getDay() === 2 && !['2026-12-08', '2027-01-05'].includes(ymd)); const isT = +dt === +today; const sel = s.date && +dt === +s.date;
       days.push({ label: d, off: past, sel: !!sel, vis: 'visible', aria: dt.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }),
         bg: sel ? '#141414' : isT ? '#F2A33A' : '#FAF3E3', fg: sel ? '#FFE600' : '#141414', bd: past ? 'transparent' : '#141414', op: past ? 0.35 : 1,
         onClick: () => this.pickDate(dt) });
@@ -309,13 +309,13 @@ class Component extends DCLogic {
     const isToday = s.date && +s.date === +today;
     const nowMin = now.getHours() * 60 + now.getMinutes();
     const isNvDay = !!(s.date && ymd(s.date) === NV), nvNight = this.nvNight();
-    const mk = (list, turn) => list.map(t => { const [h, m] = t.split(':').map(Number); const off = (isToday && h * 60 + m <= nowMin) || s.full.includes(t) || (isNvDay && turn === 'night' && t > NV_ULT); const sel = s.time === t;
+    const mk = (list, turn) => list.map(t => { const [h, m] = t.split(':').map(Number); const off = (isToday && h * 60 + m <= nowMin) || s.full.includes(t) || (isNvDay && turn === 'night' && (NV_COMPLETO || t > NV_ULT)); const sel = s.time === t;
       return { t, off, sel, bg: sel ? '#141414' : '#FAF3E3', fg: sel ? '#FFE600' : '#141414', sh: sel ? '3px 3px 0 #D7263D' : 'none', op: off ? 0.35 : 1, td: off ? 'line-through' : 'none',
         onClick: () => this.setState({ time: t, turn }) }; });
     const lunchP = weekend ? P_NIGHT : P_LUNCH;
     const turns = [
       { label: 'MEDIODÍA', icon: 'ph-bold ph-sun', price: `adulto ${eur(lunchP[0])} · niño ${eur(lunchP[1])}`, slots: mk(s.date && SEGUIDO.includes(ymd(s.date)) ? LUNCH.concat(TARDE) : LUNCH, 'lunch') },
-      isNvDay ? { label: 'NOCHE · NOCHEVIEJA 🥂', icon: 'ph-bold ph-confetti', price: `menú ${eur(P_NV[0])} · niño ${eur(P_NV[1])}`, slots: mk(DINNER, 'night') }
+      isNvDay ? { label: 'NOCHE · NOCHEVIEJA 🥂', icon: 'ph-bold ph-confetti', price: NV_COMPLETO ? 'COMPLETO, ya no quedan mesas' : `menú ${eur(P_NV[0])} · niño ${eur(P_NV[1])}`, slots: mk(DINNER, 'night') }
         : { label: 'NOCHE', icon: 'ph-bold ph-moon-stars', price: `adulto ${eur(P_NIGHT[0])} · niño ${eur(P_NIGHT[1])}`, slots: mk(DINNER, 'night') }
     ];
     const pr = nvNight ? P_NV : s.turn === 'night' || weekend ? P_NIGHT : P_LUNCH;
