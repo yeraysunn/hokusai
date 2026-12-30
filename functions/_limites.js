@@ -19,6 +19,19 @@ export async function superado(env, request, tipo, max, segundos) {
   const r = await env.DB.prepare('SELECT COUNT(*) n FROM limites WHERE clave=? AND momento>?').bind(await claveDe(env, request, tipo), ahora() - segundos).first();
   return r.n >= max;
 }
+// Reserva un intento ANTES de comprobar nada (así no se cuelan muchos a la vez). topes = [[máx, segundos, mensaje], …]
+// → { id } o { error }. Con borrarIntento() se quita si al final era correcto.
+export async function reservarIntento(env, request, tipo, topes) {
+  await tabla(env.DB);
+  const clave = await claveDe(env, request, tipo), t = ahora();
+  const { id } = await env.DB.prepare('INSERT INTO limites (clave,momento) VALUES (?,?) RETURNING rowid AS id').bind(clave, t).first();
+  for (const [max, segundos, error] of topes) {
+    const { n } = await env.DB.prepare('SELECT COUNT(*) n FROM limites WHERE clave=? AND momento>?').bind(clave, t - segundos).first();
+    if (n > max) { await borrarIntento(env, id); return { error }; }
+  }
+  return { id };
+}
+export const borrarIntento = (env, id) => env.DB.prepare('DELETE FROM limites WHERE rowid=?').bind(id).run();
 export async function apuntar(env, request, tipo) {
   await tabla(env.DB);
   await env.DB.prepare('INSERT INTO limites (clave,momento) VALUES (?,?)').bind(await claveDe(env, request, tipo), ahora()).run();
