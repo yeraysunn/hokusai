@@ -12,7 +12,8 @@ export async function onRequestPost({ request, env }) {
   if (!validEmail(email)) return err('Escribe un email válido: lo usamos para recuperar tu tarjeta.');
   if (!d.privacidad) return err('Tienes que aceptar la política de privacidad.');
 
-  if (await superado(env, request, 'registro', 20, 3600)) return err('Demasiados intentos seguidos. Espera un rato y vuelve a probar.', 429);
+  // 150 por hora: en el local muchos clientes comparten la misma IP (wifi)
+  if (await superado(env, request, 'registro', 150, 3600)) return err('Demasiados intentos seguidos. Espera un rato y vuelve a probar.', 429);
   await apuntar(env, request, 'registro');
   const ya = await env.DB.prepare('SELECT id FROM clientes WHERE telefono=?').bind(tel).first();
   if (ya) return err('Ese móvil ya tiene tarjeta. Usa «Ver mi tarjeta» y te la enviamos por email.', 409);

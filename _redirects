@@ -9,3 +9,6 @@
 /promociones/  /Promociones.dc  200
 /reservar-telegram   /reservar  301
 /reservar-telegram/  /reservar  301
+# QR de los soportes de mesa: enlace corto fijo. Para llevarlo a otra página, cambia solo el destino (302, sin caché)
+/p    /fidelidad/  302
+/p/   /fidelidad/  302
