@@ -86,6 +86,7 @@ export async function onRequestPost({ request, env }) {
   const now = ahoraMadrid();
   const h = horario(now, await pausado(env));
   if (!h.abierta) return err(h.motivo + ` Puedes llamarnos al ${tel}.`, 409);
+  if (dom && h.sinReparto) return err(h.sinReparto, 409);
   if (hora ? !h.horas[tipo].includes(hora) : !h.asap) return err(hora ? 'Esa hora ya no está disponible. Elige otra.' : 'Elige a qué hora lo quieres.', 409);
 
   // Frenos: un mismo móvil no puede tener más de 5 pedidos en marcha (Yeray, 19-12-2026; antes 2), ni entrar una avalancha de golpe

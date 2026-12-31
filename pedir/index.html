@@ -188,6 +188,7 @@
       (j.envioGratis > 0 ? '<li>Envío <b>gratis</b> desde ' + eur(j.envioGratis) + '</li>' : '') + '<li>En casa en <b>' + j.prep.domicilio + ' min</b> como máximo</li><li>En horas punta puede tardar <b>un poquito más</b></li><li>Reparto <b>solo en ' + esc(j.zona) + '</b></li>';
     $('optDom').textContent = 'Te lo llevamos a casa en ' + j.zona + ' en ' + j.prep.domicilio + ' min como máximo (en horas punta, un poquito más) · mínimo ' + ((j.zonas || []).length ? 'desde ' + eur(j.minimo) + ' según la zona' : eur(j.minimo)) + ' · envío ' + eur(j.envio) + (j.envioGratis > 0 ? ', gratis desde ' + eur(j.envioGratis) : '');
     if (j.descRecoger > 0) $('optRec').textContent = j.local.direccion + ' · ' + j.local.ciudad + ' · ' + j.descRecoger + ' % de descuento · sin pedido mínimo ni gastos de envío';
+    if (j.sinReparto) { $('optDom').textContent = 'Hoy no repartimos a domicilio. Puedes pedir para recoger.'; if (!$('entDom').hidden) paso('entPaso1'); }
     if (j.motivo) { $('aviso').textContent = j.motivo + (j.abierta ? '' : ' Si quieres, llámanos al ' + j.telefono + '.'); $('aviso').hidden = false; }
     pintarCarta(); pintar();
   }).catch(function () { $('carta').innerHTML = '<p class="aviso">No se pudo cargar la carta. Recarga la página o llámanos al 622 01 59 96.</p>'; });
@@ -334,10 +335,12 @@
     $('cambioBox').hidden = st.pago !== 'efectivo'; $('tarjetaTxt').hidden = st.pago !== 'tarjeta';
     $('tarjetaTxt').textContent = dom ? 'El repartidor lleva datáfono.' : 'Pagas con tarjeta al recoger.';
     var sel = $('hora'), prev = sel.value, horas = info.horas[st.tipo] || [];
-    sel.innerHTML = (info.asap ? '<option value="">Lo antes posible (' + (dom ? 'máximo ' : 'unos ') + info.prep[st.tipo] + ' min)</option>' : '') + horas.map(function (h) { return '<option value="' + h + '">Hoy a las ' + h + '</option>'; }).join('');
+    sel.innerHTML = (info.asap && !(dom && info.sinReparto) ? '<option value="">Lo antes posible (' + (dom ? 'máximo ' : 'unos ') + info.prep[st.tipo] + ' min)</option>' : '') + horas.map(function (h) { return '<option value="' + h + '">Hoy a las ' + h + '</option>'; }).join('');
     if (prev && horas.indexOf(prev) >= 0) sel.value = prev;
-    $('enviar').disabled = !info.abierta;
-    $('enviar').textContent = info.abierta ? 'REVISAR Y CONFIRMAR · ' + eur(sub - desc + env) : 'AHORA NO COGEMOS PEDIDOS';
+    var noDom = dom && !!info.sinReparto;
+    if (noDom && info.abierta) { $('aviso').textContent = info.sinReparto; $('aviso').hidden = false; } else if ($('aviso').textContent === info.sinReparto) { $('aviso').textContent = info.motivo || ''; $('aviso').hidden = !info.motivo; }
+    $('enviar').disabled = !info.abierta || noDom;
+    $('enviar').textContent = noDom && info.abierta ? 'HOY SOLO PARA RECOGER' : info.abierta ? 'REVISAR Y CONFIRMAR · ' + eur(sub - desc + env) : 'AHORA NO COGEMOS PEDIDOS';
   }
 
   document.addEventListener('click', function (e) {
@@ -393,6 +396,7 @@
   }
   function okDom() { $('entOkDom').disabled = !(st.dir && $('confirmaDir').checked); }
   function paso(n) {
+    if (n === 'entDom' && info && info.sinReparto) n = 'entPaso1'; // hoy no hay reparto: solo recoger
     ['entPaso1', 'entDom', 'entRec'].forEach(function (id) { $(id).hidden = id !== n; }); $('entrada').scrollTop = 0;
     if (n === 'entRec' && info) verMapa('mapaLocal', info.local.lat, info.local.lng);
     if (n === 'entRec' && !info) verMapa('mapaLocal', 41.08272, 1.13267);

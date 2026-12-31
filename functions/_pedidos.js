@@ -152,7 +152,10 @@ export async function pausado(env) {
   const r = await env.DB.prepare(`SELECT valor FROM ajustes WHERE clave='pedidos_pausa'`).first();
   return !!r && r.valor === ahoraMadrid().fecha; // la pausa caduca sola al día siguiente
 }
-// → { abierta, asap, horas: {recoger:[HH:MM…], domicilio:[…]}, motivo }
+// Días sin reparto a domicilio (solo se puede recoger). Caduca solo al cambiar de día. Yeray, 31-12-2026: esta noche no se reparte.
+const SIN_REPARTO = ['2026-12-31'];
+export const MOTIVO_SIN_REPARTO = 'Hoy no repartimos a domicilio, pero puedes hacer tu pedido para recoger en el local.';
+// → { abierta, asap, horas: {recoger:[HH:MM…], domicilio:[…]}, motivo, sinReparto }
 export function horario(now, pausa) {
   const martes = cerrado(now.fecha); // martes u otro día de cierre
   const horas = { recoger: [], domicilio: [] };
@@ -175,7 +178,9 @@ export function horario(now, pausa) {
   else if (!abierta) motivo = 'Por hoy ya no cogemos más pedidos online. Mañana más.';
   else if (!asap && quedanEnTurno) motivo = 'Estamos a punto de cerrar cocina: elige una de las horas que quedan.';
   else if (!asap) motivo = `Ahora la cocina está cerrada, pero puedes dejar tu pedido hecho y elegir la hora (desde las ${horas.recoger[0]}).`;
-  return { abierta, asap: abierta && asap, horas: abierta ? horas : { recoger: [], domicilio: [] }, motivo };
+  const sinReparto = SIN_REPARTO.includes(now.fecha) ? MOTIVO_SIN_REPARTO : '';
+  if (sinReparto) horas.domicilio = [];
+  return { abierta, asap: abierta && asap, horas: abierta ? horas : { recoger: [], domicilio: [] }, motivo, sinReparto };
 }
 
 // ── Textos ─────────────────────────────────────────────────
